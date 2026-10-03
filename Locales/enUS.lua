@@ -52,13 +52,18 @@ ns.Locales.enUS = {
     LOCALE_enUS = "English",
     LOCALE_esES = "Español",
     OPT_SLOTS = "Sectors",
-    OPT_SLOTS_HELP = "From the top, clockwise. Click an icon to change it. Custom emotes are sent as /e and %t is replaced by your target's name.",
+    OPT_SLOTS_HELP = "From the top, clockwise. Click an icon to change it. Custom emotes are sent as /e (%t is your target's name). Commands run as if typed in the chat; macros run your own macros line by line.",
     COLUMN_TYPE = "Type",
     COLUMN_ACTION = "Action",
     COLUMN_LABEL = "Label (optional)",
     OPT_ADD_SLOT = "Add sector",
     OPT_RESET = "Restore defaults",
     CUSTOM_PLACEHOLDER = "waves at %t.",
+    COMMAND_PLACEHOLDER = "/mountspecial",
+    COMMAND_FAILED = "could not run: %s",
+    COMMAND_SECURE = "Blizzard only lets action buttons run %s; those lines were skipped.",
+    MACRO_NONE = "(no macros)",
+    MACRO_MISSING = "the macro \"%s\" no longer exists.",
     ICON_PROMPT = "Icon name (e.g. INV_Misc_Book_09) or full texture path. Leave empty for the default icon.",
     ICON_TOOLTIP = "Click to change the icon",
     SLOTS_MIN = "the wheel needs at least %d sectors.",
@@ -67,6 +72,8 @@ ns.Locales.enUS = {
     TYPE_emote = "Emote",
     TYPE_voice = "Voice emote",
     TYPE_custom = "Custom emote",
+    TYPE_command = "Command",
+    TYPE_macro = "Macro",
     TYPE_language = "Language",
 
     -- Emotes
@@ -114,6 +121,7 @@ ns.Locales.enUS = {
     EMOTE_VICTORY = "Victory",
     EMOTE_SURRENDER = "Surrender",
     EMOTE_BYE = "Goodbye",
+    EMOTE_MOUNTSPECIAL = "Mount special",
 
     -- Voice emotes
     VOICE_HELLO = "Hello!",

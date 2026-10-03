@@ -7,6 +7,8 @@
       voice     value = voice emote token (HELLO, CHEER...) -> PerformEmote
       custom    value = free text sent as /e (%t = target name)
       language  value = language id, or "choose" to open the language picker
+      command   value = one line run as if typed in the chat (/mountspecial, /s Hi)
+      macro     value = name of an account or character macro, run line by line
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -18,7 +20,7 @@ local L = ns.L
 local ICON_PATH = "Interface\\Icons\\"
 local FALLBACK_ICON = ICON_PATH .. "INV_Misc_QuestionMark"
 
-Actions.TYPES = { "emote", "voice", "custom", "language" }
+Actions.TYPES = { "emote", "voice", "custom", "command", "macro", "language" }
 
 -- Language slot value that opens the picker instead of a fixed language.
 Actions.LANGUAGE_CHOOSER = "choose"
@@ -69,6 +71,7 @@ Actions.EMOTES = {
     { "VICTORY", "Achievement_Reputation_08" },
     { "SURRENDER", "Spell_Holy_SealOfSalvation" },
     { "BYE", "Spell_Misc_EmotionSad" },
+    { "MOUNTSPECIAL", "Ability_Mount_RidingHorse" },
 }
 
 -- Voice emotes (Blizzard's TextEmoteSpeechList): { token, icon }.
@@ -99,6 +102,8 @@ Actions.VOICES = {
 
 local TYPE_ICONS = {
     custom = ICON_PATH .. "INV_Misc_Note_01",
+    command = ICON_PATH .. "INV_Misc_Note_02",
+    macro = ICON_PATH .. "INV_Misc_Gear_01",
     language = ICON_PATH .. "INV_Misc_Book_09",
 }
 
@@ -126,6 +131,9 @@ local iconCache = {}
 
 --- Returns a texture path that the client can actually display.
 local function ResolveIcon(path)
+    if type(path) == "number" then
+        return path -- a file id, such as the icon of a macro
+    end
     if not path or path == "" then
         return FALLBACK_ICON
     end
@@ -151,6 +159,8 @@ function Actions:GetValueLabel(slotType, value)
             return L["LANGUAGE_CHOOSE"]
         end
         return ns.Languages:GetName(tonumber(value)) or L["LANGUAGE_UNKNOWN"]
+    elseif slotType == "macro" then
+        return (value and value ~= "") and value or L["MACRO_NONE"]
     end
     local text = tostring(value or "")
     if #text > 18 then
@@ -184,6 +194,12 @@ function Actions:GetIcon(slot)
     if slot.icon and slot.icon ~= "" then
         return ResolveIcon(slot.icon)
     end
+    if slot.type == "macro" then
+        local _, macroIcon = Compat.GetMacro(slot.value)
+        if macroIcon then
+            return ResolveIcon(macroIcon)
+        end
+    end
     local byType = catalogIcons[slot.type]
     local path = byType and byType[slot.value] or TYPE_ICONS[slot.type]
     return ResolveIcon(path)
@@ -197,6 +213,8 @@ function Actions:GetDefaultValue(slotType)
         return self.VOICES[1][1]
     elseif slotType == "language" then
         return self.LANGUAGE_CHOOSER
+    elseif slotType == "macro" then
+        return Compat.GetMacroNames()[1] or ""
     end
     return ""
 end
@@ -242,6 +260,37 @@ local function SendCustom(text)
     end
 end
 
+--- Runs chat lines as if typed. Comments (#), blank lines and protected
+--- commands are skipped; the protected ones are reported once.
+local function RunLines(text)
+    local blocked = {}
+    for line in tostring(text or ""):gmatch("[^\r\n]+") do
+        line = strtrim(line)
+        if line ~= "" and line:sub(1, 1) ~= "#" then
+            local ok, reason = Compat.RunChatLine(line)
+            if not ok then
+                if reason == "secure" then
+                    blocked[#blocked + 1] = Compat.GetSlashCommand(line)
+                else
+                    ns:Print(L["COMMAND_FAILED"], line)
+                end
+            end
+        end
+    end
+    if #blocked > 0 then
+        ns:Print(L["COMMAND_SECURE"], table.concat(blocked, ", "))
+    end
+end
+
+local function RunMacro(name)
+    local body = Compat.GetMacro(name)
+    if not body then
+        ns:Print(L["MACRO_MISSING"], tostring(name or ""))
+        return
+    end
+    RunLines(body)
+end
+
 --- Performs the action of a wheel slot. The language picker is opened by the
 --- wheel itself; reaching it here only reports the current language.
 function Actions:Run(slot)
@@ -252,6 +301,10 @@ function Actions:Run(slot)
         Compat.PerformEmote(slot.value, EmoteTarget())
     elseif slot.type == "custom" then
         SendCustom(slot.value)
+    elseif slot.type == "command" then
+        RunLines(slot.value)
+    elseif slot.type == "macro" then
+        RunMacro(slot.value)
     elseif self:IsLanguageChooser(slot) then
         local _, current = ns.Languages:GetCurrent()
         ns:Print(L["LANGUAGE_SET"], current or L["LANGUAGE_UNKNOWN"])

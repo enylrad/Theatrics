@@ -269,9 +269,24 @@ local function ValueOptions(slotType)
             options[#options + 1] = { value = language.id, label = language.name }
         end
         return options
+    elseif slotType == "macro" then
+        local options = {}
+        for _, name in ipairs(ns.Compat.GetMacroNames()) do
+            options[#options + 1] = { value = name, label = name }
+        end
+        if #options == 0 then
+            options[1] = { value = "", label = L["MACRO_NONE"] }
+        end
+        return options
     end
     return {}
 end
+
+-- Slot types edited as free text, with the hint shown while empty.
+local TEXT_PLACEHOLDERS = {
+    custom = "CUSTOM_PLACEHOLDER",
+    command = "COMMAND_PLACEHOLDER",
+}
 
 StaticPopupDialogs["ROLEPING_ICON"] = {
     text = "",
@@ -445,11 +460,12 @@ local function CreateRow(parent, index)
         local count = #ns.settings.slots
         self.icon:SetTexture(Actions:GetIcon(slot))
         self.typeDropdown:GenerateMenu()
-        local isCustom = slot.type == "custom"
-        self.valueDropdown:SetShown(not isCustom)
-        self.customEdit:SetShown(isCustom)
-        if isCustom then
-            self.customEdit.placeholder:SetText(L["CUSTOM_PLACEHOLDER"])
+        -- Free text types are edited in a box, the rest pick from a list.
+        local placeholder = TEXT_PLACEHOLDERS[slot.type]
+        self.valueDropdown:SetShown(not placeholder)
+        self.customEdit:SetShown(placeholder ~= nil)
+        if placeholder then
+            self.customEdit.placeholder:SetText(L[placeholder])
             SetEditBoxText(self.customEdit, slot.value)
         else
             self.valueDropdown:GenerateMenu()
@@ -476,7 +492,7 @@ function Options:BuildPanel(panel)
     scrollFrame:SetPoint("TOPLEFT", 0, -4)
     scrollFrame:SetPoint("BOTTOMRIGHT", -26, 4)
     local content = CreateFrame("Frame", nil, scrollFrame)
-    content:SetSize(CONTENT_WIDTH + 32, 700)
+    content:SetSize(CONTENT_WIDTH + 32, 712)
     scrollFrame:SetScrollChild(content)
 
     local x = 16
@@ -574,13 +590,13 @@ function Options:BuildPanel(panel)
     }
     for _, header in ipairs(headers) do
         local text = CreateText(content, "GameFontHighlightSmall", header[1])
-        text:SetPoint("TOPLEFT", x + header[2], -280)
+        text:SetPoint("TOPLEFT", x + header[2], -292)
     end
 
     widgets.rows = {}
     for i = 1, Database.MAX_SLOTS do
         local row = CreateRow(content, i)
-        row:SetPoint("TOPLEFT", x, -294 - (i - 1) * ROW_HEIGHT)
+        row:SetPoint("TOPLEFT", x, -306 - (i - 1) * ROW_HEIGHT)
         widgets.rows[i] = row
     end
 

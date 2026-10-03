@@ -52,13 +52,18 @@ ns.Locales.esES = {
     LOCALE_enUS = "English",
     LOCALE_esES = "Español",
     OPT_SLOTS = "Sectores",
-    OPT_SLOTS_HELP = "Desde arriba, en el sentido de las agujas del reloj. Haz clic en un icono para cambiarlo. Los emotes personalizados se envían como /e y %t se sustituye por el nombre de tu objetivo.",
+    OPT_SLOTS_HELP = "Desde arriba, en el sentido de las agujas del reloj. Haz clic en un icono para cambiarlo. Los emotes personalizados se envían como /e (%t es el nombre de tu objetivo). Los comandos se ejecutan como si los escribieras en el chat y las macros ejecutan tus propias macros línea a línea.",
     COLUMN_TYPE = "Tipo",
     COLUMN_ACTION = "Acción",
     COLUMN_LABEL = "Etiqueta (opcional)",
     OPT_ADD_SLOT = "Añadir sector",
     OPT_RESET = "Restaurar valores",
     CUSTOM_PLACEHOLDER = "saluda a %t.",
+    COMMAND_PLACEHOLDER = "/mountspecial",
+    COMMAND_FAILED = "no se ha podido ejecutar: %s",
+    COMMAND_SECURE = "Blizzard solo deja ejecutar %s desde botones de acción; esas líneas se han omitido.",
+    MACRO_NONE = "(sin macros)",
+    MACRO_MISSING = "la macro \"%s\" ya no existe.",
     ICON_PROMPT = "Nombre del icono (p. ej. INV_Misc_Book_09) o ruta completa de la textura. Déjalo vacío para usar el icono por defecto.",
     ICON_TOOLTIP = "Haz clic para cambiar el icono",
     SLOTS_MIN = "la rueda necesita al menos %d sectores.",
@@ -67,6 +72,8 @@ ns.Locales.esES = {
     TYPE_emote = "Emote",
     TYPE_voice = "Emote de voz",
     TYPE_custom = "Emote personalizado",
+    TYPE_command = "Comando",
+    TYPE_macro = "Macro",
     TYPE_language = "Idioma",
 
     -- Emotes
@@ -114,6 +121,7 @@ ns.Locales.esES = {
     EMOTE_VICTORY = "Victoria",
     EMOTE_SURRENDER = "Rendirse",
     EMOTE_BYE = "Despedirse",
+    EMOTE_MOUNTSPECIAL = "Especial de montura",
 
     -- Voice emotes
     VOICE_HELLO = "¡Hola!",

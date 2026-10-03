@@ -21,9 +21,14 @@ press Escape to close it. Holding the key again over the open wheel works like s
 | Emote | Text and animation emotes (`/bow`, `/dance`, `/kneel`...). |
 | Voice emote | Spoken emotes (`/hello`, `/thank`, `/cheer`, `/charge`...). |
 | Custom emote | Sends your own text as `/e`. `%t` is replaced by your target's name. |
+| Command | Runs one line as if typed in the chat: `/mountspecial`, `/s For the Alliance!`, `/e dusts off`... |
+| Macro | Runs one of your account or character macros line by line, with its icon. |
 | Language | Switches the chat language to a given language, or opens a picker with every language you speak (the current one checked). |
 
 The wheel holds 4 to 12 sectors, laid out from the top, clockwise.
+
+Commands and macros run what any addon may run. Protected commands (`/cast`, `/use`,
+`/target`, `/click`...) only work from action buttons, so they are skipped with a warning.
 
 ## Options
 

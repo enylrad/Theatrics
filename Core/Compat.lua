@@ -69,6 +69,82 @@ function Compat.SendChatMessage(text, chatType, languageID)
     return (pcall(sendChatMessage, text, chatType, languageID))
 end
 
+--------------------------------------------------------------------------------
+-- Chat commands and macros
+--------------------------------------------------------------------------------
+
+-- Midnight moved the edit box send function into a mixin.
+local function GetSendText()
+    local mixin = _G.ChatFrameEditBoxBaseMixin
+    return (mixin and mixin.SendText) or _G.ChatEdit_SendText
+end
+
+--- Returns the slash command of a line ("/cast" for "/cast Fireball").
+function Compat.GetSlashCommand(line)
+    return line:match("^(/[^%s]+)")
+end
+
+--- Returns true when a slash command can only run from a secure button
+--- (/cast, /use, /target...). Addon code is not allowed to run those.
+function Compat.IsSecureCommand(command)
+    return command ~= nil and _G.IsSecureCmd ~= nil and _G.IsSecureCmd(command) == true
+end
+
+--- Runs one line exactly as if it was typed in the chat box: slash commands,
+--- emotes and plain text (sent to the current chat type and language).
+--- Returns false, reason when the line was not run ("secure" or "failed").
+function Compat.RunChatLine(line)
+    if Compat.IsSecureCommand(Compat.GetSlashCommand(line)) then
+        return false, "secure"
+    end
+    local editBox = _G.ChatFrame1EditBox or (DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.editBox)
+    local sendText = GetSendText()
+    if not (editBox and sendText) then
+        return false, "failed"
+    end
+    -- Borrow the edit box without losing what the player was typing.
+    local previous = editBox:GetText()
+    editBox:SetText(line)
+    local ok = pcall(sendText, editBox, 0)
+    editBox:SetText(previous or "")
+    if not ok then
+        return false, "failed"
+    end
+    return true
+end
+
+--- Returns the body and icon of a macro by name, or nil when it does not exist.
+function Compat.GetMacro(name)
+    if not name or name == "" or not GetMacroInfo then
+        return nil
+    end
+    local _, icon, body = GetMacroInfo(name)
+    return body, icon
+end
+
+--- Returns the names of the account and character macros, in that order.
+function Compat.GetMacroNames()
+    local names = {}
+    if not GetNumMacros then
+        return names
+    end
+    local accountCount, characterCount = GetNumMacros()
+    local accountMax = _G.MAX_ACCOUNT_MACROS or 120
+    local function Add(index)
+        local name = GetMacroInfo(index)
+        if name then
+            names[#names + 1] = name
+        end
+    end
+    for i = 1, accountCount do
+        Add(i)
+    end
+    for i = 1, characterCount do
+        Add(accountMax + i)
+    end
+    return names
+end
+
 --- Returns true while the player is in combat.
 function Compat.InCombat()
     return InCombatLockdown() == true
