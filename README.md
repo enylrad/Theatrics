@@ -11,8 +11,8 @@ Supports **World of Warcraft retail** (Midnight) and **WoW: Forever**.
 2. Point the mouse towards a sector. The direction is what matters, not the distance.
 3. Release the key: the action is performed. Release over the center to cancel.
 
-A quick tap keeps the wheel open instead; then left click a sector, or right click,
-press Escape or the key again to close it.
+A quick tap keeps the wheel open instead; then left click a sector, or right click or
+press Escape to close it. Holding the key again over the open wheel works like step 3.
 
 ## Sector types
 
@@ -21,7 +21,7 @@ press Escape or the key again to close it.
 | Emote | Text and animation emotes (`/bow`, `/dance`, `/kneel`...). |
 | Voice emote | Spoken emotes (`/hello`, `/thank`, `/cheer`, `/charge`...). |
 | Custom emote | Sends your own text as `/e`. `%t` is replaced by your target's name. |
-| Language | Switches the chat language to a given language, or cycles through the ones you know. |
+| Language | Switches the chat language to a given language, or opens a picker with every language you speak (the current one checked). |
 
 The wheel holds 4 to 12 sectors, laid out from the top, clockwise.
 
@@ -32,6 +32,7 @@ The wheel holds 4 to 12 sectors, laid out from the top, clockwise.
 - **Wheel key**: left click and press a key or an extra mouse button; right click clears it.
   The key also appears in the game's key bindings menu under *RolePing*.
 - **Wheel size**, **show labels** and **aim emotes at my target**.
+- **Remember the chat language**: the game resets it to your default language on login, /reload and some loading screens; RolePing restores the last one per character. With totalRP3 loaded both addons share the same language.
 - **Sectors**: type, action, optional label and icon (click the icon), reorder, add or remove.
 - **Addon language**: game language, English or Spanish.
 
