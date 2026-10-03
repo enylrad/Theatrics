@@ -32,6 +32,38 @@ All notable changes to RolePing are documented here. The format follows
 
 - An error in the options panel from the hidden sector rows.
 
+## [0.2.0] - 2026-10-03 (Español)
+
+### Añadido
+
+- **Sectores de comando**: ejecutan una línea como si la escribieras en el chat
+  (`/mountspecial`, `/s ¡Por la Alianza!`, `/e se sacude el polvo`...).
+- **Sectores de macro**: ejecutan una de tus macros de cuenta o de personaje línea a
+  línea, con su icono. Los comandos protegidos (`/cast`, `/use`, `/target`...) se saltan
+  con un aviso.
+- El emote especial de montura en el catálogo de emotes.
+- **Selector de idioma**: el sector de idioma abre una subrueda con todos los idiomas que
+  habla el personaje, con el actual marcado.
+- **Recordar el idioma del chat**: el último idioma se restaura por personaje al
+  conectar, tras /reload y en las pantallas de carga. Con totalRP3 cargado, ambos addons
+  lo comparten.
+- Opción para ocultar los iconos de la rueda; los sectores muestran entonces solo su
+  etiqueta, más grande.
+- La tecla de la rueda pide confirmación y avisa si ya la usa otra acción.
+- Al conectar por primera vez, la rueda se asigna a **Ctrl-E**, salvo que esa tecla ya
+  esté en uso.
+
+### Cambiado
+
+- El sector de idioma ya no va pasando de un idioma a otro; los sectores guardados de ese
+  tipo se convierten al selector.
+- Pulsar la tecla sobre una rueda que quedó abierta con una pulsación rápida la mantiene,
+  así que al soltar se elige un sector o se cierra la rueda.
+
+### Corregido
+
+- Un error en el panel de opciones causado por las filas de sectores ocultas.
+
 ## [0.1.0] - 2026-10-03
 
 First release.
@@ -47,6 +79,23 @@ First release.
 - `/rp`, `/rp open`, `/rp reset` and `/rp help`.
 - English and Spanish localization.
 - Support for World of Warcraft retail (Midnight) and WoW: Forever.
+
+## [0.1.0] - 2026-10-03 (Español)
+
+Primera versión.
+
+### Añadido
+
+- Rueda radial que se abre bajo el cursor: mantén la tecla, apunta y suelta. Una
+  pulsación rápida la deja abierta para elegir con un clic.
+- Sectores de emote, emote de voz, emote personalizado `/e` e idioma del chat, de 4 a 12
+  por rueda.
+- Panel de opciones con captura de tecla, tamaño de la rueda, iconos y etiquetas, emotes
+  dirigidos al objetivo y un editor de sectores (tipo, acción, etiqueta, icono y orden).
+- La tecla de la rueda en el menú de asignación de teclas del juego.
+- `/rp`, `/rp open`, `/rp reset` y `/rp help`.
+- Traducción al inglés y al español.
+- Soporte para World of Warcraft retail (Midnight) y WoW: Forever.
 
 [0.2.0]: https://github.com/enylrad/RolePing/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/enylrad/RolePing/releases/tag/v0.1.0
