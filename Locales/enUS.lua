@@ -44,6 +44,7 @@ ns.Locales.enUS = {
     OPT_TEST = "Try the wheel",
     OPT_SCALE = "Wheel size",
     OPT_USE_TARGET = "Aim emotes at my target",
+    OPT_SHOW_ICONS = "Show icons",
     OPT_SHOW_LABELS = "Show labels",
     OPT_REMEMBER_LANGUAGE = "Remember the chat language",
     OPT_LANGUAGE = "Addon language",

@@ -181,6 +181,9 @@ function Wheel:Layout(slots)
     end
     self.fanSector = nil
 
+    -- A wheel without icons always shows its labels, so it is never empty.
+    local showIcons = ns.settings.showIcons
+    local showLabels = ns.settings.showLabels or not showIcons
     for i = 1, count do
         local button = Acquire(self.buttons, i, function()
             local icon = frame:CreateTexture(nil, "OVERLAY")
@@ -191,27 +194,43 @@ function Wheel:Layout(slots)
             local check = frame:CreateTexture(nil, "OVERLAY", nil, 2)
             check:SetTexture(CHECK_TEXTURE)
             check:SetSize(24, 24)
-            check:SetPoint("CENTER", icon, "TOPRIGHT", -4, -4)
             local label = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-            label:SetWidth(96)
             label:SetWordWrap(true)
-            label:SetPoint("TOP", icon, "BOTTOM", 0, -4)
             return { icon = icon, check = check, label = label }
         end)
         local slot = slots[i]
         local angle = (i - 1) * step
-        -- Pull the icon up a little so icon and label are centered together.
         local x, y = sin(angle) * ICON_RADIUS, cos(angle) * ICON_RADIUS
-        if ns.settings.showLabels then
-            y = y + 7
+        local label, check = button.label, button.check
+        label:ClearAllPoints()
+        check:ClearAllPoints()
+        if showIcons then
+            -- Pull the icon up a little so icon and label are centered together.
+            if showLabels then
+                y = y + 7
+            end
+            label:SetFontObject("GameFontNormalSmall")
+            label:SetWidth(96)
+            label:SetPoint("TOP", button.icon, "BOTTOM", 0, -4)
+            check:SetPoint("CENTER", button.icon, "TOPRIGHT", -4, -4)
+        else
+            -- Text only: the label takes the place of the icon.
+            label:SetFontObject("GameFontNormal")
+            label:SetWidth(110)
+            label:SetPoint("CENTER", x, y)
         end
         button.x, button.y = x, y
         button.current = slot.current == true
         button.icon:SetTexture(Actions:GetIcon(slot))
-        button.label:SetText(Actions:GetLabel(slot))
-        button.label:SetShown(ns.settings.showLabels)
-        button.check:SetShown(button.current)
-        button.icon:Show()
+        button.icon:SetShown(showIcons)
+        label:SetText(Actions:GetLabel(slot))
+        label:SetShown(showLabels)
+        if not showIcons then
+            -- The label box is wider than its text: hug the text itself.
+            local textWidth = math.min(label:GetStringWidth(), label:GetWidth())
+            check:SetPoint("RIGHT", label, "CENTER", -textWidth / 2, 0)
+        end
+        check:SetShown(button.current)
         self:SetButtonHover(button, false)
     end
     for i = count + 1, #self.buttons do

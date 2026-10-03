@@ -44,6 +44,7 @@ ns.Locales.esES = {
     OPT_TEST = "Probar la rueda",
     OPT_SCALE = "Tamaño de la rueda",
     OPT_USE_TARGET = "Dirigir los emotes a mi objetivo",
+    OPT_SHOW_ICONS = "Mostrar iconos",
     OPT_SHOW_LABELS = "Mostrar etiquetas",
     OPT_REMEMBER_LANGUAGE = "Recordar el idioma del chat",
     OPT_LANGUAGE = "Idioma del addon",

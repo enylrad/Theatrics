@@ -476,7 +476,7 @@ function Options:BuildPanel(panel)
     scrollFrame:SetPoint("TOPLEFT", 0, -4)
     scrollFrame:SetPoint("BOTTOMRIGHT", -26, 4)
     local content = CreateFrame("Frame", nil, scrollFrame)
-    content:SetSize(CONTENT_WIDTH + 32, 670)
+    content:SetSize(CONTENT_WIDTH + 32, 700)
     scrollFrame:SetScrollChild(content)
 
     local x = 16
@@ -532,15 +532,20 @@ function Options:BuildPanel(panel)
         function(value) ns.settings.useTarget = value; Notify() end)
     widgets.useTarget:SetPoint("TOPLEFT", x + 150, -128)
 
+    widgets.showIcons = CreateCheckbox(content, "OPT_SHOW_ICONS",
+        function() return ns.settings.showIcons end,
+        function(value) ns.settings.showIcons = value; Notify() end)
+    widgets.showIcons:SetPoint("TOPLEFT", x + 150, -152)
+
     widgets.showLabels = CreateCheckbox(content, "OPT_SHOW_LABELS",
         function() return ns.settings.showLabels end,
         function(value) ns.settings.showLabels = value; Notify() end)
-    widgets.showLabels:SetPoint("TOPLEFT", x + 150, -152)
+    widgets.showLabels:SetPoint("TOPLEFT", x + 150, -176)
 
     widgets.rememberLanguage = CreateCheckbox(content, "OPT_REMEMBER_LANGUAGE",
         function() return ns.settings.rememberLanguage end,
         function(value) ns.settings.rememberLanguage = value; Notify() end)
-    widgets.rememberLanguage:SetPoint("TOPLEFT", x + 150, -176)
+    widgets.rememberLanguage:SetPoint("TOPLEFT", x + 150, -200)
 
     local languageCaption = CreateText(content, "GameFontNormal", "OPT_LANGUAGE")
     languageCaption:SetPoint("TOPLEFT", x + 420, -130)
@@ -558,9 +563,9 @@ function Options:BuildPanel(panel)
 
     ------------------------------------------------------------------ Sectors
     local slotsCaption = CreateText(content, "GameFontNormal", "OPT_SLOTS")
-    slotsCaption:SetPoint("TOPLEFT", x, -216)
+    slotsCaption:SetPoint("TOPLEFT", x, -240)
     local slotsHelp = CreateText(content, "GameFontDisableSmall", "OPT_SLOTS_HELP")
-    slotsHelp:SetPoint("TOPLEFT", x, -232)
+    slotsHelp:SetPoint("TOPLEFT", x, -256)
     slotsHelp:SetWidth(CONTENT_WIDTH)
     slotsHelp:SetWordWrap(true)
 
@@ -569,13 +574,13 @@ function Options:BuildPanel(panel)
     }
     for _, header in ipairs(headers) do
         local text = CreateText(content, "GameFontHighlightSmall", header[1])
-        text:SetPoint("TOPLEFT", x + header[2], -256)
+        text:SetPoint("TOPLEFT", x + header[2], -280)
     end
 
     widgets.rows = {}
     for i = 1, Database.MAX_SLOTS do
         local row = CreateRow(content, i)
-        row:SetPoint("TOPLEFT", x, -270 - (i - 1) * ROW_HEIGHT)
+        row:SetPoint("TOPLEFT", x, -294 - (i - 1) * ROW_HEIGHT)
         widgets.rows[i] = row
     end
 
@@ -597,6 +602,7 @@ function Options:Refresh()
     widgets.key:Refresh()
     widgets.scaleValue:SetText(("%d%%"):format(math.floor(ns.settings.scale * 100 + 0.5)))
     widgets.useTarget:Refresh()
+    widgets.showIcons:Refresh()
     widgets.showLabels:Refresh()
     widgets.rememberLanguage:Refresh()
     widgets.language:GenerateMenu()

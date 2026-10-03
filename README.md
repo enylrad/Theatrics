@@ -31,7 +31,7 @@ The wheel holds 4 to 12 sectors, laid out from the top, clockwise.
 
 - **Wheel key**: left click and press a key or an extra mouse button; right click clears it.
   The key also appears in the game's key bindings menu under *RolePing*.
-- **Wheel size**, **show labels** and **aim emotes at my target**.
+- **Wheel size**, **show icons**, **show labels** and **aim emotes at my target**.
 - **Remember the chat language**: the game resets it to your default language on login, /reload and some loading screens; RolePing restores the last one per character. With totalRP3 loaded both addons share the same language.
 - **Sectors**: type, action, optional label and icon (click the icon), reorder, add or remove.
 - **Addon language**: game language, English or Spanish.

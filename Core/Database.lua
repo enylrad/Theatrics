@@ -6,7 +6,7 @@
       RolePingDB = {
           schema   = <number>,
           settings = {
-              locale, scale, useTarget, showLabels, rememberLanguage,
+              locale, scale, useTarget, showIcons, showLabels, rememberLanguage,
               slots = { { type, value, label, icon }, ... }, -- clockwise from the top
           },
       }
@@ -39,6 +39,7 @@ local DEFAULT_SETTINGS = {
     locale = "auto",
     scale = 1,
     useTarget = true,   -- emotes are aimed at the current target when there is one
+    showIcons = true,
     showLabels = true,
     rememberLanguage = true, -- restore the chat language the client resets on login
 }
