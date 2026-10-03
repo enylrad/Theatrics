@@ -6,7 +6,7 @@
       RolePingDB = {
           schema   = <number>,
           settings = {
-              locale, scale, useTarget, showLabels,
+              locale, scale, useTarget, showLabels, rememberLanguage,
               slots = { { type, value, label, icon }, ... }, -- clockwise from the top
           },
       }
@@ -32,7 +32,7 @@ local DEFAULT_SLOTS = {
     { type = "emote", value = "APPLAUD" },
     { type = "voice", value = "HELLO" },
     { type = "voice", value = "THANK" },
-    { type = "language", value = "cycle" },
+    { type = "language", value = "choose" },
 }
 
 local DEFAULT_SETTINGS = {
@@ -40,6 +40,7 @@ local DEFAULT_SETTINGS = {
     scale = 1,
     useTarget = true,   -- emotes are aimed at the current target when there is one
     showLabels = true,
+    rememberLanguage = true, -- restore the chat language the client resets on login
 }
 
 --- Returns a fresh copy of the default wheel slots.
@@ -59,6 +60,13 @@ function Database:OnInitialize()
     local settings = db.settings
     if type(settings.slots) ~= "table" or #settings.slots < self.MIN_SLOTS then
         settings.slots = self:GetDefaultSlots()
+    end
+
+    -- 0.1.0 had a "cycle" language slot, replaced by the language picker.
+    for _, slot in ipairs(settings.slots) do
+        if slot.type == "language" and slot.value == "cycle" then
+            slot.value = "choose"
+        end
     end
 
     ns.db = db

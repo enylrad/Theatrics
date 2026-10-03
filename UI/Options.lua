@@ -264,7 +264,7 @@ local function ValueOptions(slotType)
     elseif slotType == "voice" then
         return CatalogOptions(Actions.VOICES, "voice")
     elseif slotType == "language" then
-        local options = { { value = "cycle", label = L["LANGUAGE_CYCLE"] } }
+        local options = { { value = Actions.LANGUAGE_CHOOSER, label = L["LANGUAGE_CHOOSE"] } }
         for _, language in ipairs(ns.Compat.GetKnownLanguages()) do
             options[#options + 1] = { value = language.id, label = language.name }
         end
@@ -476,7 +476,7 @@ function Options:BuildPanel(panel)
     scrollFrame:SetPoint("TOPLEFT", 0, -4)
     scrollFrame:SetPoint("BOTTOMRIGHT", -26, 4)
     local content = CreateFrame("Frame", nil, scrollFrame)
-    content:SetSize(CONTENT_WIDTH + 32, 640)
+    content:SetSize(CONTENT_WIDTH + 32, 670)
     scrollFrame:SetScrollChild(content)
 
     local x = 16
@@ -537,6 +537,11 @@ function Options:BuildPanel(panel)
         function(value) ns.settings.showLabels = value; Notify() end)
     widgets.showLabels:SetPoint("TOPLEFT", x + 150, -152)
 
+    widgets.rememberLanguage = CreateCheckbox(content, "OPT_REMEMBER_LANGUAGE",
+        function() return ns.settings.rememberLanguage end,
+        function(value) ns.settings.rememberLanguage = value; Notify() end)
+    widgets.rememberLanguage:SetPoint("TOPLEFT", x + 150, -176)
+
     local languageCaption = CreateText(content, "GameFontNormal", "OPT_LANGUAGE")
     languageCaption:SetPoint("TOPLEFT", x + 420, -130)
     widgets.language = CreateDropdown(content, 180, function()
@@ -553,9 +558,9 @@ function Options:BuildPanel(panel)
 
     ------------------------------------------------------------------ Sectors
     local slotsCaption = CreateText(content, "GameFontNormal", "OPT_SLOTS")
-    slotsCaption:SetPoint("TOPLEFT", x, -192)
+    slotsCaption:SetPoint("TOPLEFT", x, -216)
     local slotsHelp = CreateText(content, "GameFontDisableSmall", "OPT_SLOTS_HELP")
-    slotsHelp:SetPoint("TOPLEFT", x, -208)
+    slotsHelp:SetPoint("TOPLEFT", x, -232)
     slotsHelp:SetWidth(CONTENT_WIDTH)
     slotsHelp:SetWordWrap(true)
 
@@ -564,13 +569,13 @@ function Options:BuildPanel(panel)
     }
     for _, header in ipairs(headers) do
         local text = CreateText(content, "GameFontHighlightSmall", header[1])
-        text:SetPoint("TOPLEFT", x + header[2], -232)
+        text:SetPoint("TOPLEFT", x + header[2], -256)
     end
 
     widgets.rows = {}
     for i = 1, Database.MAX_SLOTS do
         local row = CreateRow(content, i)
-        row:SetPoint("TOPLEFT", x, -246 - (i - 1) * ROW_HEIGHT)
+        row:SetPoint("TOPLEFT", x, -270 - (i - 1) * ROW_HEIGHT)
         widgets.rows[i] = row
     end
 
@@ -593,6 +598,7 @@ function Options:Refresh()
     widgets.scaleValue:SetText(("%d%%"):format(math.floor(ns.settings.scale * 100 + 0.5)))
     widgets.useTarget:Refresh()
     widgets.showLabels:Refresh()
+    widgets.rememberLanguage:Refresh()
     widgets.language:GenerateMenu()
 
     local count = #ns.settings.slots

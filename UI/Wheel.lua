@@ -5,7 +5,11 @@
     release the key to perform it. Releasing over the hub cancels.
 
     A quick tap keeps the wheel open instead: then a left click picks the
-    sector under the cursor and a right click, Escape or the key closes it.
+    sector under the cursor, and a right click or Escape closes it. Pressing
+    the key again holds the open wheel, so its release picks or cancels.
+
+    The language sector swaps the wheel for a picker with one sector per
+    language the character speaks, the current one checked.
 
     Everything is drawn with plain color textures, circular masks and rotated
     strips, so the addon ships no art of its own.
@@ -28,6 +32,7 @@ local FAN_SPACING = 2.5    -- max gap between highlight strips at the outer edge
 local TAP_TIME = 0.3       -- releases faster than this keep the wheel open
 
 local CIRCLE_MASK = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
+local CHECK_TEXTURE = "Interface\\Buttons\\UI-CheckBox-Check"
 
 local COLORS = {
     rim = { 0.30, 0.24, 0.15, 0.95 },
@@ -37,6 +42,7 @@ local COLORS = {
     hub = { 0.02, 0.02, 0.02, 0.96 },
     label = { 1, 0.82, 0 },
     labelHover = { 1, 1, 1 },
+    labelCurrent = { 0.25, 1, 0.25 },
     muted = { 0.6, 0.6, 0.6 },
 }
 
@@ -133,12 +139,12 @@ local function Acquire(pool, index, create)
     return item
 end
 
---- Lays the sectors out for the current slots. Called lazily before opening.
-function Wheel:Layout()
+--- Lays the sectors out for the given slots.
+function Wheel:Layout(slots)
     local frame = self.frame
-    local slots = ns.settings.slots
     local count = #slots
     local step = TWO_PI / count
+    self.slots = slots
     self.count = count
     self.step = step
 
@@ -158,23 +164,20 @@ function Wheel:Layout()
         self.separators[i]:Hide()
     end
 
-    -- The highlight is a fan of thin strips covering one sector; it is laid
-    -- out around the top and rotated to the hovered sector when shown.
+    -- The highlight is a fan of thin strips covering one sector; it is placed
+    -- on the hovered sector by ShowFan.
     local strips = ceil(step * OUTER / FAN_SPACING) + 1
     self.fanCount = strips
-    for i = 1, math.max(strips, #self.fan) do
-        local strip = self.fan[i]
-        if i <= strips then
-            strip = Acquire(self.fan, i, function()
-                local texture = frame:CreateTexture(nil, "BORDER")
-                texture:SetColorTexture(unpack(COLORS.highlight))
-                texture:AddMaskTexture(self.discMask)
-                return texture
-            end)
-        end
-        if strip then
-            strip:Hide()
-        end
+    for i = 1, strips do
+        Acquire(self.fan, i, function()
+            local texture = frame:CreateTexture(nil, "BORDER")
+            texture:SetColorTexture(unpack(COLORS.highlight))
+            texture:AddMaskTexture(self.discMask)
+            return texture
+        end)
+    end
+    for _, strip in ipairs(self.fan) do
+        strip:Hide()
     end
     self.fanSector = nil
 
@@ -185,11 +188,15 @@ function Wheel:Layout()
             mask:SetTexture(CIRCLE_MASK, "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
             mask:SetAllPoints(icon)
             icon:AddMaskTexture(mask)
+            local check = frame:CreateTexture(nil, "OVERLAY", nil, 2)
+            check:SetTexture(CHECK_TEXTURE)
+            check:SetSize(24, 24)
+            check:SetPoint("CENTER", icon, "TOPRIGHT", -4, -4)
             local label = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
             label:SetWidth(96)
             label:SetWordWrap(true)
             label:SetPoint("TOP", icon, "BOTTOM", 0, -4)
-            return { icon = icon, label = label }
+            return { icon = icon, check = check, label = label }
         end)
         local slot = slots[i]
         local angle = (i - 1) * step
@@ -199,18 +206,20 @@ function Wheel:Layout()
             y = y + 7
         end
         button.x, button.y = x, y
+        button.current = slot.current == true
         button.icon:SetTexture(Actions:GetIcon(slot))
         button.label:SetText(Actions:GetLabel(slot))
         button.label:SetShown(ns.settings.showLabels)
+        button.check:SetShown(button.current)
         button.icon:Show()
         self:SetButtonHover(button, false)
     end
     for i = count + 1, #self.buttons do
-        self.buttons[i].icon:Hide()
-        self.buttons[i].label:Hide()
+        local button = self.buttons[i]
+        button.icon:Hide()
+        button.check:Hide()
+        button.label:Hide()
     end
-
-    self.dirty = false
 end
 
 function Wheel:SetButtonHover(button, hovered)
@@ -218,7 +227,13 @@ function Wheel:SetButtonHover(button, hovered)
     button.icon:SetSize(size, size)
     button.icon:ClearAllPoints()
     button.icon:SetPoint("CENTER", button.x, button.y)
-    button.label:SetTextColor(unpack(hovered and COLORS.labelHover or COLORS.label))
+    local color = COLORS.label
+    if hovered then
+        color = COLORS.labelHover
+    elseif button.current then
+        color = COLORS.labelCurrent
+    end
+    button.label:SetTextColor(unpack(color))
 end
 
 --- Rotates the highlight fan onto a sector, or hides it (nil).
@@ -280,10 +295,10 @@ function Wheel:UpdateHover()
     local center = self.centerText
     if sector then
         self:SetButtonHover(self.buttons[sector], true)
-        center:SetText(Actions:GetLabel(ns.settings.slots[sector]))
+        center:SetText(Actions:GetLabel(self.slots[sector]))
         center:SetTextColor(unpack(COLORS.labelHover))
     else
-        center:SetText(L["WHEEL_CANCEL"])
+        center:SetText(self.idleText)
         center:SetTextColor(unpack(COLORS.muted))
     end
 end
@@ -292,33 +307,52 @@ end
 -- Opening and closing
 --------------------------------------------------------------------------------
 
---- Opens the wheel centered on the mouse cursor.
-function Wheel:Open(sticky)
+--- Shows a set of slots on the wheel.
+--- @param slots table list of slots, clockwise from the top
+--- @param sticky boolean stay open after the key is released
+--- @param idleText string text of the hub while no sector is hovered
+--- @param keepPosition boolean|nil keep the current position instead of the cursor
+function Wheel:ShowSlots(slots, sticky, idleText, keepPosition)
     if not self.frame then
         self:Build()
     end
-    if self.dirty ~= false or self.count ~= #ns.settings.slots then
-        self:Layout()
-    else
-        -- Labels such as the current language may have changed.
-        for i, button in ipairs(self.buttons) do
-            if i <= self.count then
-                button.label:SetText(Actions:GetLabel(ns.settings.slots[i]))
-            end
-        end
+    local frame = self.frame
+    -- Hiding first clears the hover state of the previous slots.
+    frame:Hide()
+    self:Layout(slots)
+
+    if not keepPosition then
+        local scale = frame:GetEffectiveScale()
+        local x, y = GetCursorPosition()
+        frame:ClearAllPoints()
+        frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x / scale, y / scale)
     end
 
-    local frame = self.frame
-    local scale = frame:GetEffectiveScale()
-    local x, y = GetCursorPosition()
-    frame:ClearAllPoints()
-    frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x / scale, y / scale)
-
+    self.idleText = idleText
     self.openedAt = GetTime()
     self.sticky = sticky or false
+    self.held = false
     self.hovered = false -- forces the first UpdateHover to refresh everything
     frame:Show()
     self:UpdateHover()
+end
+
+--- Opens the main wheel centered on the mouse cursor.
+function Wheel:Open(sticky)
+    self:ShowSlots(ns.settings.slots, sticky, L["WHEEL_CANCEL"])
+end
+
+--- Swaps the wheel for one sector per language the character speaks.
+function Wheel:OpenLanguages()
+    local slots = Actions:GetLanguageSlots()
+    local _, current = ns.Languages:GetCurrent()
+    current = current or L["LANGUAGE_UNKNOWN"]
+    if #slots < 2 then
+        self:Close()
+        ns:Print(L["LANGUAGE_ONLY_ONE"], current)
+        return
+    end
+    self:ShowSlots(slots, true, L["LANGUAGE_CURRENT"]:format(current), self:IsOpen())
 end
 
 function Wheel:Close()
@@ -328,12 +362,16 @@ function Wheel:Close()
 end
 
 function Wheel:IsOpen()
-    return self.frame and self.frame:IsShown()
+    return self.frame ~= nil and self.frame:IsShown()
 end
 
---- Closes the wheel and performs the action of a sector.
+--- Performs the action of a sector, or opens the language picker.
 function Wheel:Perform(sector)
-    local slot = ns.settings.slots[sector]
+    local slot = self.slots[sector]
+    if Actions:IsLanguageChooser(slot) then
+        self:OpenLanguages()
+        return
+    end
     self:Close()
     Actions:Run(slot)
 end
@@ -342,7 +380,9 @@ end
 function Wheel:OnKey(keystate)
     if keystate == "down" then
         if self:IsOpen() and self.sticky then
-            self:Close()
+            -- Hold the open wheel: the coming release picks or closes it.
+            self.sticky = false
+            self.held = true
         else
             self:Open(false)
         end
@@ -354,17 +394,11 @@ function Wheel:OnKey(keystate)
     end
     if self.hovered then
         self:Perform(self.hovered)
-    elseif GetTime() - self.openedAt < TAP_TIME then
+    elseif not self.held and GetTime() - self.openedAt < TAP_TIME then
         self.sticky = true
     else
         self:Close()
     end
-end
-
-function Wheel:OnInitialize()
-    self.dirty = true
-    ns:RegisterMessage("RP_SETTINGS_CHANGED", function() self.dirty = true end)
-    ns:RegisterMessage("RP_LOCALE_CHANGED", function() self.dirty = true end)
 end
 
 --- Global entry point used by Bindings.xml.

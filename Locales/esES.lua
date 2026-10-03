@@ -21,7 +21,9 @@ ns.Locales.esES = {
     WHEEL_CANCEL = "Cancelar",
 
     -- Actions
-    LANGUAGE_CYCLE = "Siguiente idioma",
+    LANGUAGE_CHOOSE = "Elegir idioma",
+    LANGUAGE_CURRENT = "Hablas: %s",
+    LANGUAGE_ONLY_ONE = "solo hablas |cffffd200%s|r.",
     LANGUAGE_UNKNOWN = "Idioma desconocido",
     LANGUAGE_COMBAT = "no se puede cambiar el idioma del chat durante un combate en una instancia.",
     LANGUAGE_SET = "ahora hablas |cffffd200%s|r.",
@@ -43,6 +45,7 @@ ns.Locales.esES = {
     OPT_SCALE = "Tamaño de la rueda",
     OPT_USE_TARGET = "Dirigir los emotes a mi objetivo",
     OPT_SHOW_LABELS = "Mostrar etiquetas",
+    OPT_REMEMBER_LANGUAGE = "Recordar el idioma del chat",
     OPT_LANGUAGE = "Idioma del addon",
     LOCALE_auto = "Idioma del juego",
     LOCALE_enUS = "English",

@@ -21,7 +21,9 @@ ns.Locales.enUS = {
     WHEEL_CANCEL = "Cancel",
 
     -- Actions
-    LANGUAGE_CYCLE = "Next language",
+    LANGUAGE_CHOOSE = "Choose language",
+    LANGUAGE_CURRENT = "Speaking: %s",
+    LANGUAGE_ONLY_ONE = "you only speak |cffffd200%s|r.",
     LANGUAGE_UNKNOWN = "Unknown language",
     LANGUAGE_COMBAT = "the chat language cannot be changed during an instance fight.",
     LANGUAGE_SET = "now speaking |cffffd200%s|r.",
@@ -43,6 +45,7 @@ ns.Locales.enUS = {
     OPT_SCALE = "Wheel size",
     OPT_USE_TARGET = "Aim emotes at my target",
     OPT_SHOW_LABELS = "Show labels",
+    OPT_REMEMBER_LANGUAGE = "Remember the chat language",
     OPT_LANGUAGE = "Addon language",
     LOCALE_auto = "Game language",
     LOCALE_enUS = "English",

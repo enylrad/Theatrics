@@ -6,7 +6,7 @@
       emote     value = emote token (BOW, DANCE...)         -> PerformEmote
       voice     value = voice emote token (HELLO, CHEER...) -> PerformEmote
       custom    value = free text sent as /e (%t = target name)
-      language  value = language id, or "cycle" to rotate through the known ones
+      language  value = language id, or "choose" to open the language picker
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -19,6 +19,9 @@ local ICON_PATH = "Interface\\Icons\\"
 local FALLBACK_ICON = ICON_PATH .. "INV_Misc_QuestionMark"
 
 Actions.TYPES = { "emote", "voice", "custom", "language" }
+
+-- Language slot value that opens the picker instead of a fixed language.
+Actions.LANGUAGE_CHOOSER = "choose"
 
 -- Text and animation emotes: { token, icon }.
 Actions.EMOTES = {
@@ -137,15 +140,6 @@ local function ResolveIcon(path)
     return cached
 end
 
---- Returns the name of a known language by id, or nil.
-local function GetLanguageName(id)
-    for _, language in ipairs(Compat.GetKnownLanguages()) do
-        if language.id == id then
-            return language.name
-        end
-    end
-end
-
 --- Default label of a catalog value, ignoring the custom label of the slot.
 function Actions:GetValueLabel(slotType, value)
     if slotType == "emote" then
@@ -153,10 +147,10 @@ function Actions:GetValueLabel(slotType, value)
     elseif slotType == "voice" then
         return L["VOICE_" .. tostring(value)]
     elseif slotType == "language" then
-        if value == "cycle" then
-            return L["LANGUAGE_CYCLE"]
+        if value == Actions.LANGUAGE_CHOOSER then
+            return L["LANGUAGE_CHOOSE"]
         end
-        return GetLanguageName(tonumber(value)) or L["LANGUAGE_UNKNOWN"]
+        return ns.Languages:GetName(tonumber(value)) or L["LANGUAGE_UNKNOWN"]
     end
     local text = tostring(value or "")
     if #text > 18 then
@@ -165,13 +159,19 @@ function Actions:GetValueLabel(slotType, value)
     return text ~= "" and text or L["CUSTOM_EMPTY"]
 end
 
+--- Returns true when the slot opens the language picker.
+function Actions:IsLanguageChooser(slot)
+    return slot ~= nil and slot.type == "language" and slot.value == self.LANGUAGE_CHOOSER
+end
+
 --- Text shown on the wheel for a slot.
 function Actions:GetLabel(slot)
     if slot.label and slot.label ~= "" then
         return slot.label
     end
-    if slot.type == "language" and slot.value == "cycle" then
-        local current = GetLanguageName(Compat.GetChatLanguageID())
+    if self:IsLanguageChooser(slot) then
+        -- The picker shows the language being spoken right now.
+        local _, current = ns.Languages:GetCurrent()
         if current then
             return current
         end
@@ -196,9 +196,25 @@ function Actions:GetDefaultValue(slotType)
     elseif slotType == "voice" then
         return self.VOICES[1][1]
     elseif slotType == "language" then
-        return "cycle"
+        return self.LANGUAGE_CHOOSER
     end
     return ""
+end
+
+--- Builds the slots of the language picker: one per language the character
+--- speaks, with the current one flagged.
+function Actions:GetLanguageSlots()
+    local currentID = ns.Languages:GetCurrent()
+    local slots = {}
+    for _, language in ipairs(Compat.GetKnownLanguages()) do
+        slots[#slots + 1] = {
+            type = "language",
+            value = language.id,
+            label = language.name,
+            current = language.id == currentID,
+        }
+    end
+    return slots
 end
 
 --------------------------------------------------------------------------------
@@ -211,33 +227,6 @@ local function EmoteTarget()
         return nil
     end
     return "none"
-end
-
-local function SetLanguage(id, name)
-    if Compat.InRestrictedCombat() then
-        -- Touching the chat language during encounters risks locking chat down.
-        ns:Print(L["LANGUAGE_COMBAT"])
-        return
-    end
-    Compat.SetChatLanguage(id, name)
-    ns:Print(L["LANGUAGE_SET"], name)
-end
-
-local function CycleLanguage()
-    local languages = Compat.GetKnownLanguages()
-    if #languages == 0 then
-        return
-    end
-    local current = Compat.GetChatLanguageID()
-    local nextIndex = 1
-    for i, language in ipairs(languages) do
-        if language.id == current then
-            nextIndex = i % #languages + 1
-            break
-        end
-    end
-    local language = languages[nextIndex]
-    SetLanguage(language.id, language.name)
 end
 
 local function SendCustom(text)
@@ -253,7 +242,8 @@ local function SendCustom(text)
     end
 end
 
---- Performs the action of a wheel slot.
+--- Performs the action of a wheel slot. The language picker is opened by the
+--- wheel itself; reaching it here only reports the current language.
 function Actions:Run(slot)
     if not slot then
         return
@@ -262,17 +252,10 @@ function Actions:Run(slot)
         Compat.PerformEmote(slot.value, EmoteTarget())
     elseif slot.type == "custom" then
         SendCustom(slot.value)
+    elseif self:IsLanguageChooser(slot) then
+        local _, current = ns.Languages:GetCurrent()
+        ns:Print(L["LANGUAGE_SET"], current or L["LANGUAGE_UNKNOWN"])
     elseif slot.type == "language" then
-        if slot.value == "cycle" then
-            CycleLanguage()
-        else
-            local id = tonumber(slot.value)
-            local name = GetLanguageName(id)
-            if name then
-                SetLanguage(id, name)
-            else
-                ns:Print(L["LANGUAGE_NOT_KNOWN"])
-            end
-        end
+        ns.Languages:Set(tonumber(slot.value))
     end
 end
