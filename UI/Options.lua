@@ -355,8 +355,23 @@ local function CreateRow(parent, index)
     row:SetSize(CONTENT_WIDTH, ROW_HEIGHT)
     row.index = index
 
+    -- Rows past the current sector count exist but have no slot; the menu
+    -- system still evaluates their dropdowns, so every accessor tolerates nil.
     local function Slot()
         return ns.settings.slots[index]
+    end
+
+    local function SlotField(field)
+        local slot = Slot()
+        return slot and slot[field]
+    end
+
+    local function SetSlotField(field, value)
+        local slot = Slot()
+        if slot then
+            slot[field] = value
+            Notify()
+        end
     end
 
     row.number = CreateText(row, "GameFontNormal")
@@ -370,7 +385,12 @@ local function CreateRow(parent, index)
     row.icon = row.iconButton:CreateTexture(nil, "ARTWORK")
     row.icon:SetAllPoints()
     row.iconButton:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-    row.iconButton:SetScript("OnClick", function() EditIcon(Slot()) end)
+    row.iconButton:SetScript("OnClick", function()
+        local slot = Slot()
+        if slot then
+            EditIcon(slot)
+        end
+    end)
     row.iconButton:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(L["ICON_TOOLTIP"], 1, 1, 1, 1, true)
@@ -379,10 +399,10 @@ local function CreateRow(parent, index)
     row.iconButton:SetScript("OnLeave", GameTooltip_Hide)
 
     row.typeDropdown = CreateDropdown(row, 110, TypeOptions,
-        function() return Slot().type end,
+        function() return SlotField("type") end,
         function(value)
             local slot = Slot()
-            if slot.type ~= value then
+            if slot and slot.type ~= value then
                 slot.type = value
                 slot.value = Actions:GetDefaultValue(value)
                 slot.icon = nil
@@ -392,25 +412,20 @@ local function CreateRow(parent, index)
     row.typeDropdown:SetPoint("LEFT", 54, 0)
 
     row.valueDropdown = CreateDropdown(row, 170,
-        function() return ValueOptions(Slot().type) end,
-        function() return Slot().value end,
-        function(value)
-            Slot().value = value
-            Notify()
-        end)
+        function() return ValueOptions(SlotField("type")) end,
+        function() return SlotField("value") end,
+        function(value) SetSlotField("value", value) end)
     row.valueDropdown:SetPoint("LEFT", 172, 0)
 
     row.customEdit = CreateEditBox(row, 164, function(text)
-        Slot().value = text
-        Notify()
+        SetSlotField("value", text)
     end)
     row.customEdit:SetPoint("LEFT", 178, 0)
     row.customEdit:SetMaxLetters(255)
 
     row.labelEdit = CreateEditBox(row, 120, function(text)
         text = strtrim(text)
-        Slot().label = text ~= "" and text or nil
-        Notify()
+        SetSlotField("label", text ~= "" and text or nil)
     end)
     row.labelEdit:SetPoint("LEFT", 356, 0)
     row.labelEdit:SetMaxLetters(40)
