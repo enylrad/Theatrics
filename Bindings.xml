@@ -1,0 +1,6 @@
+<Bindings>
+    <!-- runOnUp makes the client call the handler on release too, which drives hold-to-release. -->
+    <Binding name="ROLEPING_WHEEL" runOnUp="true" category="BINDING_HEADER_ROLEPING">
+        RolePing_OnWheelKey(keystate)
+    </Binding>
+</Bindings>
