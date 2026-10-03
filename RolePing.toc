@@ -1,0 +1,28 @@
+## Interface: 120100, 120105, 120007, 16001
+## Title: |cffe6b422Role|rPing
+## Notes: Radial wheel for emotes, voice emotes and chat languages, opened with a key under the mouse cursor.
+## Notes-esES: Rueda radial de emotes, emotes de voz e idiomas de chat que se abre con una tecla bajo el cursor.
+## Notes-esMX: Rueda radial de emotes, emotes de voz e idiomas de chat que se abre con una tecla bajo el cursor.
+## Author: enylrad
+## Version: 0.1.0
+## Category: Roleplay
+## Category-enUS: Roleplay
+## Category-esES: Rol
+## Category-esMX: Rol
+## IconTexture: Interface\Icons\Spell_Misc_EmotionHappy
+## SavedVariables: RolePingDB
+## AddonCompartmentFunc: RolePing_OnAddonCompartmentClick
+
+Core\Core.lua
+
+Locales\enUS.lua
+Locales\esES.lua
+Core\Locale.lua
+Core\Compat.lua
+Core\Database.lua
+Core\Actions.lua
+
+UI\Wheel.lua
+UI\Options.lua
+
+RolePing.lua
