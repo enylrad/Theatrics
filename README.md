@@ -34,8 +34,11 @@ Commands and macros run what any addon may run. Protected commands (`/cast`, `/u
 
 `/rp` (or Game Menu → Options → AddOns → RolePing):
 
-- **Wheel key**: left click and press a key or an extra mouse button; right click clears it.
+- **Wheel key**: left click and press a key or an extra mouse button, then confirm; the
+  confirmation warns when the key is already used by another action. Right click clears it.
   The key also appears in the game's key bindings menu under *RolePing*.
+  On the first login the wheel is bound to **Ctrl-E**, unless that key is already in use:
+  then nothing is changed and a chat message asks you to pick one.
 - **Wheel size**, **show icons**, **show labels** and **aim emotes at my target**.
 - **Remember the chat language**: the game resets it to your default language on login, /reload and some loading screens; RolePing restores the last one per character. With totalRP3 loaded both addons share the same language.
 - **Sectors**: type, action, optional label and icon (click the icon), reorder, add or remove.

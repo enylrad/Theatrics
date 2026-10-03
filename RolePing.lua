@@ -24,9 +24,6 @@ end)
 
 ns:RegisterEvent("PLAYER_LOGIN", function()
     ns:CallModules("OnLogin")
-    if not GetBindingKey("ROLEPING_WHEEL") then
-        ns:Print(ns.L["LOGIN_NO_KEY"])
-    end
 end)
 
 --------------------------------------------------------------------------------

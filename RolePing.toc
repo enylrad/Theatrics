@@ -22,6 +22,7 @@ Core\Locale.lua
 Core\Compat.lua
 Core\Database.lua
 Core\Languages.lua
+Core\Binding.lua
 Core\Actions.lua
 
 UI\Wheel.lua

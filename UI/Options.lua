@@ -12,9 +12,9 @@ local _, ns = ...
 local Options = ns:NewModule("Options")
 local Actions = ns.Actions
 local Database = ns.Database
+local Binding = ns.Binding
 local L = ns.L
 
-local BINDING_COMMAND = "ROLEPING_WHEEL"
 local ROW_HEIGHT = 28
 local CONTENT_WIDTH = 600
 
@@ -138,44 +138,40 @@ end
 --------------------------------------------------------------------------------
 
 local function GetBindingDisplay()
-    local key = GetBindingKey(BINDING_COMMAND)
+    local key = Binding:GetKey()
     if not key then
         return L["KEY_NOT_BOUND"]
     end
-    return GetBindingText and GetBindingText(key) or key
+    return Binding:GetKeyText(key)
 end
 
-local function SaveBindingSet()
-    SaveBindings(GetCurrentBindingSet())
-end
+-- Asks before binding, so a stray key press (or a key that moves the
+-- character) never ends up opening the wheel by accident.
+StaticPopupDialogs["ROLEPING_CONFIRM_KEY"] = {
+    text = "",
+    button1 = YES,
+    button2 = NO,
+    timeout = 0,
+    whileDead = true,
+    hideOnEscape = true,
+    showAlert = true,
+    OnAccept = function(_, key)
+        Binding:Bind(key)
+    end,
+}
 
---- Binds the wheel to a key, replacing its previous keys.
-local function BindKey(key)
-    if InCombatLockdown() then
-        ns:Print(L["KEY_COMBAT"])
-        return
+local function ConfirmBind(key)
+    local keyText = Binding:GetKeyText(key)
+    local conflict = Binding:GetConflict(key)
+    local dialog = StaticPopupDialogs["ROLEPING_CONFIRM_KEY"]
+    dialog.showAlert = conflict ~= nil
+    if conflict then
+        dialog.text = L["KEY_CONFIRM_REPLACE"]
+        StaticPopup_Show("ROLEPING_CONFIRM_KEY", keyText, conflict, key)
+    else
+        dialog.text = L["KEY_CONFIRM"]
+        StaticPopup_Show("ROLEPING_CONFIRM_KEY", keyText, nil, key)
     end
-    for _, oldKey in ipairs({ GetBindingKey(BINDING_COMMAND) }) do
-        SetBinding(oldKey)
-    end
-    local previous = GetBindingAction(key)
-    if previous and previous ~= "" and previous ~= BINDING_COMMAND then
-        ns:Print(L["KEY_REPLACED"], GetBindingText(key), _G["BINDING_NAME_" .. previous] or previous)
-    end
-    SetBinding(key, BINDING_COMMAND)
-    SaveBindingSet()
-    ns:Print(L["KEY_BOUND"], GetBindingText(key))
-end
-
-local function ClearBinding()
-    if InCombatLockdown() then
-        ns:Print(L["KEY_COMBAT"])
-        return
-    end
-    for _, oldKey in ipairs({ GetBindingKey(BINDING_COMMAND) }) do
-        SetBinding(oldKey)
-    end
-    SaveBindingSet()
 end
 
 local function WithModifiers(key)
@@ -199,7 +195,7 @@ local function CreateKeyButton(parent)
     button:SetScript("OnClick", function(self, mouseButton)
         if self.capturing then
             if MOUSE_BUTTONS[mouseButton] then
-                BindKey(WithModifiers(MOUSE_BUTTONS[mouseButton]))
+                ConfirmBind(WithModifiers(MOUSE_BUTTONS[mouseButton]))
             end
             StopCapture()
         elseif mouseButton == "LeftButton" then
@@ -208,7 +204,7 @@ local function CreateKeyButton(parent)
             self:SetPropagateKeyboardInput(false)
             self:SetText(L["KEY_PRESS"])
         elseif mouseButton == "RightButton" then
-            ClearBinding()
+            Binding:Clear()
             self:Refresh()
         end
     end)
@@ -218,7 +214,7 @@ local function CreateKeyButton(parent)
             return
         end
         if key ~= "ESCAPE" then
-            BindKey(WithModifiers(key))
+            ConfirmBind(WithModifiers(key))
         end
         StopCapture()
     end)
