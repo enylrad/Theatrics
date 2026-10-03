@@ -11,6 +11,7 @@
 ## Category-esMX: Rol
 ## IconTexture: Interface\Icons\Spell_Misc_EmotionHappy
 ## SavedVariables: RolePingDB
+## SavedVariablesPerCharacter: RolePingCharDB
 ## AddonCompartmentFunc: RolePing_OnAddonCompartmentClick
 
 Core\Core.lua
@@ -20,6 +21,7 @@ Locales\esES.lua
 Core\Locale.lua
 Core\Compat.lua
 Core\Database.lua
+Core\Languages.lua
 Core\Actions.lua
 
 UI\Wheel.lua
