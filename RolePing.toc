@@ -4,7 +4,7 @@
 ## Notes-esES: Rueda radial de emotes, emotes de voz e idiomas de chat que se abre con una tecla bajo el cursor.
 ## Notes-esMX: Rueda radial de emotes, emotes de voz e idiomas de chat que se abre con una tecla bajo el cursor.
 ## Author: enylrad
-## Version: 0.2.0
+## Version: 0.2.1
 ## Category: Roleplay
 ## Category-enUS: Roleplay
 ## Category-esES: Rol
