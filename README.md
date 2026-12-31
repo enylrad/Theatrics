@@ -69,10 +69,9 @@ npm run format
 
 # Link the working copy into every installed WoW flavor (no admin rights needed)
 ./tools/link-wow.ps1
-
-# Build RolePing-<version>.zip, ready to share
-./tools/package.ps1
 ```
+
+How a version is published is in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## License
 
