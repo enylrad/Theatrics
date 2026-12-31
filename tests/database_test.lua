@@ -50,6 +50,19 @@ test("the sector of 0.1.0 that went from language to language opens the picker",
     equal(suite.login(saved).settings.slots[4], { type = "language", value = "choose" })
 end)
 
+test("a change of the saved data is made once", function()
+    local ns = suite.login(SavedBy021())
+    equal(ns.db.schema, suite.login().db.schema, "the version of old data and of new data")
+    ns.settings.slots[4].value = "cycle"
+    equal(suite.login(ns.db).settings.slots[4].value, "cycle")
+end)
+
+test("data of a later version is not taken back", function()
+    local saved = SavedBy021()
+    saved.schema = 1000
+    equal(suite.login(saved).db.schema, 1000)
+end)
+
 test("a wheel with too few sectors is replaced by the default one", function()
     local saved = SavedBy021()
     saved.settings.slots = { { type = "emote", value = "BOW" } }

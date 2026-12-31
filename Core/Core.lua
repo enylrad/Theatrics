@@ -16,6 +16,16 @@ ns.title = "RolePing"
 _G.RolePing = ns
 
 --------------------------------------------------------------------------------
+-- Errors
+--------------------------------------------------------------------------------
+
+--- Calls a function so that its error is told to the game, as any other one, but does not stop the caller: a fault
+--- in one part of the addon must not take the rest with it. Returns false when it failed.
+local function CallIsolated(run, ...)
+    return (xpcall(run, geterrorhandler(), ...))
+end
+
+--------------------------------------------------------------------------------
 -- Module registry
 --------------------------------------------------------------------------------
 
@@ -23,7 +33,10 @@ _G.RolePing = ns
 -- optional lifecycle hooks in registration order (which follows the TOC order):
 --   module:OnInitialize()  saved variables are available (ADDON_LOADED)
 --   module:OnLogin()       character data is available (PLAYER_LOGIN)
+-- A module with `isEssential` is one the rest cannot work without: if one of
+-- its hooks fails, no other hook is called.
 ns.modules = {}
+local hasEssentialFailed = false
 
 --- Creates and registers a new module, also reachable as ns[name].
 function ns:NewModule(name)
@@ -37,8 +50,11 @@ end
 function ns:CallModules(hook, ...)
     for i = 1, #ns.modules do
         local module = ns.modules[i]
-        if module[hook] then
-            module[hook](module, ...)
+        if hasEssentialFailed then
+            return
+        end
+        if module[hook] and not CallIsolated(module[hook], module, ...) then
+            hasEssentialFailed = module.isEssential == true
         end
     end
 end
@@ -86,7 +102,7 @@ eventFrame:SetScript("OnEvent", function(_, event, ...)
         return
     end
     for i = 1, #handlers do
-        handlers[i](event, ...)
+        CallIsolated(handlers[i], event, ...)
     end
 end)
 
@@ -94,9 +110,19 @@ end)
 -- Internal message bus (decouples the actions from the UI)
 --------------------------------------------------------------------------------
 
+--- Every message, with what goes along with it. Asking for one that is not here is an error: nobody would hear it.
+ns.MESSAGES = setmetatable({
+    SETTINGS_CHANGED = "RP_SETTINGS_CHANGED",
+    LOCALE_CHANGED = "RP_LOCALE_CHANGED", -- code of the language
+}, {
+    __index = function(_, name)
+        error("unknown message: " .. tostring(name), 2)
+    end,
+})
+
 local messageHandlers = {}
 
---- Subscribes to an internal addon message.
+--- Subscribes to a message of ns.MESSAGES.
 function ns:RegisterMessage(message, handler)
     local handlers = messageHandlers[message]
     if not handlers then
@@ -106,14 +132,14 @@ function ns:RegisterMessage(message, handler)
     handlers[#handlers + 1] = handler
 end
 
---- Broadcasts an internal addon message to every subscriber.
+--- Broadcasts a message of ns.MESSAGES to every subscriber.
 function ns:SendMessage(message, ...)
     local handlers = messageHandlers[message]
     if not handlers then
         return
     end
     for i = 1, #handlers do
-        handlers[i](message, ...)
+        CallIsolated(handlers[i], message, ...)
     end
 end
 

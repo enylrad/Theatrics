@@ -1,10 +1,10 @@
 --[[----------------------------------------------------------------------------
     RolePing - Database
-    Owns the account-wide saved variable RolePingDB.
+    Owns the account-wide saved variable RolePingDB: defaults and migrations.
 
     Layout:
       RolePingDB = {
-          schema   = <number>,
+          schema   = <number>, -- of the last migration it went through, see MIGRATIONS
           settings = {
               locale, scale, useTarget, showIcons, showLabels, rememberLanguage,
               slots = { { type, value, label, icon }, ... }, -- clockwise from the top
@@ -19,7 +19,7 @@ local _, ns = ...
 
 local Database = ns:NewModule("Database")
 
-local SCHEMA_VERSION = 1
+Database.isEssential = true -- without the saved data there is no wheel, and nothing must be written
 
 Database.MIN_SLOTS = 4
 Database.MAX_SLOTS = 12
@@ -44,6 +44,45 @@ local DEFAULT_SETTINGS = {
     rememberLanguage = true, -- restore the chat language the client resets on login
 }
 
+--------------------------------------------------------------------------------
+-- Migrations
+--------------------------------------------------------------------------------
+
+local FIRST_SCHEMA = 1 -- what 0.2.1 and older saved, whatever the shape of the data
+
+-- Changes of the shape of the saved data, in order. Each one runs once, before any module reads the data, which may be
+-- as any older version left it, or damaged. One that was published is never edited: another change is another entry.
+local MIGRATIONS = {
+    {
+        -- 0.1.0 had a language sector that went from one to the next. The language picker replaced it.
+        version = 2,
+        run = function(db)
+            local slots = type(db.settings) == "table" and db.settings.slots
+            for _, slot in ipairs(type(slots) == "table" and slots or {}) do
+                if type(slot) == "table" and slot.type == "language" and slot.value == "cycle" then
+                    slot.value = "choose"
+                end
+            end
+        end,
+    },
+}
+
+local function Migrate(db)
+    if type(db.schema) ~= "number" then
+        db.schema = FIRST_SCHEMA
+    end
+    for _, migration in ipairs(MIGRATIONS) do
+        if db.schema < migration.version then
+            migration.run(db)
+            db.schema = migration.version
+        end
+    end
+end
+
+--------------------------------------------------------------------------------
+-- Lifecycle
+--------------------------------------------------------------------------------
+
 --- Returns a fresh copy of the default wheel slots.
 function Database:GetDefaultSlots()
     return ns.DeepCopy(DEFAULT_SLOTS)
@@ -52,22 +91,17 @@ end
 function Database:OnInitialize()
     local db = _G.RolePingDB
     if type(db) ~= "table" then
-        db = {}
+        db = { schema = MIGRATIONS[#MIGRATIONS].version }
         _G.RolePingDB = db
     end
-    db.schema = db.schema or SCHEMA_VERSION
+
+    Migrate(db)
+
     db.settings = ns.ApplyDefaults(type(db.settings) == "table" and db.settings or {}, DEFAULT_SETTINGS)
 
     local settings = db.settings
     if type(settings.slots) ~= "table" or #settings.slots < self.MIN_SLOTS then
         settings.slots = self:GetDefaultSlots()
-    end
-
-    -- 0.1.0 had a "cycle" language slot, replaced by the language picker.
-    for _, slot in ipairs(settings.slots) do
-        if slot.type == "language" and slot.value == "cycle" then
-            slot.value = "choose"
-        end
     end
 
     ns.db = db
@@ -82,5 +116,5 @@ function Database:Reset()
     ns.ApplyDefaults(ns.settings, DEFAULT_SETTINGS)
     ns.settings.locale = locale
     ns.settings.slots = self:GetDefaultSlots()
-    ns:SendMessage("RP_SETTINGS_CHANGED")
+    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end

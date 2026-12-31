@@ -42,7 +42,7 @@ local SCALE_MIN, SCALE_MAX, SCALE_STEP = 0.6, 1.6, 0.1
 --------------------------------------------------------------------------------
 
 local function Notify()
-    ns:SendMessage("RP_SETTINGS_CHANGED")
+    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end
 
 -- Font strings whose text follows the active locale: { fontString, key }.
@@ -698,8 +698,8 @@ function Options:OnInitialize()
             self:Refresh()
         end
     end
-    ns:RegisterMessage("RP_SETTINGS_CHANGED", RefreshIfShown)
-    ns:RegisterMessage("RP_LOCALE_CHANGED", RefreshIfShown)
+    ns:RegisterMessage(ns.MESSAGES.SETTINGS_CHANGED, RefreshIfShown)
+    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, RefreshIfShown)
     ns:RegisterEvent("UPDATE_BINDINGS", RefreshIfShown)
 end
 

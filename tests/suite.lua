@@ -110,7 +110,9 @@ function runner.run(position)
     if not ok then
         return problem
     end
-    return nil
+    -- The addon goes on after an error of its own, so the test has to look for them.
+    local errors = suite.game.takeErrors()
+    return #errors > 0 and "error in the addon: " .. table.concat(errors, "\n") or nil
 end
 
 return runner
