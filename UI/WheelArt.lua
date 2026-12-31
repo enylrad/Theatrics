@@ -292,6 +292,24 @@ function WheelArt:SetCenter(title, titleColor, kind, detail, detailColor)
     self.detail:SetPoint("TOP", self.title, "BOTTOM", 0, -CENTER_GAP)
 end
 
+--- Says in the center what an action would do, or only its name.
+function WheelArt:TellAction(slot, hasDetails)
+    if not hasDetails then
+        self:SetCenter(Actions:GetLabel(slot), self.look.litColor)
+        return
+    end
+    local told = Actions:Describe(slot)
+    if told.said then
+        self:SetCenter(told.said, Theme.SAID_COLOR, told.kind)
+        return
+    end
+    local detailColor = Theme.LANGUAGE_COLOR
+    if told.hasTarget ~= nil then
+        detailColor = told.hasTarget and Theme.TARGET_COLOR or Theme.MUTED_COLOR
+    end
+    self:SetCenter(told.name, self.look.labelColor, told.kind, told.detail, detailColor)
+end
+
 --- Makes the whole wheel smaller or bigger around its center. 1 is the size that the player chose.
 function WheelArt:SetSize(size)
     self.canvas:SetScale(size)
