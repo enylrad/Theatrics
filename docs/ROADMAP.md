@@ -10,8 +10,7 @@ the wheel and the one of its editor were approved on 2026-12-31, and what follow
 
 Each step is a pull request, or a few.
 
-1. **The general options**, with the controls of the game itself.
-2. **12.1.7 in the TOC** (`120107`), after trying the addon on it.
+1. **12.1.7 in the TOC** (`120107`), after trying the addon on it.
 
 ## Before publishing
 

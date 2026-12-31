@@ -27,7 +27,7 @@ body:
     id: version
     attributes:
       label: RolePing version
-      description: It is shown in the options (/rp).
+      description: It is shown in the options (/rp options).
       placeholder: "0.3.0"
     validations:
       required: true

@@ -42,7 +42,7 @@ Nothing here can run the game, so no check replaces this.
 - `/reload` loads a change. If a file that is new in the TOC does not load, restart the game. `/console scriptErrors 1`
   shows the errors of Lua.
 - Retail and Forever share the interface and most of the API. What touches `Core/Compat.lua` or `UI/` goes through both.
-- `/rp open` opens the wheel without its key, and the options have a button to try it.
+- `/rp open` opens the wheel without its key, `/rp` the window where it is made and `/rp options` the options.
 - To try exactly what would be published, download the `RolePing` artifact of the pull request's CI run and unpack it
   into `Interface\AddOns`, in place of the link.
 

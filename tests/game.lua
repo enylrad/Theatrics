@@ -244,12 +244,19 @@ function _G.GetDefaultLanguage()
 end
 
 --------------------------------------------------------------------------------
--- Art
+-- What the TOC says
 --------------------------------------------------------------------------------
 
 _G.C_Texture = {
     GetAtlasInfo = function(name)
         return not flavor.missingAtlases[name] and {} or nil
+    end,
+}
+
+_G.C_AddOns = {
+    GetAddOnMetadata = function(addon, field)
+        assert(addon == "RolePing", "an addon asks for its own data")
+        return field == "Version" and "4.5.6" or nil
     end,
 }
 

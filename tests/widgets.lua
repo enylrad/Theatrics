@@ -56,11 +56,13 @@ for _, name in ipairs({
     "SetMovable",
     "SetMultiLine",
     "SetNormalTexture",
+    "Raise",
     "SetPushedTexture",
     "SetRotation",
     "SetTextColor",
     "SetTexCoord",
     "SetTexture",
+    "SetToplevel",
     "SetVertTile",
     "SetWordWrap",
 }) do
@@ -359,6 +361,72 @@ function _G.CreateAndInitFromMixin()
     end
     return provider
 end
+
+--------------------------------------------------------------------------------
+-- The page of the options, which the game draws. Only its lines are kept, in game.page
+--------------------------------------------------------------------------------
+
+game.page = {}
+
+local function AddLine(kind)
+    return function(_, setting, options)
+        game.page[#game.page + 1] = { kind = kind, text = setting.text, setting = setting, options = options }
+    end
+end
+
+function _G.CreateSettingsListSectionHeaderInitializer(text)
+    return { kind = "header", text = text }
+end
+
+--- `describe` is what the button says, or what tells it.
+function _G.CreateSettingsButtonInitializer(text, describe, click, _, isFound, _, refresh, event)
+    assert(type(isFound) == "boolean", "the game wants to know if the search finds the button")
+    assert((refresh == nil) == (event == nil), "a button is refreshed by an event")
+    return { kind = "button", text = text, describe = describe, click = click }
+end
+
+_G.MinimalSliderWithSteppersMixin = { Label = { Right = 2 } }
+
+_G.Settings = {
+    RegisterVerticalLayoutCategory = function(name)
+        local category = {}
+        function category.GetID()
+            return name
+        end
+        return category,
+            {
+                AddInitializer = function(_, line)
+                    game.page[#game.page + 1] = line
+                end,
+            }
+    end,
+    RegisterProxySetting = function(_, variable, kind, text, default, get, set)
+        assert(variable:find("^RolePing_"), "the name of a setting is shared with every addon")
+        assert(type(default) == kind and type(get()) == kind, "a setting has values of its type")
+        return { text = text, default = default, get = get, set = set }
+    end,
+    RegisterAddOnCategory = function() end,
+    OpenToCategory = function(id)
+        game.openedPage = id
+    end,
+    CreateCheckbox = AddLine("checkbox"),
+    CreateSlider = AddLine("slider"),
+    CreateDropdown = AddLine("dropdown"),
+    CreateSliderOptions = function(min, max, step)
+        return { min = min, max = max, step = step, SetLabelFormatter = function() end }
+    end,
+    CreateControlTextContainer = function()
+        local choices = {}
+        return {
+            Add = function(_, value, label)
+                choices[#choices + 1] = { value = value, label = label }
+            end,
+            GetData = function()
+                return choices
+            end,
+        }
+    end,
+}
 
 --------------------------------------------------------------------------------
 -- Places. The lower left corner of the screen is 0, 0
