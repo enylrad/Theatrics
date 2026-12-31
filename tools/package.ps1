@@ -38,8 +38,8 @@ if (-not $versionLine) {
 }
 $version = ($versionLine -replace '^## Version:\s*', '').Trim()
 
-# Top-level entries that never ship.
-$excluded = @(".git", ".release", "tools", "README.md", "stylua.toml", ".styluaignore", ".editorconfig", ".gitattributes", ".gitignore", ".pkgmeta", ".vscode", ".idea")
+# Top-level entries that never ship, apart from the ones that start with a dot.
+$excluded = @("node_modules", "tools", "tooling", "README.md", "package.json", "package-lock.json", "stylua.toml")
 
 $zipPath = Join-Path $OutDir "$addonName-$version.zip"
 if (Test-Path $zipPath) {
@@ -49,7 +49,7 @@ if (Test-Path $zipPath) {
 $files = Get-ChildItem $root -Recurse -File | Where-Object {
     $relative = $_.FullName.Substring($root.Length + 1)
     $top = $relative.Split([IO.Path]::DirectorySeparatorChar)[0]
-    ($excluded -notcontains $top) -and ($_.Extension -ne ".zip")
+    ($excluded -notcontains $top) -and (-not $top.StartsWith(".")) -and ($_.Extension -ne ".zip")
 }
 
 $zip = [IO.Compression.ZipFile]::Open($zipPath, [IO.Compression.ZipArchiveMode]::Create)

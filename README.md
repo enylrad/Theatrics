@@ -55,7 +55,18 @@ Commands and macros run what any addon may run. Protected commands (`/cast`, `/u
 
 ## Development
 
+The checks need [Node.js](https://nodejs.org) 24.
+
 ```powershell
+# Once after cloning: turn on the git hooks and install the formatter and the linter
+./tools/setup.ps1
+
+# Everything the push checks: linter, format, translations, TOC, version and tests
+npm run check
+
+# Format the Lua code
+npm run format
+
 # Link the working copy into every installed WoW flavor (no admin rights needed)
 ./tools/link-wow.ps1
 
