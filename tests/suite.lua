@@ -24,11 +24,21 @@ end
 -- The addon
 --------------------------------------------------------------------------------
 
---- Loads the addon as the game does, without its interface, and returns its namespace.
+local hasInterface = false
+
+--- Makes the tests of a file load UI/ too, with the made-up widgets of tests/widgets.lua.
+function suite.useInterface()
+    LoadFile("tests/widgets.lua", suite.game)
+    hasInterface = true
+end
+
+--- Loads the addon as the game does, and returns its namespace. Its interface is only there after useInterface().
 function suite.load()
     local ns = {}
     for path in addonFiles:gmatch("[^\n]+") do
-        LoadFile(path, ADDON_NAME, ns)
+        if hasInterface or not path:find("^UI/") then
+            LoadFile(path, ADDON_NAME, ns)
+        end
     end
     return ns
 end
