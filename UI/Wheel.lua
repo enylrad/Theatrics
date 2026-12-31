@@ -22,14 +22,14 @@ local Actions = ns.Actions
 local L = ns.L
 
 -- Geometry in wheel units (before the scale setting).
-local OUTER = 160          -- radius of the sector disc
-local RIM = 5              -- width of the outer bronze ring
-local HUB = 52             -- radius of the central hub (dead zone)
+local OUTER = 160 -- radius of the sector disc
+local RIM = 5 -- width of the outer bronze ring
+local HUB = 52 -- radius of the central hub (dead zone)
 local ICON_SIZE = 40
-local ICON_RADIUS = 110    -- distance from the center to the icons
+local ICON_RADIUS = 110 -- distance from the center to the icons
 local SEPARATOR_WIDTH = 3
-local FAN_SPACING = 2.5    -- max gap between highlight strips at the outer edge
-local TAP_TIME = 0.3       -- releases faster than this keep the wheel open
+local FAN_SPACING = 2.5 -- max gap between highlight strips at the outer edge
+local TAP_TIME = 0.3 -- releases faster than this keep the wheel open
 
 local CIRCLE_MASK = "Interface\\CHARACTERFRAME\\TempPortraitAlphaMask"
 local CHECK_TEXTURE = "Interface\\Buttons\\UI-CheckBox-Check"
@@ -111,7 +111,9 @@ function Wheel:Build()
     self.separators = {}
     self.buttons = {}
 
-    frame:SetScript("OnUpdate", function() self:UpdateHover() end)
+    frame:SetScript("OnUpdate", function()
+        self:UpdateHover()
+    end)
     frame:SetScript("OnHide", function()
         if self.hovered and self.buttons[self.hovered] then
             self:SetButtonHover(self.buttons[self.hovered], false)

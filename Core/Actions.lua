@@ -253,7 +253,9 @@ local function SendCustom(text)
     end
     if text:find("%%t") then
         local target = UnitExists("target") and UnitName("target") or L["CUSTOM_NO_TARGET"]
-        text = text:gsub("%%t", function() return target end)
+        text = text:gsub("%%t", function()
+            return target
+        end)
     end
     if not Compat.SendChatMessage(text, "EMOTE") then
         ns:Print(L["CUSTOM_FAILED"])
