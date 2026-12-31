@@ -1,6 +1,6 @@
 // Runs the tests of tests/*_test.lua in Lua 5.1, the version of the game, compiled to WebAssembly.
 //
-// The addon is loaded in the order of the TOC, without UI/: a test puts there what it needs of it.
+// The addon is loaded in the order of the TOC, and tests/suite.lua leaves UI/ out unless the test file asks for it.
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import { Lua } from 'wasmoon-lua5.1';
@@ -15,7 +15,7 @@ const FLAVORS = ['Retail', 'Forever'];
 const addonFiles = readText(TOC_FILE)
     .split(/\r?\n/)
     .map((line) => line.trim().replaceAll('\\', '/'))
-    .filter((path) => path.endsWith('.lua') && !path.startsWith('#') && !path.startsWith('UI/'));
+    .filter((path) => path.endsWith('.lua') && !path.startsWith('#'));
 
 /** Opens a test file in a Lua of its own, as a flavor of the game, and hands it to `use`. */
 async function withTestFile(path, flavor, use) {

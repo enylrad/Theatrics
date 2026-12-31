@@ -13,13 +13,16 @@ module or a handler does not stop the addon, but it fails the test, unless the t
 `game.takeErrors()`. `tests/messages.test.mjs` runs with them, and only reads the code: every message it names is in
 `ns.MESSAGES`, and every message there is used.
 
-`UI/` is not loaded by the tests yet.
+`UI/` is only loaded in a file that starts with `suite.useInterface()`, which puts there `tests/widgets.lua`: widgets
+that draw nothing, a mouse and a clock. A method that UI/ starts using is added there after reading in the source of the
+client that it exists.
 
 | What | How it is checked |
 | --- | --- |
 | Logic in `Core/`: sectors, actions, languages, the key | A test, through the interface of its module |
 | What is saved: defaults and migrations | A test that loads data as an earlier version saved it |
-| `UI/`, and how the game answers | In the game, by the owner. Say on which of the two |
+| What the wheel does with the key and the mouse | A test with `suite.useInterface()` |
+| How `UI/` looks, and how the game answers | In the game, by the owner. Say on which of the two |
 | Texts, the TOC and the version | `npm run check` |
 
 - Test what a player or another module would notice, not how it is done inside: rewriting the code without changing what
