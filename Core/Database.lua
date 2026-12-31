@@ -82,5 +82,5 @@ function Database:Reset()
     ns.ApplyDefaults(ns.settings, DEFAULT_SETTINGS)
     ns.settings.locale = locale
     ns.settings.slots = self:GetDefaultSlots()
-    ns:SendMessage("RP_SETTINGS_CHANGED")
+    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end

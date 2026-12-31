@@ -13,7 +13,7 @@ local function RefreshBindingNames()
     _G.BINDING_NAME_ROLEPING_WHEEL = ns.L["BINDING_WHEEL"]
 end
 RefreshBindingNames()
-ns:RegisterMessage("RP_LOCALE_CHANGED", RefreshBindingNames)
+ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, RefreshBindingNames)
 
 ns:RegisterEvent("ADDON_LOADED", function(_, loadedName)
     if loadedName ~= ADDON_NAME then
