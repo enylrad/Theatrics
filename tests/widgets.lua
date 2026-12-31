@@ -49,6 +49,7 @@ for _, name in ipairs({
     "SetAutoFocus",
     "SetColorTexture",
     "SetCursorPosition",
+    "SetClipsChildren",
     "SetFontObject",
     "SetFrameLevel",
     "SetFrameStrata",
@@ -312,7 +313,7 @@ local LETTER_WIDTH, LINE_HEIGHT = 6, 12
 --- The game tells an edit box of each change, and whether the player typed it.
 local function ChangeText(editBox, text, isTyped)
     if editBox.text ~= text then
-        editBox.text = text
+        editBox.text, editBox.chosenText = text, nil
         Run(editBox, "OnTextChanged", isTyped)
     end
 end
@@ -338,7 +339,15 @@ function methods.GetText(self)
 end
 
 function methods.SetFocus(self)
-    self.hasFocus = true
+    if not self.hasFocus then
+        self.hasFocus = true
+        Run(self, "OnEditFocusGained")
+    end
+end
+
+--- Chooses all of its text, to be copied.
+function methods.HighlightText(self)
+    self.chosenText = self.text
 end
 
 function methods.ClearFocus(self)

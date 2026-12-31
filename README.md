@@ -45,9 +45,22 @@ Options → AddOns → Theatrics → Wheel:
 Commands and macros run what any addon may run. Protected commands (`/cast`, `/use`,
 `/target`, `/click`...) only work from action buttons, so they are skipped with a warning.
 
+## Taking your wheel to another game
+
+Retail and WoW: Forever save their data apart, so the wheel goes from one to the other as a text. In the third tab of
+the window of `/rp`:
+
+1. Click the text of your wheel and press Ctrl+C. It can take the options too: the look, the size and the icons.
+2. In the other game, open the same tab and paste it in the lower box. You see that wheel beside it, and nothing changes
+   yet.
+3. **Use this wheel** puts it in the place of yours. Undo takes it back, with the options.
+
+The same text gives your wheel to somebody else. When it has commands, the window says them before you use it. A macro
+goes with its name only, so it has to exist in the other game. The key is not in the text, because the game keeps it.
+
 ## Options
 
-`/rp options`, or the lower tab of the window, puts them beside your wheel, which shows each change. They are also in
+`/rp options`, or the second tab of the window, puts them beside your wheel, which shows each change. They are also in
 Game Menu → Options → AddOns → Theatrics:
 
 - **Wheel key**: click it and press a key or an extra mouse button, then confirm; the

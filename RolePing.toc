@@ -47,6 +47,7 @@ UI\WheelEditor.lua
 UI\Controls.lua
 UI\IconPicker.lua
 UI\SectorForm.lua
+UI\ShareForm.lua
 UI\Window.lua
 UI\KeyPrompt.lua
 UI\Options.lua
