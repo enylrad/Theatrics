@@ -37,6 +37,7 @@ to try something**, and in the `docs/KNOWLEDGE.md` of the other addons of the ow
 | `UnitName` can be a secret value, so it cannot be put inside a text without looking first | `Read` | Source: `SecretWhenUnitNameIdentityRestricted`, in both branches | When it happens |
 | An addon cannot run a protected command, such as `/cast`, `/use` or `/target`. `IsSecureCmd` tells which ones are | `Told` | The code | |
 | The words of a language for each emote are its commands, `EMOTE<n>_CMD<m>` | `Read` | Tables: `GlobalStrings` of Retail | The ones of Forever |
+| Forever has no emote called `READ` or `MOUNTSPECIAL`. Every other one that the addon offers is in both games | `Read` | Tables: `EmotesText` of Retail 12.1.7.71586 and Forever 1.60.1.71619 | What `PerformEmote` does with them there |
 
 ## Chat languages
 
