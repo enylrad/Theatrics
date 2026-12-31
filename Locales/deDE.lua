@@ -57,7 +57,13 @@ ns.Locales.deDE = {
     FORM_NO_SLASH = "Ohne Schrägstrich wird es als Nachricht in den Chat geschickt.",
     FORM_NOT_FOUND = "Nichts heißt so. Versucht ein anderes Wort oder schreibt ein eigenes Emote.",
     FORM_ICON = "Symbol",
+    FORM_ICON_CHANGE = "Ändern",
+    FORM_ICON_DONE = "Fertig",
     ICON_OWN = "Auto",
+    FORM_NAME = "Name im Rad",
+    FORM_TURN_BACK = "Zurückdrehen",
+    FORM_TURN_ON = "Weiterdrehen",
+    FORM_REMOVE = "Sektor entfernen",
 
     -- Options
     OPTIONS_SUBTITLE = "Haltet die Taste, zeigt mit der Maus auf einen Sektor und lasst los. Loslassen über der Mitte bricht ab. Ein kurzer Druck lässt das Rad offen, um per Klick zu wählen.",

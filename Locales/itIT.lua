@@ -57,7 +57,13 @@ ns.Locales.itIT = {
     FORM_NO_SLASH = "Senza barra viene inviato in chat come messaggio.",
     FORM_NOT_FOUND = "Niente si chiama così. Prova un'altra parola o scrivi un'emote propria.",
     FORM_ICON = "Icona",
+    FORM_ICON_CHANGE = "Cambia",
+    FORM_ICON_DONE = "Fatto",
     ICON_OWN = "Auto",
+    FORM_NAME = "Nome nella ruota",
+    FORM_TURN_BACK = "Sposta indietro",
+    FORM_TURN_ON = "Sposta avanti",
+    FORM_REMOVE = "Togli il settore",
 
     -- Options
     OPTIONS_SUBTITLE = "Tieni premuto il tasto, punta il mouse verso un settore e rilascia. Rilascia sul centro per annullare. Una pressione rapida lascia la ruota aperta per scegliere con un clic.",

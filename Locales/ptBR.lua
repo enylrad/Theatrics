@@ -57,7 +57,13 @@ ns.Locales.ptBR = {
     FORM_NO_SLASH = "Sem barra, é enviado ao bate-papo como mensagem.",
     FORM_NOT_FOUND = "Nada tem esse nome. Tente outra palavra ou escreva uma expressão própria.",
     FORM_ICON = "Ícone",
+    FORM_ICON_CHANGE = "Mudar",
+    FORM_ICON_DONE = "Pronto",
     ICON_OWN = "Auto",
+    FORM_NAME = "Nome na roda",
+    FORM_TURN_BACK = "Girar para trás",
+    FORM_TURN_ON = "Girar para a frente",
+    FORM_REMOVE = "Remover o setor",
 
     -- Options
     OPTIONS_SUBTITLE = "Segure a tecla, aponte o mouse para um setor e solte. Solte sobre o centro para cancelar. Um toque rápido deixa a roda aberta para você escolher com um clique.",
