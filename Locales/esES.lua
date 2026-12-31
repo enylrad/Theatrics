@@ -50,6 +50,12 @@ ns.Locales.esES = {
     UNDO = "Deshacer",
     RESTORE = "Restaurar la rueda",
     RESTORE_CONFIRM = "¿Volver a la rueda del principio? Pierdes los sectores de esta, a no ser que lo deshagas.",
+    FORM_HEADING = "Sector %d: %s",
+    FORM_ACTION = "Acción",
+    FORM_CUSTOM = "Qué hace tu personaje",
+    FORM_COMMAND = "Comando, como en el chat",
+    FORM_NO_SLASH = "Sin barra se envía al chat como un mensaje.",
+    FORM_NOT_FOUND = "Nada se llama así. Prueba con otra palabra, o escribe un emote propio.",
     FORM_ICON = "Icono",
     ICON_OWN = "Auto",
 
@@ -109,7 +115,7 @@ ns.Locales.esES = {
 
     TYPE_emote = "Emote",
     TYPE_voice = "Emote de voz",
-    TYPE_custom = "Emote personalizado",
+    TYPE_custom = "Emote propio",
     TYPE_command = "Comando",
     TYPE_macro = "Macro",
     TYPE_language = "Idioma",

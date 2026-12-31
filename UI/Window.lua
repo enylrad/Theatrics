@@ -24,6 +24,7 @@ local CHOICES_GAP = 24
 local PLAQUE_HELP_HEIGHT = -10
 local WHEEL_TOP = 12 -- under the plaque
 local WHEEL_HELP_TOP = 4 -- under the wheel
+local FORM_LEFT = 24 -- from the wheel
 local TABS_TOP, TAB_GAP = 40, 2
 local FOOTER_HEIGHT = 36
 local CLOSE_BUTTON_SIZE, CLOSE_BUTTON_RISE = 28, 3 -- as in the windows of the game
@@ -190,6 +191,8 @@ function Window:Build()
     self.wheelHelp:SetWidth(self.wheel.frame:GetWidth())
     self.wheelHelp:SetWordWrap(true)
     self.wheelHelp:SetPoint("TOP", self.wheel.frame, "BOTTOM", 0, -WHEEL_HELP_TOP)
+    self.form = ns.SectorForm.Create(frame)
+    self.form.frame:SetPoint("TOPLEFT", self.wheel.frame, "TOPRIGHT", FORM_LEFT, 0)
     self.footer = CreateFooter(frame)
     CreateTabs(frame)
 
@@ -206,6 +209,7 @@ function Window:Refresh()
     RefreshPlaque(self.plaque)
     self.wheel:Refresh()
     self.wheelHelp:SetText(L["EDIT_HELP"])
+    self.form:Refresh()
     Controls.SetButtonText(self.footer.undo, L["UNDO"])
     self.footer.undo:SetEnabled(Editor:CanUndo())
     Controls.SetButtonText(self.footer.restore, L["RESTORE"])

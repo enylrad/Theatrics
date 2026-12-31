@@ -50,6 +50,12 @@ ns.Locales.deDE = {
     UNDO = "Rückgängig",
     RESTORE = "Rad zurücksetzen",
     RESTORE_CONFIRM = "Zurück zum ursprünglichen Rad? Die Sektoren von diesem gehen verloren, bis Ihr es rückgängig macht.",
+    FORM_HEADING = "Sektor %d: %s",
+    FORM_ACTION = "Aktion",
+    FORM_CUSTOM = "Was Euer Charakter tut",
+    FORM_COMMAND = "Befehl, wie im Chat",
+    FORM_NO_SLASH = "Ohne Schrägstrich wird es als Nachricht in den Chat geschickt.",
+    FORM_NOT_FOUND = "Nichts heißt so. Versucht ein anderes Wort oder schreibt ein eigenes Emote.",
     FORM_ICON = "Symbol",
     ICON_OWN = "Auto",
 

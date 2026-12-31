@@ -3,7 +3,7 @@ local test, equal, game = suite.test, suite.equal, suite.game
 
 suite.useInterface()
 
-local IN_THE_CENTER = 20 -- from the center of the wheel
+local ON_A_SECTOR, IN_THE_CENTER = 110, 20 -- from the center of the wheel
 
 --- Logs in with four emotes in the wheel, and opens the window.
 local function OpenWindow(character)
@@ -37,6 +37,15 @@ local function ListValues(ns)
     return table.concat(values, " ")
 end
 
+local function HasText(text)
+    for _, shown in ipairs(game.takeTexts()) do
+        if shown == text then
+            return true
+        end
+    end
+    return false
+end
+
 test("undoing puts back the wheel that was there", function()
     local ns = OpenWindow()
     ClickWheel(ns, 0, IN_THE_CENTER)
@@ -62,4 +71,53 @@ test("the plaque chooses between the wheel of the account and the one of the cha
     equal(ns.Window.plaque.own.isChecked, true, "after clicking it again")
     game.clickText("Wheel of the account")
     equal(ns.Database:HasOwnSlots(), false)
+end)
+
+--------------------------------------------------------------------------------
+-- The form of the selected sector
+--------------------------------------------------------------------------------
+
+test("an action is looked for and chosen", function()
+    local ns = OpenWindow()
+    game.type(ns.Window.form.choices.search, "roar")
+    equal(HasText("Applaud"), false, "what is not looked for")
+    game.clickText("Roar")
+    equal(ListValues(ns), "ROAR BOW DANCE LAUGH")
+    game.type(ns.Window.form.choices.search, "nothing like this")
+    equal(HasText("Nothing is called that. Try another word, or write a custom emote."), true)
+end)
+
+test("a custom emote is written, and the window shows what others will read", function()
+    local ns = OpenWindow()
+    game.target = "Thalia"
+    game.clickText("Custom emote")
+    game.type(ns.Window.form.writing.text, "bows to %t.")
+    equal(ns.Editor:GetSlot(), { type = "custom", value = "bows to %t." })
+    equal(HasText("Elowen bows to Thalia."), true)
+end)
+
+test("undoing also changes what the player was typing", function()
+    local ns = OpenWindow()
+    game.clickText("Custom emote")
+    game.type(ns.Window.form.writing.text, "bows")
+    game.clickText("Undo")
+    equal(ns.Window.form.writing.text:GetText(), "")
+end)
+
+test("selecting another sector shows it, and leaves the search of the one before", function()
+    local ns = OpenWindow()
+    game.type(ns.Window.form.choices.search, "roar")
+    ClickWheel(ns, 90, ON_A_SECTOR)
+    equal(HasText("Sector 2: Bow"), true)
+    equal(ns.Window.form.choices.search:GetText(), "")
+end)
+
+test("every type can be shown, also without macros", function()
+    local ns = OpenWindow()
+    for _, slotType in ipairs(ns.Actions.TYPES) do
+        game.clickText(ns.L["TYPE_" .. slotType])
+        equal(ns.Editor:GetSlot().type, slotType)
+    end
+    game.clickText("Macro")
+    equal(HasText("(no macros)"), true)
 end)

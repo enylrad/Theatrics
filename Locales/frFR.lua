@@ -50,6 +50,12 @@ ns.Locales.frFR = {
     UNDO = "Annuler",
     RESTORE = "Rétablir la roue",
     RESTORE_CONFIRM = "Revenir à la roue du début ? Les secteurs de celle-ci sont perdus, sauf si vous annulez.",
+    FORM_HEADING = "Secteur %d : %s",
+    FORM_ACTION = "Action",
+    FORM_CUSTOM = "Ce que fait votre personnage",
+    FORM_COMMAND = "Commande, comme dans la discussion",
+    FORM_NO_SLASH = "Sans barre oblique, elle est envoyée comme un message.",
+    FORM_NOT_FOUND = "Rien ne s'appelle ainsi. Essayez un autre mot, ou écrivez une emote.",
     FORM_ICON = "Icône",
     ICON_OWN = "Auto",
 
