@@ -50,6 +50,8 @@ ns.Locales.ptBR = {
     UNDO = "Desfazer",
     RESTORE = "Restaurar a roda",
     RESTORE_CONFIRM = "Voltar à roda do começo? Os setores desta são perdidos, a não ser que você desfaça.",
+    FORM_ICON = "Ícone",
+    ICON_OWN = "Auto",
 
     -- Options
     OPTIONS_SUBTITLE = "Segure a tecla, aponte o mouse para um setor e solte. Solte sobre o centro para cancelar. Um toque rápido deixa a roda aberta para você escolher com um clique.",

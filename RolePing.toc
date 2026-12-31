@@ -44,6 +44,7 @@ UI\WheelMotion.lua
 UI\Wheel.lua
 UI\WheelEditor.lua
 UI\Controls.lua
+UI\IconPicker.lua
 UI\Window.lua
 UI\Options.lua
 

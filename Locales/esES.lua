@@ -50,6 +50,8 @@ ns.Locales.esES = {
     UNDO = "Deshacer",
     RESTORE = "Restaurar la rueda",
     RESTORE_CONFIRM = "¿Volver a la rueda del principio? Pierdes los sectores de esta, a no ser que lo deshagas.",
+    FORM_ICON = "Icono",
+    ICON_OWN = "Auto",
 
     -- Options
     OPTIONS_SUBTITLE = "Mantén la tecla, apunta con el ratón hacia un sector y suéltala. Suelta sobre el centro para cancelar. Una pulsación rápida deja la rueda abierta para elegir con un clic.",

@@ -50,6 +50,8 @@ ns.Locales.deDE = {
     UNDO = "Rückgängig",
     RESTORE = "Rad zurücksetzen",
     RESTORE_CONFIRM = "Zurück zum ursprünglichen Rad? Die Sektoren von diesem gehen verloren, bis Ihr es rückgängig macht.",
+    FORM_ICON = "Symbol",
+    ICON_OWN = "Auto",
 
     -- Options
     OPTIONS_SUBTITLE = "Haltet die Taste, zeigt mit der Maus auf einen Sektor und lasst los. Loslassen über der Mitte bricht ab. Ein kurzer Druck lässt das Rad offen, um per Klick zu wählen.",
