@@ -81,13 +81,87 @@ test("the page says the key, and takes another one after asking", function()
     equal(game.bindings, { ["CTRL-G"] = COMMAND })
 end)
 
-test("the page opens the one of the wheel, and the window opens the page", function()
+test("the page opens the one of the wheel", function()
     local ns = Login()
     FindLine("What the wheel has").click()
     equal(game.openedPage, "RolePing > Wheel")
     equal(ns.Window:IsOpen(), false)
-    ns.Window:Open()
+end)
+
+--------------------------------------------------------------------------------
+-- The options in the window
+--------------------------------------------------------------------------------
+
+local function OpenOptions(settings)
+    local ns = Login(settings)
+    ns.Window:OpenOptions()
+    game.wait()
+    return ns, ns.Window.contents
+end
+
+--- Returns the control of the line that says something, and the text of the line.
+local function FindControl(contents, text)
+    for _, line in ipairs(contents.options.lines) do
+        if line.text:GetText() == text then
+            return line.control
+        end
+    end
+    error("no line says " .. text, 2)
+end
+
+test("the window has every option of the page", function()
+    local _, contents = OpenOptions()
+    for _, line in ipairs(game.page) do
+        if line.setting then
+            FindControl(contents, line.text)
+        end
+    end
+end)
+
+test("each kind of option changes the one of the addon, and tells the page", function()
+    local ns, contents = OpenOptions()
+    FindControl(contents, "Wheel size"):SetValue(130)
+    FindControl(contents, "Shape of the icons").choices["Square, with a border"]()
+    game.click(FindControl(contents, "Show labels"))
+    equal({ ns.settings.scale, ns.settings.iconShape, ns.settings.showLabels }, { 1.3, "square", false })
+    equal(game.toldUpdates, { "RolePing_scale", "RolePing_iconShape", "RolePing_showLabels" })
+end)
+
+test("the window shows what the page changes", function()
+    local _, contents = OpenOptions()
+    FindLine("Wheel size").setting.set(80)
+    FindLine("Look of the wheel").setting.set("light")
+    FindLine("Show icons").setting.set(false)
+    equal(FindControl(contents, "Wheel size").label:GetText(), "80%")
+    equal(FindControl(contents, "Look of the wheel").text:GetText(), "Light")
+    equal(FindControl(contents, "Show icons"):GetChecked(), false)
+end)
+
+test("the window changes its language at once", function()
+    local _, contents = OpenOptions()
+    FindControl(contents, "Addon language").choices["Español"]()
+    equal(FindControl(contents, "Idioma del addon").text:GetText(), "Español")
+end)
+
+test("the window says the key, also after it changes", function()
+    local ns, contents = OpenOptions()
+    local key = FindControl(contents, "Wheel key")
+    equal(key:GetText(), "Not bound")
+    game.click(key)
+    equal(ns.KeyPrompt.frame:IsShown(), true)
+    game.bindings.G = COMMAND
+    game.fire("UPDATE_BINDINGS")
+    equal(key:GetText(), "G")
+end)
+
+test("beside the options the wheel only shows how it looks", function()
+    local ns, contents = OpenOptions()
+    equal(contents.wheel.frame.takesMouse, false)
+    equal(contents.form.frame:IsVisible(), false)
+    ns.Window.wheelTab.scripts.OnMouseUp(ns.Window.wheelTab, "LeftButton", true)
+    equal(contents.wheel.frame.takesMouse, true)
+    equal(contents.form.frame:IsVisible(), true)
+    equal(contents.options.frame:IsVisible(), false)
     ns.Window.optionsTab.scripts.OnMouseUp(ns.Window.optionsTab, "LeftButton", true)
-    equal(ns.Window:IsOpen(), false)
-    equal(game.openedPage, "RolePing")
+    equal(contents.options.frame:IsVisible(), true)
 end)

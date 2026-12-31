@@ -2,8 +2,9 @@
     RolePing - Window
     Where the player makes the wheel: in a window of its own, and in a page of
     the options of the game. Both hold the same contents. The plaque says whose
-    wheel is being changed. The frame, the plaque and the tabs are the ones that
-    the game draws.
+    wheel is being changed. A tab of the window changes the form of the sector for
+    the options, beside the same wheel. The frame, the plaque and the tabs are the
+    ones that the game draws.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -61,12 +62,22 @@ local function CreatePlaque(parent)
     art:SetAtlas(Theme.PLAQUE)
     art:SetAllPoints()
     plaque.account, plaque.own = CreateChoice(plaque, false), CreateChoice(plaque, true)
+    plaque.title = Controls.CreateText(plaque, "GameFontHighlight", Theme.WHITE)
+    plaque.title:SetPoint("CENTER", 0, CHOICE_HEIGHT)
     plaque.help = Controls.CreateText(plaque, "GameFontNormalSmall", Theme.MUTED_COLOR)
     plaque.help:SetPoint("CENTER", 0, PLAQUE_HELP_HEIGHT)
     return plaque
 end
 
-local function RefreshPlaque(plaque)
+local function RefreshPlaque(plaque, hasOptions)
+    plaque.account:SetShown(not hasOptions)
+    plaque.own:SetShown(not hasOptions)
+    plaque.title:SetShown(hasOptions)
+    if hasOptions then
+        plaque.title:SetText(L["TAB_OPTIONS"])
+        plaque.help:SetText(L["WINDOW_OPTIONS_HELP"])
+        return
+    end
     local isOwn = Database:HasOwnSlots()
     local account, own = plaque.account, plaque.own
     account.text:SetText(L["WINDOW_ACCOUNT"])
@@ -130,7 +141,7 @@ Contents.__index = Contents
 
 --- Creates what the wheel is made with. Whoever creates it puts it in its place.
 function Contents.Create(parent)
-    local self = setmetatable({}, Contents)
+    local self = setmetatable({ hasOptions = false }, Contents)
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetSize(CONTENTS_WIDTH, CONTENTS_HEIGHT)
     self.frame = frame
@@ -156,10 +167,29 @@ function Contents.Create(parent)
     return self
 end
 
+--- Puts the options beside the wheel, or what the selected sector does.
+function Contents:ShowOptions(hasOptions)
+    if hasOptions and not self.options then
+        self.options = ns.Options.CreateForm(self.frame)
+        self.options.frame:SetPoint("TOPLEFT", self.form.frame)
+    end
+    self.hasOptions = hasOptions
+    self.wheel:SetPreview(hasOptions)
+    self.form.frame:SetShown(not hasOptions)
+    self.footer:SetShown(not hasOptions)
+    if self.options then
+        self.options.frame:SetShown(hasOptions)
+    end
+end
+
 function Contents:Refresh()
-    RefreshPlaque(self.plaque)
+    RefreshPlaque(self.plaque, self.hasOptions)
     self.wheel:Refresh()
-    self.wheelHelp:SetText(L["EDIT_HELP"])
+    self.wheelHelp:SetText(self.hasOptions and L["PREVIEW_HELP"] or L["EDIT_HELP"])
+    if self.hasOptions then
+        self.options:Refresh()
+        return
+    end
     self.form:Refresh()
     Controls.SetButtonText(self.footer.undo, L["UNDO"])
     self.footer.undo:SetEnabled(Editor:CanUndo())
@@ -187,20 +217,6 @@ local function CreateTab(frame, icon, textKey, onClick)
     return tab
 end
 
---- The options are in the page that the game gives to each addon, and their tab goes there. Returns that tab.
-local function CreateTabs(frame)
-    local wheel = CreateTab(frame, Theme.WHEEL_ICON, "TAB_WHEEL", function() end)
-    wheel:SetPoint("TOPLEFT", frame, "TOPRIGHT", 0, -TABS_TOP)
-    wheel:SetChecked(true)
-    local options = CreateTab(frame, Theme.OPTIONS_ICON, "TAB_OPTIONS", function()
-        frame:Hide()
-        ns.Options:Open()
-    end)
-    options:SetPoint("TOPLEFT", wheel, "BOTTOMLEFT", 0, -TAB_GAP)
-    options:SetChecked(false)
-    return options
-end
-
 --- Lets the player drag the window from anywhere that does nothing else, and remembers where it ends.
 local function MakeMovable(frame)
     frame:SetMovable(true)
@@ -217,6 +233,25 @@ local function MakeMovable(frame)
     end)
     local place = ns.db.window or { point = "CENTER", relativePoint = "CENTER", x = 0, y = 0 }
     frame:SetPoint(place.point, UIParent, place.relativePoint, place.x, place.y)
+end
+
+function Window:CreateTabs()
+    self.wheelTab = CreateTab(self.frame, Theme.WHEEL_ICON, "TAB_WHEEL", function()
+        self:SelectTab(false)
+    end)
+    self.wheelTab:SetPoint("TOPLEFT", self.frame, "TOPRIGHT", 0, -TABS_TOP)
+    self.optionsTab = CreateTab(self.frame, Theme.OPTIONS_ICON, "TAB_OPTIONS", function()
+        self:SelectTab(true)
+    end)
+    self.optionsTab:SetPoint("TOPLEFT", self.wheelTab, "BOTTOMLEFT", 0, -TAB_GAP)
+end
+
+--- Shows the options, or where the wheel is made.
+function Window:SelectTab(isOptions)
+    self.wheelTab:SetChecked(not isOptions)
+    self.optionsTab:SetChecked(isOptions)
+    self.contents:ShowOptions(isOptions)
+    self:RefreshOpen()
 end
 
 function Window:Build()
@@ -241,19 +276,29 @@ function Window:Build()
 
     self.contents = Contents.Create(frame)
     self.contents.frame:SetPoint("TOPLEFT", SIDE_MARGIN, -Theme.WINDOW_TOP)
-    self.optionsTab = CreateTabs(frame)
+    self:CreateTabs()
 end
 
 function Window:IsOpen()
     return self.frame ~= nil and self.frame:IsShown()
 end
 
-function Window:Open()
+function Window:OpenTab(isOptions)
     if not self.frame then
         self:Build()
     end
+    self:SelectTab(isOptions)
     self.frame:Show()
     self.frame:Raise()
+end
+
+--- Opens it where the wheel is made.
+function Window:Open()
+    self:OpenTab(false)
+end
+
+function Window:OpenOptions()
+    self:OpenTab(true)
 end
 
 --------------------------------------------------------------------------------
@@ -305,4 +350,5 @@ function Window:OnLogin()
     ns:RegisterMessage(ns.MESSAGES.SETTINGS_CHANGED, Refresh)
     ns:RegisterMessage(ns.MESSAGES.EDITOR_CHANGED, Refresh)
     ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, Refresh)
+    ns:RegisterEvent("UPDATE_BINDINGS", Refresh) -- the options say the key
 end

@@ -45,7 +45,7 @@ SlashCmdList.ROLEPING = function(input)
     if command == "" then
         ns.Window:Open()
     elseif command == "options" or command == "config" then
-        ns.Options:Open()
+        ns.Window:OpenOptions()
     elseif command == "open" then
         ns.Wheel:Open(true)
     elseif command == "reset" then

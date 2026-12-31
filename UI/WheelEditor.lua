@@ -131,12 +131,28 @@ end
 -- What it shows
 --------------------------------------------------------------------------------
 
+--- Only shows how the wheel looks, or lets the player change it again.
+function WheelEditor:SetPreview(isPreview)
+    self:LetGo()
+    self.isPreview = isPreview
+    self.frame:EnableMouse(not isPreview)
+end
+
 --- Draws the wheel as it is now.
 function WheelEditor:Refresh()
-    local slots = Database:GetSlots()
+    local slots, opening = Database:GetSlots(), ns.settings.opening
     self.art:Layout(slots)
     self.motion:Point(Editor:GetSelected())
-    self.motion:Resume()
+    if self.isPreview and self.opening ~= opening then
+        self.motion:Open(opening) -- another one was chosen, so it is played
+    else
+        self.motion:Resume()
+    end
+    self.opening = opening
+    if self.isPreview then
+        self.art:TellAction(Editor:GetSlot(), ns.settings.showDetails)
+        return
+    end
     local title = Editor:CanAdd() and L["EDIT_ADD"] or L["EDIT_FULL"]
     local count = L["EDIT_COUNT"]:format(#slots, Database.MAX_SLOTS)
     self.art:SetCenter(title, Theme.GOLD, nil, count, Theme.MUTED_COLOR)

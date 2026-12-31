@@ -1,13 +1,15 @@
 --[[----------------------------------------------------------------------------
-    RolePing - The page of the options
-    In Options > AddOns of the game, which draws it with its own controls and
-    gives it its button for the defaults. Under it is the page where the wheel is
-    made, which UI/Window.lua fills.
+    RolePing - Options
+    What the player can choose, in two places: a page in Options > AddOns of the
+    game, which draws it with its own controls and gives it its button for the
+    defaults, and a form beside the wheel in UI/Window.lua. Under the page is the
+    one where the wheel is made, which UI/Window.lua fills.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
 
 local Binding = ns.Binding
+local Controls = ns.Controls
 local Database = ns.Database
 local Theme = ns.Theme
 local L = ns.L
@@ -36,6 +38,13 @@ local CHAT = {
     { name = "rememberLanguage", text = "OPT_REMEMBER_LANGUAGE" },
 }
 local LANGUAGE = { name = "locale", text = "OPT_LANGUAGE", values = ns.AVAILABLE_LOCALES, prefix = "LOCALE_" }
+
+-- The form, whose lines are as wide as the one of a sector.
+local FORM_WIDTH, CONTROL_WIDTH = 362, 164
+local LINE_HEIGHT, HEADING_HEIGHT, GROUPS_GAP = 26, 22, 6
+local SLIDER_HEIGHT, PERCENT_WIDTH = 20, 46
+local CHECK_SIZE = 24
+local TEXT_GAP = 4 -- between a text and its control
 
 local function DescribePercent(value)
     return L["OPT_PERCENT"]:format(value)
@@ -89,6 +98,10 @@ local function Change(option, shown)
         ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
     end
 end
+
+--------------------------------------------------------------------------------
+-- The page of the game
+--------------------------------------------------------------------------------
 
 --- Returns what gives the game the choices of a list, in this order.
 local function ListChoices(option)
@@ -174,7 +187,6 @@ function Options:OnLogin()
 
     self.wheelPage = Settings.RegisterCanvasLayoutSubcategory(category, ns.Window:CreatePage(), L["TAB_WHEEL"])
     Settings.RegisterAddOnCategory(category)
-    self.category = category
 end
 
 --- Opens the options of the game on the page where the wheel is made.
@@ -182,7 +194,136 @@ function Options:OpenWheel()
     Settings.OpenToCategory(self.wheelPage:GetID())
 end
 
---- Opens the options of the game on this page.
-function Options:Open()
-    Settings.OpenToCategory(self.category:GetID())
+--------------------------------------------------------------------------------
+-- The form beside the wheel
+--------------------------------------------------------------------------------
+
+local Form = {}
+Form.__index = Form
+
+--- Changes an option from the form, and tells the page of the game, which may be on the screen too.
+local function ChangeFromForm(option, shown)
+    Change(option, shown)
+    Settings.NotifyUpdate(PREFIX .. option.name)
+end
+
+--- Each of these creates the control of an option in its line, and returns what shows the value of now in it.
+local function CreateSlider(line, option)
+    local slider = CreateFrame("Frame", nil, line, "MinimalSliderWithSteppersTemplate")
+    slider:SetSize(CONTROL_WIDTH - PERCENT_WIDTH, SLIDER_HEIGHT)
+    slider:SetPoint("LEFT", line, "RIGHT", -CONTROL_WIDTH, 0)
+    slider:Init(GetShown(option), SCALE_MIN, SCALE_MAX, (SCALE_MAX - SCALE_MIN) / SCALE_STEP, {
+        [MinimalSliderWithSteppersMixin.Label.Right] = DescribePercent,
+    })
+    slider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, shown)
+        ChangeFromForm(option, ns.Round(shown))
+    end, slider)
+    return slider, function()
+        slider:SetValue(GetShown(option))
+    end
+end
+
+local function CreateDropdown(line, option)
+    local dropdown = CreateFrame("DropdownButton", nil, line, "WowStyle1DropdownTemplate")
+    dropdown:SetWidth(CONTROL_WIDTH)
+    dropdown:SetPoint("RIGHT")
+    local function IsChosen(value)
+        return GetShown(option) == value
+    end
+    local function Choose(value)
+        ChangeFromForm(option, value)
+    end
+    dropdown:SetupMenu(function(_, menu)
+        for _, value in ipairs(option.values) do
+            menu:CreateRadio(L[option.prefix .. value], IsChosen, Choose, value)
+        end
+    end)
+    return dropdown,
+        function()
+            -- While something is chosen in its menu, the game writes it, and making the menu again would take it away.
+            if not dropdown:IsMenuOpen() then
+                dropdown:GenerateMenu()
+            end
+        end
+end
+
+local function CreateCheck(line, option)
+    local check = CreateFrame("CheckButton", nil, line, "UICheckButtonTemplate")
+    check:SetSize(CHECK_SIZE, CHECK_SIZE)
+    check:SetPoint("LEFT", line, "RIGHT", -CONTROL_WIDTH, 0)
+    check:SetScript("OnClick", function()
+        ChangeFromForm(option, check:GetChecked() == true)
+    end)
+    return check, function()
+        check:SetChecked(GetShown(option))
+    end
+end
+
+local function CreateKey(line)
+    local button = Controls.CreateButton(line, function()
+        ns.KeyPrompt:Open()
+    end)
+    button:SetPoint("LEFT", line, "RIGHT", -CONTROL_WIDTH, 0)
+    return button, function()
+        Controls.SetButtonText(button, DescribeKey())
+    end
+end
+
+--- Adds a line under the ones that there are, and returns it.
+function Form:AddLine(textKey, height, font, color)
+    local frame = CreateFrame("Frame", nil, self.frame)
+    frame:SetSize(FORM_WIDTH, height)
+    frame:SetPoint("TOPLEFT", 0, -self.height)
+    self.height = self.height + height
+    local text = Controls.CreateText(frame, font, color)
+    text:SetPoint("LEFT")
+    local line = { frame = frame, text = text, textKey = textKey }
+    self.lines[#self.lines + 1] = line
+    return line
+end
+
+function Form:AddHeading(textKey)
+    self:AddLine(textKey, HEADING_HEIGHT, "GameFontNormal", Theme.GOLD)
+end
+
+--- @param create function one of the above
+function Form:AddControl(textKey, create, option)
+    local line = self:AddLine(textKey, LINE_HEIGHT, "GameFontHighlight", Theme.WHITE)
+    line.control, line.showValue = create(line.frame, option)
+    line.text:SetPoint("RIGHT", line.frame, "RIGHT", -CONTROL_WIDTH - TEXT_GAP, 0)
+    line.text:SetJustifyH("LEFT")
+    line.text:SetWordWrap(false)
+end
+
+function Form:AddOption(option)
+    local create = option.isPercent and CreateSlider or option.values and CreateDropdown or CreateCheck
+    self:AddControl(option.text, create, option)
+end
+
+function Form:Refresh()
+    for _, line in ipairs(self.lines) do
+        line.text:SetText(L[line.textKey])
+        if line.showValue then
+            line.showValue()
+        end
+    end
+end
+
+--- Creates the form. Whoever creates it puts it in its place.
+function Options.CreateForm(parent)
+    local self = setmetatable({ lines = {}, height = 0 }, Form)
+    self.frame = CreateFrame("Frame", nil, parent)
+    self:AddHeading("OPTIONS_WHEEL")
+    self:AddControl("OPT_KEY", CreateKey)
+    for _, option in ipairs(LOOKS) do
+        self:AddOption(option)
+    end
+    self.height = self.height + GROUPS_GAP
+    self:AddHeading("OPTIONS_CHAT_LANGUAGE")
+    for _, option in ipairs(CHAT) do
+        self:AddOption(option)
+    end
+    self:AddOption(LANGUAGE)
+    self.frame:SetSize(FORM_WIDTH, self.height)
+    return self
 end

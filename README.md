@@ -45,7 +45,8 @@ Commands and macros run what any addon may run. Protected commands (`/cast`, `/u
 
 ## Options
 
-`/rp options`, the lower tab of the window (or Game Menu → Options → AddOns → RolePing):
+`/rp options`, or the lower tab of the window, puts them beside your wheel, which shows each change. They are also in
+Game Menu → Options → AddOns → RolePing:
 
 - **Wheel key**: click it and press a key or an extra mouse button, then confirm; the
   confirmation warns when the key is already used by another action.
