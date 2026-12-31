@@ -43,6 +43,7 @@ local DEFAULT_SLOTS = {
 local DEFAULT_SETTINGS = {
     locale = "auto",
     scale = 1,
+    look = "forever", -- one of the LOOKS of UI/Theme.lua
     useTarget = true, -- emotes are aimed at the current target when there is one
     showIcons = true,
     showLabels = true,

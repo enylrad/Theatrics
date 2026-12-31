@@ -609,6 +609,22 @@ function Options:BuildPanel(panel)
     end)
     widgets.language:SetPoint("TOPLEFT", x + 420, -148)
 
+    local lookCaption = CreateText(content, "GameFontNormal", "OPT_LOOK")
+    lookCaption:SetPoint("TOPLEFT", x + 420, -182)
+    widgets.look = CreateDropdown(content, 180, function()
+        local options = {}
+        for _, look in ipairs(ns.Theme.LOOK_ORDER) do
+            options[#options + 1] = { value = look, label = L["LOOK_" .. look] }
+        end
+        return options
+    end, function()
+        return ns.Theme:GetLookName()
+    end, function(value)
+        ns.settings.look = value
+        Notify()
+    end)
+    widgets.look:SetPoint("TOPLEFT", x + 420, -200)
+
     ------------------------------------------------------------------ Sectors
     local slotsCaption = CreateText(content, "GameFontNormal", "OPT_SLOTS")
     slotsCaption:SetPoint("TOPLEFT", x, -240)
@@ -663,6 +679,7 @@ function Options:Refresh()
     widgets.rememberLanguage:Refresh()
     widgets.ownSlots:Refresh()
     widgets.language:GenerateMenu()
+    widgets.look:GenerateMenu()
 
     local count = #Database:GetSlots()
     for i, row in ipairs(widgets.rows) do

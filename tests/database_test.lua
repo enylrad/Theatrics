@@ -33,8 +33,9 @@ test("a new player gets the default wheel and options", function()
 end)
 
 test("what 0.2.1 saved is kept as it was", function()
-    local ns = suite.login(SavedBy021())
-    equal(ns.settings, SavedBy021().settings)
+    local expected = SavedBy021().settings
+    expected.look = "forever" -- it came later
+    equal(suite.login(SavedBy021()).settings, expected)
 end)
 
 test("an option that did not exist yet gets its default, and the others stay", function()
