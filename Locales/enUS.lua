@@ -37,9 +37,19 @@ ns.Locales.enUS = {
     CUSTOM_FAILED = "the emote could not be sent right now.",
 
     -- Window
+    TAB_WHEEL = "Wheel",
+    TAB_OPTIONS = "Options",
+    WINDOW_ACCOUNT = "Wheel of the account",
+    WINDOW_OWN = "Only for %s",
+    WINDOW_ACCOUNT_HELP = "Every character without its own wheel uses it.",
+    WINDOW_OWN_HELP = "The other characters do not notice these changes.",
     EDIT_ADD = "+ Add",
     EDIT_FULL = "Full",
     EDIT_COUNT = "%d of %d",
+    EDIT_HELP = "Click a sector to change it. Drag it onto another one to swap them.",
+    UNDO = "Undo",
+    RESTORE = "Restore the wheel",
+    RESTORE_CONFIRM = "Go back to the wheel of the beginning? The sectors of this one are lost, until you undo it.",
 
     -- Options
     OPTIONS_SUBTITLE = "Hold the key, point the mouse towards a sector and release it. Release over the center to cancel. A quick tap keeps the wheel open so you can click instead.",

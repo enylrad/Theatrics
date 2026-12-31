@@ -51,3 +51,13 @@ to try something**, and in the `docs/KNOWLEDGE.md` of the other addons of the ow
 | --- | --- | --- | --- |
 | A mask can be turned with `SetRotation`, so two halves of a disc cut any sector out of an image | `Read` | Source: a mask has the functions of a texture in both branches, and another addon does it on the beta of Classic | How its edge looks, and both of our games |
 | Near the edge of the screen the wheel moves to fit and the cursor is no longer at its center, so a quick tap can choose a sector | `Guess` | Read in `UI/Wheel.lua`: the frame is clamped to the screen. Nothing is chosen now until the mouse moves | Everything: it has to be seen in the game |
+
+## The window
+
+| Fact | Proof | How it was tried | Not covered |
+| --- | --- | --- | --- |
+| The frame, the plaque and the side tab have the same names in both games, and each game draws its own | `Once` | Seen by the owner in Retail 12.1.7.71586 on 2026-12-31. OMW uses them in Forever | How the window of this addon looks in Forever |
+| `UI-Character-Info-General-BG` (the leather) and `UI-Character-Info-ScrollLine` are only in Forever. An atlas that a client does not have is drawn as nothing, without an error | `Once` | The window was transparent in Retail 12.1.7.71586 on 2026-12-31. The table `UiTextureAtlasMember` of that build does not have them, and the one of 1.60.2.71567 has them with `-c60` at the end | |
+| The source of Retail holds the files of Forever too, in the `Camelot` folders, so finding a name there does not say that Retail has it. The table `UiTextureAtlasMember` of the build does | `Solid` | The leather is only named in `Camelot/CharacterFrame.xml` of the branch `live` | |
+| A grid of the game (`CreateScrollBoxListGridView`) takes plain buttons once it is told the size of its cells, and only makes the ones that are seen | `Read` | Source: `ScrollBoxListView.lua` and `ScrollBoxBiaxalView.lua` say the same in both branches | How fast it is with every icon of the game |
+| The text of a button in the page of the options can be a function, and an event can refresh it | `Read` | Source: `Blizzard_SettingControls.lua` says the same in both branches | |

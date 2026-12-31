@@ -37,9 +37,19 @@ ns.Locales.ptBR = {
     CUSTOM_FAILED = "não foi possível enviar a expressão agora.",
 
     -- Window
+    TAB_WHEEL = "Roda",
+    TAB_OPTIONS = "Opções",
+    WINDOW_ACCOUNT = "Roda da conta",
+    WINDOW_OWN = "Só de %s",
+    WINDOW_ACCOUNT_HELP = "Todos os personagens sem roda própria usam esta.",
+    WINDOW_OWN_HELP = "Os outros personagens não percebem estas mudanças.",
     EDIT_ADD = "+ Adicionar",
     EDIT_FULL = "Completa",
     EDIT_COUNT = "%d de %d",
+    EDIT_HELP = "Clique em um setor para mudá-lo. Arraste-o sobre outro para trocá-los.",
+    UNDO = "Desfazer",
+    RESTORE = "Restaurar a roda",
+    RESTORE_CONFIRM = "Voltar à roda do começo? Os setores desta são perdidos, a não ser que você desfaça.",
 
     -- Options
     OPTIONS_SUBTITLE = "Segure a tecla, aponte o mouse para um setor e solte. Solte sobre o centro para cancelar. Um toque rápido deixa a roda aberta para você escolher com um clique.",

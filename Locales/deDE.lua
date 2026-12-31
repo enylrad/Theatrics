@@ -37,9 +37,19 @@ ns.Locales.deDE = {
     CUSTOM_FAILED = "das Emote konnte gerade nicht gesendet werden.",
 
     -- Window
+    TAB_WHEEL = "Rad",
+    TAB_OPTIONS = "Optionen",
+    WINDOW_ACCOUNT = "Rad des Accounts",
+    WINDOW_OWN = "Nur für %s",
+    WINDOW_ACCOUNT_HELP = "Alle Charaktere ohne eigenes Rad benutzen es.",
+    WINDOW_OWN_HELP = "Die anderen Charaktere merken davon nichts.",
     EDIT_ADD = "+ Neu",
     EDIT_FULL = "Voll",
     EDIT_COUNT = "%d von %d",
+    EDIT_HELP = "Klickt auf einen Sektor, um ihn zu ändern. Zieht ihn auf einen anderen, um beide zu tauschen.",
+    UNDO = "Rückgängig",
+    RESTORE = "Rad zurücksetzen",
+    RESTORE_CONFIRM = "Zurück zum ursprünglichen Rad? Die Sektoren von diesem gehen verloren, bis Ihr es rückgängig macht.",
 
     -- Options
     OPTIONS_SUBTITLE = "Haltet die Taste, zeigt mit der Maus auf einen Sektor und lasst los. Loslassen über der Mitte bricht ab. Ein kurzer Druck lässt das Rad offen, um per Klick zu wählen.",

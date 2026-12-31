@@ -25,13 +25,13 @@ globals = {
 -- What the addon reads from the game. A name that is not here is a typo or a global by accident: add an API to
 -- this list in the commit that starts using it, in alphabetical order.
 read_globals = {
-    "CANCEL", "C_AddOns", "C_ChatInfo", "C_EventUtils", "C_Timer", "CreateFrame", "DEFAULT_CHAT_FRAME", "GameTooltip",
-    "GameTooltip_Hide", "GetBindingAction", "GetBindingKey", "GetBindingText", "GetBuildInfo", "GetCurrentBindingSet",
-    "GetCursorPosition", "GetDefaultLanguage", "GetFileIDFromPath", "GetLanguageByIndex", "GetLocale", "GetMacroInfo",
-    "GetNumLanguages", "GetNumMacros", "GetTime", "InCombatLockdown", "IsAltKeyDown", "IsControlKeyDown",
-    "IsInInstance", "IsShiftKeyDown", "NO", "NUM_CHAT_WINDOWS", "OKAY", "SaveBindings", "SetBinding", "Settings",
-    "StaticPopup_Show", "UIParent", "UISpecialFrames", "UnitName", "WOW_PROJECT_ID",
-    "WOW_PROJECT_MAINLINE", "YES", "geterrorhandler", "issecretvalue", "strtrim", "tinsert", "wipe",
+    "CANCEL", "C_AddOns", "C_ChatInfo", "C_EventUtils", "C_Texture", "C_Timer", "CreateFrame", "DEFAULT_CHAT_FRAME",
+    "GameTooltip", "GameTooltip_Hide", "GetBindingAction", "GetBindingKey", "GetBindingText", "GetBuildInfo",
+    "GetCurrentBindingSet", "GetCursorPosition", "GetDefaultLanguage", "GetFileIDFromPath", "GetLanguageByIndex",
+    "GetLocale", "GetMacroInfo", "GetNumLanguages", "GetNumMacros", "GetTime", "InCombatLockdown", "IsAltKeyDown",
+    "IsControlKeyDown", "IsInInstance", "IsShiftKeyDown", "NO", "NUM_CHAT_WINDOWS", "OKAY", "SaveBindings",
+    "SetBinding", "Settings", "StaticPopup_Hide", "StaticPopup_Show", "UIParent", "UISpecialFrames", "UnitName",
+    "WOW_PROJECT_ID", "WOW_PROJECT_MAINLINE", "YES", "geterrorhandler", "issecretvalue", "strtrim", "tinsert", "wipe",
 }
 
 -- Translated texts are one string per line, however long.

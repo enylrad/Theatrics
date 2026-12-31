@@ -37,9 +37,19 @@ ns.Locales.itIT = {
     CUSTOM_FAILED = "al momento non è possibile inviare l'emote.",
 
     -- Window
+    TAB_WHEEL = "Ruota",
+    TAB_OPTIONS = "Opzioni",
+    WINDOW_ACCOUNT = "Ruota dell'account",
+    WINDOW_OWN = "Solo di %s",
+    WINDOW_ACCOUNT_HELP = "La usano tutti i personaggi senza una ruota propria.",
+    WINDOW_OWN_HELP = "Gli altri personaggi non notano queste modifiche.",
     EDIT_ADD = "+ Aggiungi",
     EDIT_FULL = "Completa",
     EDIT_COUNT = "%d di %d",
+    EDIT_HELP = "Clicca su un settore per cambiarlo. Trascinalo su un altro per scambiarli.",
+    UNDO = "Annulla",
+    RESTORE = "Ripristina la ruota",
+    RESTORE_CONFIRM = "Tornare alla ruota iniziale? I settori di questa vanno persi, a meno che tu non annulli.",
 
     -- Options
     OPTIONS_SUBTITLE = "Tieni premuto il tasto, punta il mouse verso un settore e rilascia. Rilascia sul centro per annullare. Una pressione rapida lascia la ruota aperta per scegliere con un clic.",
