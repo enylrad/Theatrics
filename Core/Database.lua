@@ -18,6 +18,7 @@
 local _, ns = ...
 
 local Database = ns:NewModule("Database")
+Database.isEssential = true -- without the saved data there is no wheel, and nothing must be written
 
 local SCHEMA_VERSION = 1
 

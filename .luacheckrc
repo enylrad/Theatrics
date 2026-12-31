@@ -31,7 +31,7 @@ read_globals = {
     "GetNumLanguages", "GetNumMacros", "GetTime", "InCombatLockdown", "IsAltKeyDown", "IsControlKeyDown",
     "IsInInstance", "IsShiftKeyDown", "NO", "NUM_CHAT_WINDOWS", "OKAY", "SaveBindings", "SetBinding", "Settings",
     "StaticPopup_Show", "UIParent", "UISpecialFrames", "UnitExists", "UnitName", "WOW_PROJECT_ID",
-    "WOW_PROJECT_MAINLINE", "YES", "strtrim", "tinsert", "wipe",
+    "WOW_PROJECT_MAINLINE", "YES", "geterrorhandler", "strtrim", "tinsert", "wipe",
 }
 
 -- Translated texts are one string per line, however long.
