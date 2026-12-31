@@ -119,6 +119,65 @@ function templates.UIRadioButtonTemplate(button)
     button.text:SetPoint("LEFT", button, "RIGHT", 5, 0)
 end
 
+function templates.UICheckButtonTemplate(button)
+    button:SetSize(32, 32)
+end
+
+--- A list that opens. What it says is the choice of now, once its menu was made.
+function templates.WowStyle1DropdownTemplate(dropdown)
+    dropdown:SetSize(120, 25)
+    dropdown.text = dropdown:CreateFontString()
+    dropdown.text:SetPoint("LEFT")
+    function dropdown.IsMenuOpen()
+        return dropdown.isOpen == true
+    end
+    function dropdown.GenerateMenu()
+        assert(not dropdown.isOpen, "the menu is made again while the player chooses in it")
+        dropdown.choices = {}
+        local menu = {}
+        function menu.CreateRadio(_, label, isChosen, choose, value)
+            dropdown.choices[label] = function()
+                dropdown.isOpen = true
+                choose(value)
+                dropdown.isOpen = false
+                dropdown.text:SetText(label)
+            end
+            if isChosen(value) then
+                dropdown.text:SetText(label)
+            end
+        end
+        dropdown.generate(dropdown, menu)
+    end
+    function dropdown.SetupMenu(_, generate)
+        dropdown.generate = generate
+        dropdown.GenerateMenu()
+    end
+end
+
+--- Moving it tells the addon, also when it is the addon that moves it.
+function templates.MinimalSliderWithSteppersTemplate(slider)
+    slider.label = slider:CreateFontString()
+    slider.label:SetPoint("LEFT", slider, "RIGHT", 6, 0)
+    function slider.Init(_, value, min, max, steps, formatters)
+        slider.min, slider.max, slider.step = min, max, (max - min) / steps
+        slider.format = formatters[_G.MinimalSliderWithSteppersMixin.Label.Right]
+        slider.value = value
+        slider.label:SetText(slider.format(value))
+    end
+    function slider.RegisterCallback(_, event, handler, owner)
+        assert(event == _G.MinimalSliderWithSteppersMixin.Event.OnValueChanged, "nobody tells that")
+        slider.handler, slider.owner = handler, owner
+    end
+    function slider.SetValue(_, value)
+        assert(value >= slider.min and value <= slider.max, "the slider ends before")
+        if slider.value ~= value then
+            slider.value = value
+            slider.label:SetText(slider.format(value))
+            slider.handler(slider.owner, value)
+        end
+    end
+end
+
 function methods.CreateTexture(self)
     return NewWidget("Texture", self)
 end
@@ -142,6 +201,10 @@ end
 
 function methods.SetChecked(self, isChecked)
     self.isChecked = isChecked
+end
+
+function methods.GetChecked(self)
+    return self.isChecked == true
 end
 
 function methods.RegisterForDrag(self, button)
@@ -263,6 +326,9 @@ function methods.SetText(self, text)
 end
 
 function methods.GetText(self)
+    if self.kind == "Button" then
+        return self.caption and self.caption.text
+    end
     return self.text
 end
 
@@ -385,6 +451,7 @@ end
 --------------------------------------------------------------------------------
 
 game.page = {}
+game.toldUpdates = {} -- the settings that the addon said that changed
 game.canvases = {} -- the frame of each page that the addon fills, by its id
 local PAGE_WIDTH, PAGE_HEIGHT = 665, 602 -- the room that the client has for one
 
@@ -405,7 +472,7 @@ function _G.CreateSettingsButtonInitializer(text, describe, click, _, isFound, _
     return { kind = "button", text = text, describe = describe, click = click }
 end
 
-_G.MinimalSliderWithSteppersMixin = { Label = { Right = 2 } }
+_G.MinimalSliderWithSteppersMixin = { Label = { Right = 2 }, Event = { OnValueChanged = "OnValueChanged" } }
 
 _G.Settings = {
     RegisterVerticalLayoutCategory = function(name)
@@ -433,7 +500,17 @@ _G.Settings = {
     RegisterProxySetting = function(_, variable, kind, text, default, get, set)
         assert(variable:find("^RolePing_"), "the name of a setting is shared with every addon")
         assert(type(default) == kind and type(get()) == kind, "a setting has values of its type")
-        return { text = text, default = default, get = get, set = set }
+        return { text = text, default = default, get = get, set = set, variable = variable }
+    end,
+    -- The page of the game reads the value again.
+    NotifyUpdate = function(variable)
+        for _, line in ipairs(game.page) do
+            if line.setting and line.setting.variable == variable then
+                game.toldUpdates[#game.toldUpdates + 1] = variable
+                return
+            end
+        end
+        error("no setting is called " .. variable)
     end,
     RegisterAddOnCategory = function() end,
     OpenToCategory = function(id)

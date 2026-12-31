@@ -25,13 +25,14 @@ test("the commands open the window, the options and the wheel, and help with any
     local ns = suite.login({ defaultKeyTried = true })
     game.chat = {}
     local opened = {}
-    for _, name in ipairs({ "Window", "Options" }) do
-        ns[name] = {
-            Open = function()
-                opened[#opened + 1] = name
-            end,
-        }
-    end
+    ns.Window = {
+        Open = function()
+            opened[#opened + 1] = "window"
+        end,
+        OpenOptions = function()
+            opened[#opened + 1] = "options"
+        end,
+    }
     ns.Wheel = {
         Open = function(_, sticky)
             opened[#opened + 1] = sticky and "wheel that stays"
@@ -41,7 +42,7 @@ test("the commands open the window, the options and the wheel, and help with any
     _G.SlashCmdList.ROLEPING("options")
     _G.SlashCmdList.ROLEPING(" OPEN ")
     _G.RolePing_OnAddonCompartmentClick()
-    equal(opened, { "Window", "Options", "wheel that stays", "Window" })
+    equal(opened, { "window", "options", "wheel that stays", "window" })
     _G.SlashCmdList.ROLEPING("whatever")
     equal(#game.chat, 6)
 end)
