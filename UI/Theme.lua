@@ -1,0 +1,84 @@
+--[[----------------------------------------------------------------------------
+    RolePing - Theme
+    The measures, the colors and the art of the wheel. The art of Media/ is
+    drawn by tools/art/wheel.mjs, which reads the measures here: after changing
+    one, run `npm run art`.
+------------------------------------------------------------------------------]]
+
+local _, ns = ...
+
+local MEDIA = [[Interface\AddOns\RolePing\Media\]]
+
+ns.Theme = {
+    -- Measures of the wheel, before the size that the player chose.
+    OUTER = 160, -- radius of the sectors
+    RIM = 7, -- width of the ring around them
+    HUB = 60, -- radius of the center, where nothing is chosen
+    ICON_RADIUS = 113, -- from the center to the icons
+    PLATE_REACH = 190, -- half the side of the image behind the icons
+    HUB_REACH = 66, -- half the side of the image of the center
+    LINE_WIDTH = 8, -- of the image between two sectors, with its clear edges
+    JEWEL_REACH = 10, -- half the side of the image of a jewel
+
+    HALF_MASK = MEDIA .. "Half", -- its right half lets through. Two of them, turned, cut a sector out of a disc
+    ROUND_MASK = [[Interface\CHARACTERFRAME\TempPortraitAlphaMask]],
+    CHECK = [[Interface\Buttons\UI-CheckBox-Check]], -- on the language in use
+
+    CURRENT_COLOR = { 0.25, 1, 0.25 }, -- the name of the language in use
+    MUTED_COLOR = { 0.73, 0.70, 0.66 }, -- what the center says when nothing is pointed at
+
+    LOOK_ORDER = { "forever", "game", "light" }, -- as the options list them
+    LOOKS = {
+        forever = {
+            plate = MEDIA .. "ForeverPlate",
+            lit = MEDIA .. "ForeverLit",
+            litEdge = MEDIA .. "ForeverLitEdge", -- at the two sides of the lit sector
+            hub = MEDIA .. "ForeverHub",
+            line = MEDIA .. "ForeverLine",
+            jewel = MEDIA .. "ForeverJewel", -- one at the end of each line
+            jewelRadius = 163.5,
+            border = MEDIA .. "ForeverBorder",
+            borderWidth = 2.6,
+            iconSize = 40,
+            isRound = false,
+            labelColor = { 1, 0.82, 0 },
+            litColor = { 1, 1, 1 },
+        },
+        game = {
+            plate = MEDIA .. "GamePlate",
+            lit = MEDIA .. "GameLit",
+            hub = MEDIA .. "GameHub",
+            line = MEDIA .. "GameLine",
+            jewel = MEDIA .. "GameJewel",
+            jewelRadius = 166,
+            jewelCount = 4, -- at the top, the right, the bottom and the left, whatever the sectors are
+            border = MEDIA .. "GameBorder",
+            borderWidth = 2.6,
+            iconSize = 40,
+            isRound = false,
+            labelColor = { 1, 0.82, 0 },
+            litColor = { 1, 1, 1 },
+        },
+        light = {
+            plate = MEDIA .. "LightPlate",
+            lit = MEDIA .. "LightLit",
+            hub = MEDIA .. "LightHub",
+            border = MEDIA .. "LightBorder",
+            borderWidth = 1.6,
+            iconSize = 46,
+            isRound = true,
+            labelColor = { 1, 1, 1 },
+            litColor = { 1, 0.91, 0.66 },
+        },
+    },
+}
+
+--- Returns the name of the look that the player chose, or of the first one if this version does not have it.
+function ns.Theme:GetLookName()
+    local name = ns.settings.look
+    return self.LOOKS[name] and name or self.LOOK_ORDER[1]
+end
+
+function ns.Theme:GetLook()
+    return self.LOOKS[self:GetLookName()]
+end

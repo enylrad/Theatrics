@@ -4,6 +4,7 @@
   "description": "Development checks for the RolePing addon. Nothing here ships to players.",
   "scripts": {
     "lint": "node tools/checks/lint.mjs",
+    "art": "node tools/art/wheel.mjs",
     "format": "stylua .",
     "format:check": "stylua --check .",
     "check:locales": "node tools/checks/locales.mjs",

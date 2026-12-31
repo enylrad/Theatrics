@@ -37,6 +37,7 @@ Core\Languages.lua
 Core\Binding.lua
 Core\Actions.lua
 
+UI\Theme.lua
 UI\Wheel.lua
 UI\Options.lua
 
