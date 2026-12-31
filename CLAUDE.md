@@ -32,9 +32,9 @@ Claude Code loads `lua.md` and `texts.md` on its own when a task touches Lua, a 
   the addon loses them. What a player reads says Theatrics.
 - Branches start from `develop`: `feature/<name>`, `fix/<topic>`, `docs/<topic>`, `build/<topic>`, `test/<topic>` or
   `release/<version>`. `master` holds released versions only.
-- Pull requests into `develop` are always squashed; releases reach `master` with a merge commit.
-- **The repository is private until 1.0.0 is ready.** Until then the hooks are the check: the CI runs only for a release
-  and by hand, and the rulesets of `.github/rulesets/` are not applied.
+- Pull requests into `develop` are always squashed; releases reach `master` with a merge commit, never
+  squashed. The rulesets of `.github/rulesets/` allow nothing else.
+- **The repository is public.** The CI runs on every pull request, and its check, `checks`, is required to merge.
 - **A `v*` tag publishes.** Pushing one uploads the addon to CurseForge within seconds, and it cannot be taken back.
   Never create or push a tag unless the owner says so, after trying the build in the game.
 - **The game runs nowhere but in the game.** The tests run `Core/` against a made-up API. `npm run check` is every

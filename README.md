@@ -5,7 +5,8 @@ The addon that was called RolePing until 0.2.1. Its folder keeps that name, so n
 A radial wheel for roleplay: emotes, voice emotes, custom `/e` emotes and chat
 languages one key away, without digging through menus.
 
-Supports **World of Warcraft retail** (Midnight) and **WoW: Forever**.
+Supports **World of Warcraft retail** (Midnight) and **WoW: Forever**. It is on
+[CurseForge](https://www.curseforge.com/wow/addons/theatrics).
 
 ## How it works
 

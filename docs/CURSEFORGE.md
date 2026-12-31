@@ -6,7 +6,7 @@ Hold a key, flick the mouse and let go: your character bows, laughs, says a line
 
 🎮 **World of Warcraft Retail and WoW: Forever** · 🌍 **English, Spanish, French, German, Portuguese and Italian** · _En español, más abajo_ ⬇️
 
-![The wheel, with a sector chosen and who the emote goes to](IMAGE-1)
+![The wheel, with a sector chosen and who the emote goes to](https://media.forgecdn.net/attachments/2567/718/theatrics-cover-png.png)
 
 _The players in the pictures are made up._
 
@@ -38,7 +38,7 @@ From **4 to 12 sectors**, and the center tells you what is going to happen befor
 
 ## 🎨 Make it yours
 
-![The window, with the wheel and what each sector does](IMAGE-2)
+![The window, with the wheel and what each sector does](https://media.forgecdn.net/attachments/2567/719/theatrics-make-png.png)
 
 *   **Type `/rp`** and click a sector to change it. Look for an emote by its name, even without its accents.
 *   **Drag** a sector over another one to swap them. Click the center to add one.
@@ -47,13 +47,13 @@ From **4 to 12 sectors**, and the center tells you what is going to happen befor
 *   Did you regret it? **Undo**, as many times as you need.
 *   **Take it with you**: copy your wheel as a text and paste it in the other game, or give it to a friend.
 
-![The options, beside the wheel](IMAGE-3)
+![The options, beside the wheel](https://media.forgecdn.net/attachments/2567/720/theatrics-options-png.png)
 
 *   Three **looks** for the wheel, three ways to **open** and three shapes for the **icons**.
 *   Icons of the game, or a set of **theatre masks**.
 *   You see each change in the wheel at once.
 
-![The three looks of the wheel, with the icons of the game and with the masks](IMAGE-4)
+![The three looks of the wheel, with the icons of the game and with the masks](https://media.forgecdn.net/attachments/2567/721/theatrics-looks-png.png)
 
 ***
 
