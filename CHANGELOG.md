@@ -1,8 +1,87 @@
 # Changelog
 
-All notable changes to RolePing are documented here. The format follows
+All notable changes to Theatrics, called RolePing until 0.2.1, are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-12-31
+
+**RolePing is now called Theatrics.** It is the same addon: your wheel and your key are still there, and `/rp` is still
+its command. `/theatrics` works too.
+
+New:
+
+- **The wheel is new.** It opens and closes softly, and its center tells who an emote goes to, or the exact text that
+  will be sent.
+- **Three looks** to choose from, three ways to open, and three shapes for the icons.
+- **Theatre masks** as icons, if you prefer them to the ones of the game. They were made with AI, and you only see them
+  if you choose them.
+- **`/rp` opens a window where you make your wheel**, with the wheel itself: click a sector to change it, drag it onto
+  another one to swap them, and click the center to add one. Look for an emote by its name and choose its icon from all
+  the ones of the game.
+- **Undo**, as many times as you need.
+- **Each character can have its own wheel**, or share the one of the account.
+- **Import and export**: copy your wheel as a text and paste it in the other game, or give it to a friend. You see a
+  wheel, and the commands that it has, before you use it.
+- The options are beside the wheel, which shows each change, and also in the options of the game.
+- In French, German, Portuguese and Italian too.
+
+Changed:
+
+- `/rp` opened the options. They are in `/rp options` now, or in the second tab of the window.
+- The key of the wheel is asked for in a window of its own, where it can also be removed.
+- Restoring the wheel asks first, and can be undone.
+
+Fixed:
+
+- A quick tap near the edge of the screen could choose an emote by mistake.
+- Your own emote with `%t` could fail when the game hides the name of your target.
+- A long name with accents could end in a broken letter.
+
+## [1.0.0] - 2026-12-31 (Español)
+
+**RolePing se llama ahora Theatrics.** Es el mismo addon: tu rueda y tu tecla siguen ahí, y `/rp` sigue siendo su
+comando. También puedes usar `/theatrics`.
+
+Nuevo:
+
+- **La rueda es nueva.** Se abre y se cierra con suavidad, y el centro dice a quién va un emote, o el texto exacto que se
+  va a enviar.
+- **Tres aspectos** para elegir, tres formas de abrirse y tres formas para los iconos.
+- **Máscaras de teatro** como iconos, si las prefieres a los del juego. Se hicieron con IA, y solo las ves si las eliges.
+- **`/rp` abre una ventana donde preparas tu rueda**, con la propia rueda: haz clic en un sector para cambiarlo,
+  arrástralo sobre otro para intercambiarlos y haz clic en el centro para añadir uno. Busca un emote por su nombre y
+  elige su icono entre todos los del juego.
+- **Deshacer**, todas las veces que quieras.
+- **Cada personaje puede tener su propia rueda**, o compartir la de la cuenta.
+- **Importar y exportar**: copia tu rueda como un texto y pégala en el otro juego, o dásela a alguien. Ves la rueda, y los
+  comandos que lleva, antes de usarla.
+- Las opciones están junto a la rueda, que enseña cada cambio, y también en las opciones del juego.
+- También en francés, alemán, portugués e italiano.
+
+Cambiado:
+
+- `/rp` abría las opciones. Ahora están en `/rp options`, o en la segunda pestaña de la ventana.
+- La tecla de la rueda se pide en su propia ventana, donde también se puede quitar.
+- Restaurar la rueda pregunta antes, y se puede deshacer.
+
+Arreglado:
+
+- Una pulsación rápida cerca del borde de la pantalla podía elegir un emote sin querer.
+- Un emote propio con `%t` podía fallar cuando el juego oculta el nombre de tu objetivo.
+- Un nombre largo con tildes podía acabar en una letra rota.
+
+## [0.2.1] - 2026-10-05
+
+### Changed
+
+- RolePing is now free software under the LGPL-3.0 license.
+
+## [0.2.1] - 2026-10-05 (Español)
+
+### Cambiado
+
+- RolePing es ahora software libre, con la licencia LGPL-3.0.
 
 ## [0.2.0] - 2026-10-03
 
@@ -97,5 +176,7 @@ Primera versión.
 - Traducción al inglés y al español.
 - Soporte para World of Warcraft retail (Midnight) y WoW: Forever.
 
-[0.2.0]: https://github.com/enylrad/RolePing/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/enylrad/RolePing/releases/tag/v0.1.0
+[1.0.0]: https://github.com/enylrad/Theatrics/compare/v0.2.1...v1.0.0
+[0.2.1]: https://github.com/enylrad/Theatrics/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/enylrad/Theatrics/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/enylrad/Theatrics/releases/tag/v0.1.0

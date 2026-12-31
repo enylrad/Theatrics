@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Localization
+    Theatrics - Localization
     Resolves user-facing strings through the active locale with an English
     fallback. The active locale can follow the client or be forced by the user
     in the options, and can be switched at runtime.
@@ -19,7 +19,7 @@ local LOCALE_ALIASES = {
 }
 
 -- Locales selectable from the options panel, in display order.
-ns.AVAILABLE_LOCALES = { "auto", "enUS", "esES" }
+ns.AVAILABLE_LOCALES = { "auto", "enUS", "esES", "frFR", "deDE", "ptBR", "itIT" }
 
 ns.activeLocale = "enUS"
 
@@ -35,7 +35,7 @@ ns.L = setmetatable({}, {
         return value or key
     end,
     __newindex = function()
-        error("RolePing: the localization table is read-only", 2)
+        error("Theatrics: the localization table is read-only", 2)
     end,
 })
 
@@ -59,7 +59,7 @@ function ns:SetLocale(setting)
     local changed = resolved ~= ns.activeLocale
     ns.activeLocale = resolved
     if changed then
-        ns:SendMessage("RP_LOCALE_CHANGED", resolved)
+        ns:SendMessage(ns.MESSAGES.LOCALE_CHANGED, resolved)
     end
 end
 

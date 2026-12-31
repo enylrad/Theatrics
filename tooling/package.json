@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "description": "Marks the guards as ES modules.",
+  "type": "module"
+}

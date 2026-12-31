@@ -1,0 +1,18 @@
+# Roadmap
+
+What is still to be done, and only that. A pull request that finishes something here takes it out, and what the owner
+wants for later is added. What is done is told in the [changelog](../CHANGELOG.md).
+
+Whatever changes how something looks or moves needs a prototype that the owner approves before it is coded. The one of
+the wheel and the one of its editor were approved on 2026-12-31, and what follows is what the owner chose.
+
+## Before publishing
+
+- **The repository goes public**: the history is looked through for data of people, and the owner confirms right before.
+  Then the rulesets are applied, the CI is required, and Dependabot is turned on, as in XPLedger.
+- **The page of CurseForge**, with its description in `docs/CURSEFORGE.md`. The owner sees it before it is saved.
+
+## Languages
+
+- **Somebody who speaks them has to review French, German, Portuguese and Italian.** They were written with the words of
+  the client, and nobody has read them in the game.

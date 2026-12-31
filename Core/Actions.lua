@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Actions
+    Theatrics - Actions
     Catalog of what a wheel slot can do and how it is performed.
 
     A slot is a plain table: { type, value, label?, icon? }
@@ -19,6 +19,13 @@ local L = ns.L
 
 local ICON_PATH = "Interface\\Icons\\"
 local FALLBACK_ICON = ICON_PATH .. "INV_Misc_QuestionMark"
+
+-- The icons of the addon, where a mask acts each emote. Each one has the name of its emote, its voice or its type.
+local MASK_PATH = "Interface\\AddOns\\RolePing\\Media\\Icons\\"
+local MASK_PREFIX = "mask:" -- how a sector keeps one that the player chose
+
+local MASKS = "masks" -- the set of icons that has them, made with an image generator
+Actions.ICON_SETS = { "game", MASKS }
 
 Actions.TYPES = { "emote", "voice", "custom", "command", "macro", "language" }
 
@@ -115,6 +122,36 @@ for _, entry in ipairs(Actions.VOICES) do
     catalogIcons.voice[entry[1]] = ICON_PATH .. entry[2]
 end
 
+local VOICE_MASKS = { HELLO = "GREET" } -- a voice that has the mask of an emote with another name
+
+local maskNames, isMask = {}, {}
+
+local function AddMask(name)
+    if not isMask[name] then
+        isMask[name] = true
+        maskNames[#maskNames + 1] = name
+    end
+end
+
+for _, entry in ipairs(Actions.EMOTES) do
+    AddMask(entry[1])
+end
+for _, entry in ipairs(Actions.VOICES) do
+    AddMask(VOICE_MASKS[entry[1]] or entry[1])
+end
+for slotType in pairs(TYPE_ICONS) do
+    AddMask(slotType:upper())
+end
+
+--- Returns the image of a mask, or nil if there is none for what the sector does.
+local function GetMask(slot)
+    local name = slot.type:upper()
+    if catalogIcons[slot.type] then
+        name = slot.type == "voice" and VOICE_MASKS[slot.value] or slot.value
+    end
+    return isMask[name] and MASK_PATH .. name or nil
+end
+
 --------------------------------------------------------------------------------
 -- Descriptions
 --------------------------------------------------------------------------------
@@ -137,6 +174,10 @@ local function ResolveIcon(path)
     if not path or path == "" then
         return FALLBACK_ICON
     end
+    if path:sub(1, #MASK_PREFIX) == MASK_PREFIX then
+        local name = path:sub(#MASK_PREFIX + 1)
+        return isMask[name] and MASK_PATH .. name or FALLBACK_ICON
+    end
     if not path:find("[\\/]") then
         path = ICON_PATH .. path
     end
@@ -146,6 +187,24 @@ local function ResolveIcon(path)
         iconCache[path] = cached
     end
     return cached
+end
+
+-- The longest text of a sector that is shown whole, and how much of a longer one is. In letters.
+local MAX_TEXT_LENGTH = 18
+local SHORTENED_LENGTH = 16
+
+local LETTER = "[%z\1-\127\194-\244][\128-\191]*" -- one letter of UTF-8, which takes from one to four bytes
+
+--- Returns a text cut to fit in a sector. The cut never leaves half a letter.
+local function Shorten(text)
+    local letters = {}
+    for letter in text:gmatch(LETTER) do
+        letters[#letters + 1] = letter
+    end
+    if #letters <= MAX_TEXT_LENGTH then
+        return text
+    end
+    return table.concat(letters, "", 1, SHORTENED_LENGTH) .. "..."
 end
 
 --- Default label of a catalog value, ignoring the custom label of the slot.
@@ -162,10 +221,7 @@ function Actions:GetValueLabel(slotType, value)
     elseif slotType == "macro" then
         return (value and value ~= "") and value or L["MACRO_NONE"]
     end
-    local text = tostring(value or "")
-    if #text > 18 then
-        text = text:sub(1, 16) .. "..."
-    end
+    local text = Shorten(tostring(value or ""))
     return text ~= "" and text or L["CUSTOM_EMPTY"]
 end
 
@@ -200,9 +256,24 @@ function Actions:GetIcon(slot)
             return ResolveIcon(macroIcon)
         end
     end
+    local mask = ns.settings.iconSet == MASKS and GetMask(slot)
+    if mask then
+        return mask
+    end
     local byType = catalogIcons[slot.type]
     local path = byType and byType[slot.value] or TYPE_ICONS[slot.type]
     return ResolveIcon(path)
+end
+
+--- Returns true if a sector of a type can have a value. What is written can be any text, and a macro or a language may
+--- be of another character.
+function Actions:CanDo(slotType, value)
+    if catalogIcons[slotType] then
+        return catalogIcons[slotType][value] ~= nil
+    elseif slotType == "language" then
+        return value == self.LANGUAGE_CHOOSER or type(value) == "number"
+    end
+    return TYPE_ICONS[slotType] ~= nil and type(value) == "string"
 end
 
 --- Default value for a newly chosen slot type.
@@ -236,6 +307,86 @@ function Actions:GetLanguageSlots()
 end
 
 --------------------------------------------------------------------------------
+-- What a sector can do
+--------------------------------------------------------------------------------
+
+--- Returns the actions of a list of emotes, in the order of their names.
+local function ListCatalog(catalog, slotType)
+    local choices = {}
+    for i, entry in ipairs(catalog) do
+        choices[i] = { value = entry[1], label = Actions:GetValueLabel(slotType, entry[1]) }
+    end
+    table.sort(choices, function(a, b)
+        return ns.Fold(a.label) < ns.Fold(b.label)
+    end)
+    return choices
+end
+
+local usedIcons -- the ones of the game that the emotes and the voices have, without repeating any
+
+local function ListUsedIcons()
+    local icons, isListed = {}, {}
+    for _, catalog in ipairs({ Actions.EMOTES, Actions.VOICES }) do
+        for _, entry in ipairs(catalog) do
+            local icon = entry[2]
+            if not isListed[icon] and TextureExists(ICON_PATH .. icon) then
+                isListed[icon] = true
+                icons[#icons + 1] = icon
+            end
+        end
+    end
+    return icons
+end
+
+local maskIcons = {} -- the masks, as a sector keeps them
+for _, name in ipairs(maskNames) do
+    maskIcons[#maskIcons + 1] = MASK_PREFIX .. name
+end
+
+--- Returns the icons to offer first, as a sector keeps them: the ones of the set that the player chose. Who does not
+--- want the masks is not shown them.
+function Actions:GetCatalogIcons()
+    if ns.settings.iconSet == MASKS then
+        return maskIcons
+    end
+    usedIcons = usedIcons or ListUsedIcons()
+    return usedIcons
+end
+
+--- Returns what a sector of a type can do, as { value, label }, or nil if the player writes it.
+--- @param search string|nil only what has this in its name, whatever its capitals and its accents
+function Actions:GetChoices(slotType, search)
+    local choices = {}
+    if slotType == "emote" then
+        choices = ListCatalog(self.EMOTES, slotType)
+    elseif slotType == "voice" then
+        choices = ListCatalog(self.VOICES, slotType)
+    elseif slotType == "language" then
+        choices[1] = { value = self.LANGUAGE_CHOOSER, label = L["LANGUAGE_CHOOSE"] }
+        for _, language in ipairs(Compat.GetKnownLanguages()) do
+            choices[#choices + 1] = { value = language.id, label = language.name }
+        end
+    elseif slotType == "macro" then
+        for i, name in ipairs(Compat.GetMacroNames()) do
+            choices[i] = { value = name, label = name }
+        end
+    else
+        return nil
+    end
+    local wanted = ns.Fold(strtrim(search or ""))
+    if wanted == "" then
+        return choices
+    end
+    local found = {}
+    for _, choice in ipairs(choices) do
+        if ns.Fold(choice.label):find(wanted, 1, true) then
+            found[#found + 1] = choice
+        end
+    end
+    return found
+end
+
+--------------------------------------------------------------------------------
 -- Execution
 --------------------------------------------------------------------------------
 
@@ -247,14 +398,19 @@ local function EmoteTarget()
     return "none"
 end
 
+--- Returns the text of a custom emote with the name of the target in it.
+local function FillTarget(text)
+    local target = ns.SafeString((UnitName("target"))) or L["CUSTOM_NO_TARGET"]
+    return (text:gsub("%%t", function()
+        return target
+    end))
+end
+
 local function SendCustom(text)
     if not text or text == "" then
         return
     end
-    if text:find("%%t") then
-        local target = UnitExists("target") and UnitName("target") or L["CUSTOM_NO_TARGET"]
-        text = text:gsub("%%t", function() return target end)
-    end
+    text = FillTarget(text)
     if not Compat.SendChatMessage(text, "EMOTE") then
         ns:Print(L["CUSTOM_FAILED"])
     end
@@ -311,4 +467,42 @@ function Actions:Run(slot)
     elseif slot.type == "language" then
         ns.Languages:Set(tonumber(slot.value))
     end
+end
+
+--------------------------------------------------------------------------------
+-- What a sector would do
+--------------------------------------------------------------------------------
+
+--- Returns who an emote would go to, as a text, and true if it is somebody.
+local function DescribeTarget()
+    local name = UnitName("target")
+    if ns.settings.useTarget and type(name) ~= "nil" then
+        name = ns.SafeString(name)
+        return name and L["CENTER_TO"]:format(name) or L["CENTER_TO_TARGET"], true
+    end
+    return L["CENTER_NO_TARGET"], false
+end
+
+--- Tells what choosing a sector would do now, for the center of the wheel. `kind` is its type. `said` is the exact
+--- text that would go to the chat, or else `name` is the action and `detail` what goes with it. `hasTarget` is true
+--- when that is a target, and nil when the action has none.
+--- @return table { kind, name, detail, hasTarget, said }
+function Actions:Describe(slot)
+    local description = { kind = L["TYPE_" .. slot.type] }
+    if (slot.type == "custom" or slot.type == "command") and (slot.value or "") ~= "" then
+        description.said = slot.type == "custom" and FillTarget(slot.value) or slot.value
+        return description
+    end
+    description.name = self:GetLabel(slot)
+    if slot.type == "emote" or slot.type == "voice" then
+        description.detail, description.hasTarget = DescribeTarget()
+    elseif self:IsLanguageChooser(slot) then
+        local _, current = ns.Languages:GetCurrent()
+        local hasLabel = slot.label and slot.label ~= ""
+        description.name = hasLabel and slot.label or self:GetValueLabel(slot.type, slot.value)
+        description.detail = L["LANGUAGE_CURRENT"]:format(current or L["LANGUAGE_UNKNOWN"])
+    elseif slot.current then
+        description.detail = L["CENTER_IN_USE"]
+    end
+    return description
 end

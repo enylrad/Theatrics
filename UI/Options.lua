@@ -1,674 +1,331 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Options panel
-    Registered in the game's AddOns settings. Lets the player bind the wheel
-    key, tune its look and edit the sectors (type, action, label and icon).
-
-    Built with stock Blizzard templates of the mainline UI, which both retail
-    and WoW: Forever ship.
+    Theatrics - Options
+    What the player can choose, in two places: a page in Options > AddOns of the
+    game, which draws it with its own controls and gives it its button for the
+    defaults, and a form beside the wheel in UI/Window.lua. Under the page is the
+    one where the wheel is made, which UI/Window.lua fills.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
 
-local Options = ns:NewModule("Options")
-local Actions = ns.Actions
-local Database = ns.Database
 local Binding = ns.Binding
+local Controls = ns.Controls
+local Database = ns.Database
+local Theme = ns.Theme
 local L = ns.L
 
-local ROW_HEIGHT = 28
-local CONTENT_WIDTH = 600
+local Options = ns:NewModule("Options")
 
-local MODIFIER_KEYS = {
-    LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true,
-    LALT = true, RALT = true, LMETA = true, RMETA = true,
+local PREFIX = "RolePing_" -- the game wants a name for each setting that no other addon has
+local RELOAD = "ROLEPING_RELOAD"
+local PERCENT = 100
+-- Of the size of the wheel, in percent.
+local SCALE_MIN, SCALE_MAX = ns.Round(Database.MIN_SCALE * PERCENT), ns.Round(Database.MAX_SCALE * PERCENT)
+local SCALE_STEP = 10
+
+-- Each one is kept in ns.settings by its name. One with `values` is chosen from a list, where the text of each value
+-- starts with `prefix`. The size is chosen with a slider, and the others are checked or not.
+local LOOKS = {
+    { name = "scale", text = "OPT_SCALE", isPercent = true },
+    { name = "look", text = "OPT_LOOK", values = Theme.LOOK_ORDER, prefix = "LOOK_" },
+    { name = "opening", text = "OPT_OPENING", values = ns.WheelMotion.OPENING_ORDER, prefix = "OPENING_" },
+    { name = "iconSet", text = "OPT_ICON_SET", values = ns.Actions.ICON_SETS, prefix = "ICON_SET_" },
+    { name = "iconShape", text = "OPT_ICON_SHAPE", values = Theme.ICON_SHAPES, prefix = "ICON_SHAPE_" },
+    { name = "showIcons", text = "OPT_SHOW_ICONS" },
+    { name = "showLabels", text = "OPT_SHOW_LABELS" },
+    { name = "showDetails", text = "OPT_SHOW_DETAILS" },
 }
-
-local MOUSE_BUTTONS = {
-    MiddleButton = "BUTTON3",
-    Button4 = "BUTTON4",
-    Button5 = "BUTTON5",
+local CHAT = {
+    { name = "useTarget", text = "OPT_USE_TARGET" },
+    { name = "rememberLanguage", text = "OPT_REMEMBER_LANGUAGE" },
 }
+local LANGUAGE = { name = "locale", text = "OPT_LANGUAGE", values = ns.AVAILABLE_LOCALES, prefix = "LOCALE_" }
 
-local SCALE_MIN, SCALE_MAX, SCALE_STEP = 0.6, 1.6, 0.1
+-- The form, whose lines are as wide as the one of a sector.
+local FORM_WIDTH, CONTROL_WIDTH = 362, 164
+local LINE_HEIGHT, HEADING_HEIGHT, GROUPS_GAP = 26, 22, 6
+local SLIDER_HEIGHT, PERCENT_WIDTH = 20, 46
+local CHECK_SIZE = 24
+local TEXT_GAP = 4 -- between a text and its control
 
---------------------------------------------------------------------------------
--- Helpers
---------------------------------------------------------------------------------
-
-local function Notify()
-    ns:SendMessage("RP_SETTINGS_CHANGED")
+local function DescribePercent(value)
+    return L["OPT_PERCENT"]:format(value)
 end
 
--- Font strings whose text follows the active locale: { fontString, key }.
-local localizedTexts = {}
-
-local function SetLocalizedText(fontString, key)
-    localizedTexts[#localizedTexts + 1] = { fontString, key }
-    fontString:SetText(L[key])
-end
-
-local function CreateText(parent, template, key)
-    local text = parent:CreateFontString(nil, "ARTWORK", template or "GameFontHighlight")
-    text:SetJustifyH("LEFT")
-    if key then
-        SetLocalizedText(text, key)
-    end
-    return text
-end
-
-local function CreateButton(parent, width, key, onClick)
-    local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    button:SetSize(width, 22)
-    if key then
-        SetLocalizedText(button:GetFontString(), key)
-    end
-    button:SetScript("OnClick", onClick)
-    return button
-end
-
-local function CreateCheckbox(parent, key, getValue, setValue)
-    local checkbox = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
-    checkbox:SetSize(26, 26)
-    local label = checkbox.Text or checkbox.text
-    if label then
-        label:SetFontObject("GameFontHighlight")
-        SetLocalizedText(label, key)
-    end
-    checkbox:SetScript("OnClick", function(self)
-        setValue(self:GetChecked() and true or false)
-    end)
-    checkbox.Refresh = function(self)
-        self:SetChecked(getValue())
-    end
-    return checkbox
-end
-
---- Creates a dropdown. `buildOptions` returns a list of { value, label } and
---- is evaluated every time the menu is generated.
-local function CreateDropdown(parent, width, buildOptions, getValue, setValue)
-    local dropdown = CreateFrame("DropdownButton", nil, parent, "WowStyle1DropdownTemplate")
-    dropdown:SetWidth(width)
-    dropdown:SetupMenu(function(_, root)
-        root:SetScrollMode(380)
-        for _, option in ipairs(buildOptions()) do
-            root:CreateRadio(option.label,
-                function(value) return getValue() == value end,
-                function(value) setValue(value) end,
-                option.value)
-        end
-    end)
-    return dropdown
-end
-
-local function CreateEditBox(parent, width, onChanged)
-    local editBox = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
-    editBox:SetSize(width, 20)
-    editBox:SetAutoFocus(false)
-    editBox:SetScript("OnTextChanged", function(self, userInput)
-        if userInput then
-            onChanged(self:GetText())
-        end
-        if self.placeholder then
-            self.placeholder:SetShown(self:GetText() == "")
-        end
-    end)
-    editBox:SetScript("OnEnterPressed", editBox.ClearFocus)
-    editBox:SetScript("OnEscapePressed", editBox.ClearFocus)
-
-    local placeholder = editBox:CreateFontString(nil, "ARTWORK", "GameFontDisable")
-    placeholder:SetPoint("LEFT", 2, 0)
-    placeholder:SetPoint("RIGHT", -2, 0)
-    placeholder:SetJustifyH("LEFT")
-    placeholder:SetWordWrap(false)
-    editBox.placeholder = placeholder
-    return editBox
-end
-
---- Updates an edit box unless the player is typing in it.
-local function SetEditBoxText(editBox, text)
-    if not editBox:HasFocus() then
-        editBox:SetText(text or "")
-        editBox:SetCursorPosition(0)
-    end
-    editBox.placeholder:SetShown(editBox:GetText() == "")
-end
-
---------------------------------------------------------------------------------
--- Key binding
---------------------------------------------------------------------------------
-
-local function GetBindingDisplay()
+local function DescribeKey()
     local key = Binding:GetKey()
-    if not key then
-        return L["KEY_NOT_BOUND"]
-    end
-    return Binding:GetKeyText(key)
+    return key and Binding:GetKeyText(key) or L["KEY_NOT_BOUND"]
 end
 
--- Asks before binding, so a stray key press (or a key that moves the
--- character) never ends up opening the wheel by accident.
-StaticPopupDialogs["ROLEPING_CONFIRM_KEY"] = {
-    text = "",
-    button1 = YES,
-    button2 = NO,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-    showAlert = true,
-    OnAccept = function(_, key)
-        Binding:Bind(key)
-    end,
-}
-
-local function ConfirmBind(key)
-    local keyText = Binding:GetKeyText(key)
-    local conflict = Binding:GetConflict(key)
-    local dialog = StaticPopupDialogs["ROLEPING_CONFIRM_KEY"]
-    dialog.showAlert = conflict ~= nil
-    if conflict then
-        dialog.text = L["KEY_CONFIRM_REPLACE"]
-        StaticPopup_Show("ROLEPING_CONFIRM_KEY", keyText, conflict, key)
-    else
-        dialog.text = L["KEY_CONFIRM"]
-        StaticPopup_Show("ROLEPING_CONFIRM_KEY", keyText, nil, key)
-    end
-end
-
-local function WithModifiers(key)
-    return (IsAltKeyDown() and "ALT-" or "")
-        .. (IsControlKeyDown() and "CTRL-" or "")
-        .. (IsShiftKeyDown() and "SHIFT-" or "")
-        .. key
-end
-
---- Button that captures the next key or extra mouse button pressed.
-local function CreateKeyButton(parent)
-    local button = CreateButton(parent, 180)
-    button:RegisterForClicks("AnyUp")
-
-    local function StopCapture()
-        button.capturing = false
-        button:EnableKeyboard(false)
-        button:Refresh()
-    end
-
-    button:SetScript("OnClick", function(self, mouseButton)
-        if self.capturing then
-            if MOUSE_BUTTONS[mouseButton] then
-                ConfirmBind(WithModifiers(MOUSE_BUTTONS[mouseButton]))
-            end
-            StopCapture()
-        elseif mouseButton == "LeftButton" then
-            self.capturing = true
-            self:EnableKeyboard(true)
-            self:SetPropagateKeyboardInput(false)
-            self:SetText(L["KEY_PRESS"])
-        elseif mouseButton == "RightButton" then
-            Binding:Clear()
-            self:Refresh()
-        end
-    end)
-
-    button:SetScript("OnKeyDown", function(self, key)
-        if MODIFIER_KEYS[key] then
-            return
-        end
-        if key ~= "ESCAPE" then
-            ConfirmBind(WithModifiers(key))
-        end
-        StopCapture()
-    end)
-
-    button:SetScript("OnHide", function(self)
-        if self.capturing then
-            StopCapture()
-        end
-    end)
-
-    button.Refresh = function(self)
-        if not self.capturing then
-            self:SetText(GetBindingDisplay())
-        end
-    end
-    return button
-end
-
---------------------------------------------------------------------------------
--- Sector rows
---------------------------------------------------------------------------------
-
-local function TypeOptions()
-    local options = {}
-    for _, slotType in ipairs(Actions.TYPES) do
-        options[#options + 1] = { value = slotType, label = L["TYPE_" .. slotType] }
-    end
-    return options
-end
-
-local function CatalogOptions(catalog, slotType)
-    local options = {}
-    for _, entry in ipairs(catalog) do
-        options[#options + 1] = { value = entry[1], label = Actions:GetValueLabel(slotType, entry[1]) }
-    end
-    table.sort(options, function(a, b) return a.label < b.label end)
-    return options
-end
-
-local function ValueOptions(slotType)
-    if slotType == "emote" then
-        return CatalogOptions(Actions.EMOTES, "emote")
-    elseif slotType == "voice" then
-        return CatalogOptions(Actions.VOICES, "voice")
-    elseif slotType == "language" then
-        local options = { { value = Actions.LANGUAGE_CHOOSER, label = L["LANGUAGE_CHOOSE"] } }
-        for _, language in ipairs(ns.Compat.GetKnownLanguages()) do
-            options[#options + 1] = { value = language.id, label = language.name }
-        end
-        return options
-    elseif slotType == "macro" then
-        local options = {}
-        for _, name in ipairs(ns.Compat.GetMacroNames()) do
-            options[#options + 1] = { value = name, label = name }
-        end
-        if #options == 0 then
-            options[1] = { value = "", label = L["MACRO_NONE"] }
-        end
-        return options
-    end
-    return {}
-end
-
--- Slot types edited as free text, with the hint shown while empty.
-local TEXT_PLACEHOLDERS = {
-    custom = "CUSTOM_PLACEHOLDER",
-    command = "COMMAND_PLACEHOLDER",
-}
-
-StaticPopupDialogs["ROLEPING_ICON"] = {
-    text = "",
-    button1 = OKAY,
-    button2 = CANCEL,
-    hasEditBox = true,
-    editBoxWidth = 260,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-    OnShow = function(self, slot)
-        local editBox = self.GetEditBox and self:GetEditBox() or self.editBox
-        editBox:SetText(slot.icon or "")
-        editBox:HighlightText()
-    end,
-    OnAccept = function(self, slot)
-        local editBox = self.GetEditBox and self:GetEditBox() or self.editBox
-        local text = strtrim(editBox:GetText() or "")
-        slot.icon = text ~= "" and text or nil
-        Notify()
-    end,
-    EditBoxOnEnterPressed = function(editBox)
-        local dialog = editBox:GetParent()
-        StaticPopupDialogs["ROLEPING_ICON"].OnAccept(dialog, dialog.data)
-        dialog:Hide()
-    end,
-    EditBoxOnEscapePressed = function(editBox)
-        editBox:GetParent():Hide()
-    end,
-}
-
-local function EditIcon(slot)
-    StaticPopupDialogs["ROLEPING_ICON"].text = L["ICON_PROMPT"]
-    StaticPopup_Show("ROLEPING_ICON", nil, nil, slot)
-end
-
-local function MoveSlot(index, offset)
-    local slots = ns.settings.slots
-    local target = index + offset
-    if target < 1 or target > #slots then
+--- The rest of the addon changes its language at once, but the game keeps the names of the lines of this page as they
+--- were given. To change them the interface has to load again, and a window of the game offers it.
+local function OfferReload()
+    if ns.activeLocale == Options.shownLocale then
+        StaticPopup_Hide(RELOAD)
         return
     end
-    slots[index], slots[target] = slots[target], slots[index]
-    Notify()
-end
-
-local function RemoveSlot(index)
-    local slots = ns.settings.slots
-    if #slots <= Database.MIN_SLOTS then
-        ns:Print(L["SLOTS_MIN"], Database.MIN_SLOTS)
-        return
-    end
-    table.remove(slots, index)
-    Notify()
-end
-
-local function AddSlot()
-    local slots = ns.settings.slots
-    if #slots >= Database.MAX_SLOTS then
-        ns:Print(L["SLOTS_MAX"], Database.MAX_SLOTS)
-        return
-    end
-    slots[#slots + 1] = { type = "emote", value = Actions:GetDefaultValue("emote") }
-    Notify()
-end
-
-local function CreateArrowButton(parent, direction, onClick)
-    local button = CreateFrame("Button", nil, parent)
-    button:SetSize(22, 22)
-    local prefix = "Interface\\Buttons\\UI-ScrollBar-Scroll" .. direction .. "Button-"
-    button:SetNormalTexture(prefix .. "Up")
-    button:SetPushedTexture(prefix .. "Down")
-    button:SetDisabledTexture(prefix .. "Disabled")
-    button:SetHighlightTexture(prefix .. "Highlight", "ADD")
-    button:SetScript("OnClick", onClick)
-    return button
-end
-
-local function CreateRow(parent, index)
-    local row = CreateFrame("Frame", nil, parent)
-    row:SetSize(CONTENT_WIDTH, ROW_HEIGHT)
-    row.index = index
-
-    -- Rows past the current sector count exist but have no slot; the menu
-    -- system still evaluates their dropdowns, so every accessor tolerates nil.
-    local function Slot()
-        return ns.settings.slots[index]
-    end
-
-    local function SlotField(field)
-        local slot = Slot()
-        return slot and slot[field]
-    end
-
-    local function SetSlotField(field, value)
-        local slot = Slot()
-        if slot then
-            slot[field] = value
-            Notify()
-        end
-    end
-
-    row.number = CreateText(row, "GameFontNormal")
-    row.number:SetPoint("LEFT", 0, 0)
-    row.number:SetWidth(20)
-    row.number:SetText(index)
-
-    row.iconButton = CreateFrame("Button", nil, row)
-    row.iconButton:SetSize(24, 24)
-    row.iconButton:SetPoint("LEFT", 22, 0)
-    row.icon = row.iconButton:CreateTexture(nil, "ARTWORK")
-    row.icon:SetAllPoints()
-    row.iconButton:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
-    row.iconButton:SetScript("OnClick", function()
-        local slot = Slot()
-        if slot then
-            EditIcon(slot)
-        end
-    end)
-    row.iconButton:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(L["ICON_TOOLTIP"], 1, 1, 1, 1, true)
-        GameTooltip:Show()
-    end)
-    row.iconButton:SetScript("OnLeave", GameTooltip_Hide)
-
-    row.typeDropdown = CreateDropdown(row, 110, TypeOptions,
-        function() return SlotField("type") end,
-        function(value)
-            local slot = Slot()
-            if slot and slot.type ~= value then
-                slot.type = value
-                slot.value = Actions:GetDefaultValue(value)
-                slot.icon = nil
-                Notify()
-            end
-        end)
-    row.typeDropdown:SetPoint("LEFT", 54, 0)
-
-    row.valueDropdown = CreateDropdown(row, 170,
-        function() return ValueOptions(SlotField("type")) end,
-        function() return SlotField("value") end,
-        function(value) SetSlotField("value", value) end)
-    row.valueDropdown:SetPoint("LEFT", 172, 0)
-
-    row.customEdit = CreateEditBox(row, 164, function(text)
-        SetSlotField("value", text)
-    end)
-    row.customEdit:SetPoint("LEFT", 178, 0)
-    row.customEdit:SetMaxLetters(255)
-
-    row.labelEdit = CreateEditBox(row, 120, function(text)
-        text = strtrim(text)
-        SetSlotField("label", text ~= "" and text or nil)
-    end)
-    row.labelEdit:SetPoint("LEFT", 356, 0)
-    row.labelEdit:SetMaxLetters(40)
-
-    row.up = CreateArrowButton(row, "Up", function() MoveSlot(index, -1) end)
-    row.up:SetPoint("LEFT", 484, 0)
-    row.down = CreateArrowButton(row, "Down", function() MoveSlot(index, 1) end)
-    row.down:SetPoint("LEFT", row.up, "RIGHT", 2, 0)
-
-    row.remove = CreateFrame("Button", nil, row, "UIPanelCloseButtonNoScripts")
-    row.remove:SetSize(24, 24)
-    row.remove:SetPoint("LEFT", row.down, "RIGHT", 4, 0)
-    row.remove:SetScript("OnClick", function() RemoveSlot(index) end)
-
-    row.Refresh = function(self)
-        local slot = Slot()
-        local count = #ns.settings.slots
-        self.icon:SetTexture(Actions:GetIcon(slot))
-        self.typeDropdown:GenerateMenu()
-        -- Free text types are edited in a box, the rest pick from a list.
-        local placeholder = TEXT_PLACEHOLDERS[slot.type]
-        self.valueDropdown:SetShown(not placeholder)
-        self.customEdit:SetShown(placeholder ~= nil)
-        if placeholder then
-            self.customEdit.placeholder:SetText(L[placeholder])
-            SetEditBoxText(self.customEdit, slot.value)
-        else
-            self.valueDropdown:GenerateMenu()
-        end
-        self.labelEdit.placeholder:SetText(Actions:GetValueLabel(slot.type, slot.value))
-        SetEditBoxText(self.labelEdit, slot.label)
-        self.up:SetEnabled(index > 1)
-        self.down:SetEnabled(index < count)
-        self.remove:SetEnabled(count > Database.MIN_SLOTS)
-    end
-    return row
-end
-
---------------------------------------------------------------------------------
--- Panel construction
---------------------------------------------------------------------------------
-
-function Options:BuildPanel(panel)
-    local widgets = {}
-    self.widgets = widgets
-
-    -- The content scrolls so twelve sectors fit on small screens.
-    local scrollFrame = CreateFrame("ScrollFrame", nil, panel, "ScrollFrameTemplate")
-    scrollFrame:SetPoint("TOPLEFT", 0, -4)
-    scrollFrame:SetPoint("BOTTOMRIGHT", -26, 4)
-    local content = CreateFrame("Frame", nil, scrollFrame)
-    content:SetSize(CONTENT_WIDTH + 32, 712)
-    scrollFrame:SetScrollChild(content)
-
-    local x = 16
-    local title = CreateText(content, "GameFontNormalHuge")
-    title:SetPoint("TOPLEFT", x, -12)
-    title:SetText("|cffe6b422Role|rPing")
-
-    local version = CreateText(content, "GameFontDisable")
-    version:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 8, 2)
-    version:SetText("v" .. (ns.Compat.GetAddOnMetadata("Version") or "?"))
-
-    local subtitle = CreateText(content, "GameFontHighlightSmall", "OPTIONS_SUBTITLE")
-    subtitle:SetPoint("TOPLEFT", x, -42)
-    subtitle:SetWidth(CONTENT_WIDTH)
-    subtitle:SetWordWrap(true)
-
-    ------------------------------------------------------------------ Key
-    local keyCaption = CreateText(content, "GameFontNormal", "OPT_KEY")
-    keyCaption:SetPoint("TOPLEFT", x, -76)
-    widgets.key = CreateKeyButton(content)
-    widgets.key:SetPoint("TOPLEFT", x, -94)
-    local keyHelp = CreateText(content, "GameFontDisableSmall", "OPT_KEY_HELP")
-    keyHelp:SetPoint("LEFT", widgets.key, "RIGHT", 10, 0)
-    keyHelp:SetWidth(240)
-    keyHelp:SetWordWrap(true)
-
-    widgets.test = CreateButton(content, 150, "OPT_TEST", function()
-        ns.Wheel:Open(true)
-    end)
-    widgets.test:SetPoint("TOPLEFT", x + 450, -94)
-
-    ------------------------------------------------------------------ Look
-    local scaleCaption = CreateText(content, "GameFontNormal", "OPT_SCALE")
-    scaleCaption:SetPoint("TOPLEFT", x, -130)
-    local function ChangeScale(delta)
-        local value = ns.Round(ns.Clamp(ns.settings.scale + delta, SCALE_MIN, SCALE_MAX), 1)
-        ns.settings.scale = value
-        Notify()
-    end
-    widgets.scaleDown = CreateButton(content, 26, nil, function() ChangeScale(-SCALE_STEP) end)
-    widgets.scaleDown:SetText("-")
-    widgets.scaleDown:SetPoint("TOPLEFT", x, -148)
-    widgets.scaleValue = CreateText(content, "GameFontHighlight")
-    widgets.scaleValue:SetPoint("LEFT", widgets.scaleDown, "RIGHT", 6, 0)
-    widgets.scaleValue:SetWidth(44)
-    widgets.scaleValue:SetJustifyH("CENTER")
-    widgets.scaleUp = CreateButton(content, 26, nil, function() ChangeScale(SCALE_STEP) end)
-    widgets.scaleUp:SetText("+")
-    widgets.scaleUp:SetPoint("LEFT", widgets.scaleValue, "RIGHT", 6, 0)
-
-    widgets.useTarget = CreateCheckbox(content, "OPT_USE_TARGET",
-        function() return ns.settings.useTarget end,
-        function(value) ns.settings.useTarget = value; Notify() end)
-    widgets.useTarget:SetPoint("TOPLEFT", x + 150, -128)
-
-    widgets.showIcons = CreateCheckbox(content, "OPT_SHOW_ICONS",
-        function() return ns.settings.showIcons end,
-        function(value) ns.settings.showIcons = value; Notify() end)
-    widgets.showIcons:SetPoint("TOPLEFT", x + 150, -152)
-
-    widgets.showLabels = CreateCheckbox(content, "OPT_SHOW_LABELS",
-        function() return ns.settings.showLabels end,
-        function(value) ns.settings.showLabels = value; Notify() end)
-    widgets.showLabels:SetPoint("TOPLEFT", x + 150, -176)
-
-    widgets.rememberLanguage = CreateCheckbox(content, "OPT_REMEMBER_LANGUAGE",
-        function() return ns.settings.rememberLanguage end,
-        function(value) ns.settings.rememberLanguage = value; Notify() end)
-    widgets.rememberLanguage:SetPoint("TOPLEFT", x + 150, -200)
-
-    local languageCaption = CreateText(content, "GameFontNormal", "OPT_LANGUAGE")
-    languageCaption:SetPoint("TOPLEFT", x + 420, -130)
-    widgets.language = CreateDropdown(content, 180, function()
-        local options = {}
-        for _, code in ipairs(ns.AVAILABLE_LOCALES) do
-            options[#options + 1] = { value = code, label = L["LOCALE_" .. code] }
-        end
-        return options
-    end, function() return ns.settings.locale end, function(value)
-        ns.settings.locale = value
-        ns:SetLocale(value)
-    end)
-    widgets.language:SetPoint("TOPLEFT", x + 420, -148)
-
-    ------------------------------------------------------------------ Sectors
-    local slotsCaption = CreateText(content, "GameFontNormal", "OPT_SLOTS")
-    slotsCaption:SetPoint("TOPLEFT", x, -240)
-    local slotsHelp = CreateText(content, "GameFontDisableSmall", "OPT_SLOTS_HELP")
-    slotsHelp:SetPoint("TOPLEFT", x, -256)
-    slotsHelp:SetWidth(CONTENT_WIDTH)
-    slotsHelp:SetWordWrap(true)
-
-    local headers = {
-        { "COLUMN_TYPE", 54 }, { "COLUMN_ACTION", 172 }, { "COLUMN_LABEL", 356 },
+    StaticPopupDialogs[RELOAD] = {
+        text = L["RELOAD_TEXT"],
+        button1 = L["RELOAD_NOW"],
+        button2 = L["RELOAD_LATER"],
+        OnAccept = function()
+            ReloadUI()
+        end,
+        timeout = 0, -- it does not go away by itself
+        whileDead = true,
+        hideOnEscape = true,
     }
-    for _, header in ipairs(headers) do
-        local text = CreateText(content, "GameFontHighlightSmall", header[1])
-        text:SetPoint("TOPLEFT", x + header[2], -292)
-    end
-
-    widgets.rows = {}
-    for i = 1, Database.MAX_SLOTS do
-        local row = CreateRow(content, i)
-        row:SetPoint("TOPLEFT", x, -306 - (i - 1) * ROW_HEIGHT)
-        widgets.rows[i] = row
-    end
-
-    widgets.add = CreateButton(content, 150, "OPT_ADD_SLOT", AddSlot)
-    widgets.reset = CreateButton(content, 150, "OPT_RESET", function()
-        Database:Reset()
-        ns:Print(L["RESET_DONE"])
-    end)
+    StaticPopup_Show(RELOAD)
 end
 
-function Options:Refresh()
-    local widgets = self.widgets
-    if not widgets then
+--- Returns a value as the player sees it: the size is kept as a part of 1.
+local function ToShown(option, kept)
+    return option.isPercent and ns.Round(kept * PERCENT) or kept
+end
+
+local function GetShown(option)
+    return ToShown(option, ns.settings[option.name])
+end
+
+--- Changes an option to a value as the player sees it.
+local function Change(option, shown)
+    if GetShown(option) == shown then
         return
     end
-    for _, entry in ipairs(localizedTexts) do
-        entry[1]:SetText(L[entry[2]])
+    ns.settings[option.name] = option.isPercent and shown / PERCENT or shown
+    if option == LANGUAGE then
+        ns:SetLocale(shown)
+        OfferReload()
+    else
+        ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
     end
-    widgets.key:Refresh()
-    widgets.scaleValue:SetText(("%d%%"):format(math.floor(ns.settings.scale * 100 + 0.5)))
-    widgets.useTarget:Refresh()
-    widgets.showIcons:Refresh()
-    widgets.showLabels:Refresh()
-    widgets.rememberLanguage:Refresh()
-    widgets.language:GenerateMenu()
-
-    local count = #ns.settings.slots
-    for i, row in ipairs(widgets.rows) do
-        if i <= count then
-            row:Show()
-            row:Refresh()
-        else
-            row:Hide()
-        end
-    end
-
-    local lastRow = widgets.rows[count]
-    widgets.add:ClearAllPoints()
-    widgets.add:SetPoint("TOPLEFT", lastRow, "BOTTOMLEFT", 22, -8)
-    widgets.add:SetEnabled(count < Database.MAX_SLOTS)
-    widgets.reset:ClearAllPoints()
-    widgets.reset:SetPoint("LEFT", widgets.add, "RIGHT", 10, 0)
 end
 
-function Options:OnInitialize()
-    local panel = CreateFrame("Frame")
-    panel.name = ns.title
-    panel:Hide()
-    panel:SetScript("OnShow", function()
-        if not self.widgets then
-            self:BuildPanel(panel)
+--------------------------------------------------------------------------------
+-- The page of the game
+--------------------------------------------------------------------------------
+
+--- Returns what gives the game the choices of a list, in this order.
+local function ListChoices(option)
+    return function()
+        local list = Settings.CreateControlTextContainer()
+        for _, value in ipairs(option.values) do
+            list:Add(value, L[option.prefix .. value])
         end
-        self:Refresh()
+        return list:GetData()
+    end
+end
+
+--- Adds the line of an option, with the control of the game that it needs.
+local function AddOption(category, option)
+    local default = ToShown(option, Database:GetDefault(option.name))
+    local function Get()
+        return GetShown(option)
+    end
+    local function Set(shown)
+        Change(option, shown)
+    end
+    local variable = PREFIX .. option.name
+    local setting = Settings.RegisterProxySetting(category, variable, type(default), L[option.text], default, Get, Set)
+    if option.isPercent then
+        local sizes = Settings.CreateSliderOptions(SCALE_MIN, SCALE_MAX, SCALE_STEP)
+        sizes:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, DescribePercent)
+        Settings.CreateSlider(category, setting, sizes)
+    elseif option.values then
+        Settings.CreateDropdown(category, setting, ListChoices(option))
+    else
+        Settings.CreateCheckbox(category, setting)
+    end
+end
+
+local function AddHeading(layout, text)
+    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(text))
+end
+
+local function AddWheel(layout)
+    AddHeading(layout, L["OPTIONS_WHEEL"])
+    local function AskForKey()
+        ns.KeyPrompt:Open()
+    end
+    local function ShowKey(button)
+        button:SetText(DescribeKey())
+    end
+    local isFound, newTag = false, nil -- by the search of the options, and not marked as new
+    layout:AddInitializer(
+        CreateSettingsButtonInitializer(
+            L["OPT_KEY"],
+            DescribeKey,
+            AskForKey,
+            L["OPT_KEY_HELP"],
+            isFound,
+            newTag,
+            ShowKey,
+            "UPDATE_BINDINGS"
+        )
+    )
+    local function OpenWheel()
+        Options:OpenWheel()
+    end
+    layout:AddInitializer(
+        CreateSettingsButtonInitializer(L["OPT_SECTORS"], L["OPT_SECTORS_OPEN"], OpenWheel, nil, isFound)
+    )
+end
+
+function Options:OnLogin()
+    self.shownLocale = ns.activeLocale
+    local category, layout = Settings.RegisterVerticalLayoutCategory(ns.title)
+    AddWheel(layout)
+    AddHeading(layout, L["OPTIONS_LOOKS"])
+    for _, option in ipairs(LOOKS) do
+        AddOption(category, option)
+    end
+    AddHeading(layout, L["OPTIONS_CHAT"])
+    for _, option in ipairs(CHAT) do
+        AddOption(category, option)
+    end
+    local version = ns.Compat.GetAddOnMetadata("Version") -- to be named in a report of a fault
+    AddHeading(layout, ("%s %s"):format(L["OPTIONS_ADDON"], version or ""))
+    AddOption(category, LANGUAGE)
+
+    self.wheelPage = Settings.RegisterCanvasLayoutSubcategory(category, ns.Window:CreatePage(), L["TAB_WHEEL"])
+    Settings.RegisterAddOnCategory(category)
+end
+
+--- Opens the options of the game on the page where the wheel is made.
+function Options:OpenWheel()
+    Settings.OpenToCategory(self.wheelPage:GetID())
+end
+
+--------------------------------------------------------------------------------
+-- The form beside the wheel
+--------------------------------------------------------------------------------
+
+local Form = {}
+Form.__index = Form
+
+--- Changes an option from the form, and tells the page of the game, which may be on the screen too.
+local function ChangeFromForm(option, shown)
+    Change(option, shown)
+    Settings.NotifyUpdate(PREFIX .. option.name)
+end
+
+--- Each of these creates the control of an option in its line, and returns what shows the value of now in it.
+local function CreateSlider(line, option)
+    local slider = CreateFrame("Frame", nil, line, "MinimalSliderWithSteppersTemplate")
+    slider:SetSize(CONTROL_WIDTH - PERCENT_WIDTH, SLIDER_HEIGHT)
+    slider:SetPoint("LEFT", line, "RIGHT", -CONTROL_WIDTH, 0)
+    slider:Init(GetShown(option), SCALE_MIN, SCALE_MAX, (SCALE_MAX - SCALE_MIN) / SCALE_STEP, {
+        [MinimalSliderWithSteppersMixin.Label.Right] = DescribePercent,
+    })
+    slider:RegisterCallback(MinimalSliderWithSteppersMixin.Event.OnValueChanged, function(_, shown)
+        ChangeFromForm(option, ns.Round(shown))
+    end, slider)
+    return slider, function()
+        slider:SetValue(GetShown(option))
+    end
+end
+
+local function CreateDropdown(line, option)
+    local dropdown = CreateFrame("DropdownButton", nil, line, "WowStyle1DropdownTemplate")
+    dropdown:SetWidth(CONTROL_WIDTH)
+    dropdown:SetPoint("RIGHT")
+    local function IsChosen(value)
+        return GetShown(option) == value
+    end
+    local function Choose(value)
+        ChangeFromForm(option, value)
+    end
+    dropdown:SetupMenu(function(_, menu)
+        for _, value in ipairs(option.values) do
+            menu:CreateRadio(L[option.prefix .. value], IsChosen, Choose, value)
+        end
     end)
-    self.panel = panel
-
-    if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
-        local category = Settings.RegisterCanvasLayoutCategory(panel, ns.title)
-        Settings.RegisterAddOnCategory(category)
-        self.category = category
-    end
-
-    local function RefreshIfShown()
-        if panel:IsShown() then
-            self:Refresh()
+    return dropdown,
+        function()
+            -- While something is chosen in its menu, the game writes it, and making the menu again would take it away.
+            if not dropdown:IsMenuOpen() then
+                dropdown:GenerateMenu()
+            end
         end
-    end
-    ns:RegisterMessage("RP_SETTINGS_CHANGED", RefreshIfShown)
-    ns:RegisterMessage("RP_LOCALE_CHANGED", RefreshIfShown)
-    ns:RegisterEvent("UPDATE_BINDINGS", RefreshIfShown)
 end
 
---- Opens the game settings on this addon's page.
-function Options:Open()
-    if self.category and Settings and Settings.OpenToCategory then
-        local id = self.category.GetID and self.category:GetID() or self.category.ID
-        Settings.OpenToCategory(id)
+local function CreateCheck(line, option)
+    local check = CreateFrame("CheckButton", nil, line, "UICheckButtonTemplate")
+    check:SetSize(CHECK_SIZE, CHECK_SIZE)
+    check:SetPoint("LEFT", line, "RIGHT", -CONTROL_WIDTH, 0)
+    check:SetScript("OnClick", function()
+        ChangeFromForm(option, check:GetChecked() == true)
+    end)
+    return check, function()
+        check:SetChecked(GetShown(option))
     end
+end
+
+local function CreateKey(line)
+    local button = Controls.CreateButton(line, function()
+        ns.KeyPrompt:Open()
+    end)
+    button:SetPoint("LEFT", line, "RIGHT", -CONTROL_WIDTH, 0)
+    return button, function()
+        Controls.SetButtonText(button, DescribeKey())
+    end
+end
+
+--- Adds a line under the ones that there are, and returns it.
+function Form:AddLine(textKey, height, font, color)
+    local frame = CreateFrame("Frame", nil, self.frame)
+    frame:SetSize(FORM_WIDTH, height)
+    frame:SetPoint("TOPLEFT", 0, -self.height)
+    self.height = self.height + height
+    local text = Controls.CreateText(frame, font, color)
+    text:SetPoint("LEFT")
+    local line = { frame = frame, text = text, textKey = textKey }
+    self.lines[#self.lines + 1] = line
+    return line
+end
+
+function Form:AddHeading(textKey)
+    self:AddLine(textKey, HEADING_HEIGHT, "GameFontNormal", Theme.GOLD)
+end
+
+--- @param create function one of the above
+function Form:AddControl(textKey, create, option)
+    local line = self:AddLine(textKey, LINE_HEIGHT, "GameFontHighlight", Theme.WHITE)
+    line.control, line.showValue = create(line.frame, option)
+    line.text:SetPoint("RIGHT", line.frame, "RIGHT", -CONTROL_WIDTH - TEXT_GAP, 0)
+    line.text:SetJustifyH("LEFT")
+    line.text:SetWordWrap(false)
+end
+
+function Form:AddOption(option)
+    local create = option.isPercent and CreateSlider or option.values and CreateDropdown or CreateCheck
+    self:AddControl(option.text, create, option)
+end
+
+function Form:Refresh()
+    for _, line in ipairs(self.lines) do
+        line.text:SetText(L[line.textKey])
+        if line.showValue then
+            line.showValue()
+        end
+    end
+end
+
+--- Creates the form. Whoever creates it puts it in its place.
+function Options.CreateForm(parent)
+    local self = setmetatable({ lines = {}, height = 0 }, Form)
+    self.frame = CreateFrame("Frame", nil, parent)
+    self:AddHeading("OPTIONS_WHEEL")
+    self:AddControl("OPT_KEY", CreateKey)
+    for _, option in ipairs(LOOKS) do
+        self:AddOption(option)
+    end
+    self.height = self.height + GROUPS_GAP
+    self:AddHeading("OPTIONS_CHAT_LANGUAGE")
+    for _, option in ipairs(CHAT) do
+        self:AddOption(option)
+    end
+    self:AddOption(LANGUAGE)
+    self.frame:SetSize(FORM_WIDTH, self.height)
+    return self
 end
