@@ -1,6 +1,6 @@
 --[[----------------------------------------------------------------------------
     RolePing - Wheel editor
-    The wheel in the window. A click selects a sector, dragging it onto another
+    The wheel where it is made. A click selects a sector, dragging it onto another
     one swaps them, and the center adds one more. What each change does is in
     Core/Editor.lua.
 ------------------------------------------------------------------------------]]
@@ -20,13 +20,15 @@ local DRAG_DISTANCE = 8 -- what the mouse has to move with the button down befor
 local CARRIED_SIZE = 1.15
 local REACH = Theme.OUTER + Theme.RIM -- outside it, the mouse is not on the wheel
 
+WheelEditor.SIZE = REACH * 2
+
 local sqrt = math.sqrt
 
 --- Creates the wheel, as big as it is drawn. Whoever creates it puts it in its place.
 function WheelEditor.Create(parent)
     local self = setmetatable({}, WheelEditor)
     local frame = CreateFrame("Frame", nil, parent)
-    frame:SetSize(REACH * 2, REACH * 2)
+    frame:SetSize(WheelEditor.SIZE, WheelEditor.SIZE)
     frame:EnableMouse(true)
     self.frame = frame
     self.art = ns.WheelArt.New(frame)

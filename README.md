@@ -29,7 +29,8 @@ The wheel holds 4 to 12 sectors, laid out from the top, clockwise.
 
 ## Making your wheel
 
-`/rp`, or RolePing in the addons menu of the minimap, opens a window with your wheel:
+`/rp`, or RolePing in the addons menu of the minimap, opens a window with your wheel. The same is in Game Menu →
+Options → AddOns → RolePing → Wheel:
 
 - Click a sector to change it: its type, its action, its icon and its name. Actions are found by typing a part of their
   name, with or without accents.

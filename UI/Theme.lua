@@ -19,6 +19,7 @@ ns.Theme = {
     LEATHER = "UI-Character-Info-General-BG", -- what is behind the window. Only Forever has it
     ROCK = [[Interface\FrameGeneral\UI-Background-Rock]], -- what the windows of Retail have there, a tile
     PLAQUE = "UI-Character-Info-Title", -- the heading of the window
+    PAGE_DIVIDER = "Options_HorizontalDivider", -- under the title of a page of the options
     DIVIDER = "UI-Character-Info-ScrollLine", -- only Forever has it
     DIVIDER_COLOR = { 0.45, 0.36, 0.2 }, -- of a plain line, where there is no divider
     STRIPE = "UI-Character-Info-Line-Bounce", -- behind the line that the mouse is on
