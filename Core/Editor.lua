@@ -12,8 +12,8 @@ local Actions = ns.Actions
 
 local MAX_UNDO = 30
 
--- The texts of a sector that the player types.
-local TYPED_FIELDS = { value = true, label = true }
+-- The texts of a sector that the player types, with how long each one can be. The first is what fits in a message.
+Editor.MOST_LETTERS = { value = 255, label = 40 }
 
 local selected = 1
 local past = {} -- the wheels as they were before each change, the last one at the end
@@ -89,7 +89,7 @@ end
 --- Sets a text while the player types it.
 --- @param field string "value" or "label"
 function Editor:Type(field, text)
-    assert(TYPED_FIELDS[field], "nobody types that")
+    assert(Editor.MOST_LETTERS[field], "nobody types that")
     local slot = self:GetSlot()
     if field == "label" then
         text = strtrim(text)
@@ -192,11 +192,26 @@ function Editor:Restore()
     Finish()
 end
 
+--- Puts a wheel that Sharing read in the place of the one that the character uses, with the options that came with it.
+function Editor:Import(wheel)
+    Remember()
+    typing = nil
+    selected = 1
+    local replaced = {}
+    for name, value in pairs(wheel.options) do
+        replaced[name] = ns.settings[name]
+        ns.settings[name] = value
+    end
+    past[#past].options = replaced
+    Database:SetSlots(ns.DeepCopy(wheel.slots))
+    Finish()
+end
+
 function Editor:CanUndo()
     return #past > 0
 end
 
---- Leaves the wheels as they were before the last change.
+--- Leaves the wheels, and the options that came with one, as they were before the last change.
 function Editor:Undo()
     local last = table.remove(past)
     if not last then
@@ -205,5 +220,8 @@ function Editor:Undo()
     typing = nil
     selected = last.selected
     Database:PutWheels(last.wheels)
+    for name, value in pairs(last.options or {}) do
+        ns.settings[name] = value
+    end
     Finish()
 end

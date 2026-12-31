@@ -28,6 +28,7 @@ Database.isEssential = true -- without the saved data there is no wheel, and not
 
 Database.MIN_SLOTS = 4
 Database.MAX_SLOTS = 12
+Database.MIN_SCALE, Database.MAX_SCALE = 0.6, 1.6
 
 local DEFAULT_SLOTS = {
     { type = "emote", value = "WAVE" },
@@ -166,13 +167,18 @@ function Database:PutWheels(copy)
     ns.settings.slots, ns.charDB.slots, ns.charDB.hasOwnSlots = copy.account, copy.own, copy.hasOwn
 end
 
+--- Puts other sectors in the wheel that the character uses. Whoever calls it sends the message.
+function Database:SetSlots(slots)
+    if self:HasOwnSlots() then
+        ns.charDB.slots = slots
+    else
+        ns.settings.slots = slots
+    end
+end
+
 --- Restores the wheel that the character uses, and nothing else. Whoever calls it sends the message.
 function Database:ResetSlots()
-    if self:HasOwnSlots() then
-        ns.charDB.slots = self:GetDefaultSlots()
-    else
-        ns.settings.slots = self:GetDefaultSlots()
-    end
+    self:SetSlots(self:GetDefaultSlots())
 end
 
 --- Restores every setting and the wheel that the character uses. The one of the account, which the other characters

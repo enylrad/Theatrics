@@ -19,7 +19,9 @@ local Options = ns:NewModule("Options")
 local PREFIX = "RolePing_" -- the game wants a name for each setting that no other addon has
 local RELOAD = "ROLEPING_RELOAD"
 local PERCENT = 100
-local SCALE_MIN, SCALE_MAX, SCALE_STEP = 60, 160, 10 -- of the size of the wheel, in percent
+-- Of the size of the wheel, in percent.
+local SCALE_MIN, SCALE_MAX = ns.Round(Database.MIN_SCALE * PERCENT), ns.Round(Database.MAX_SCALE * PERCENT)
+local SCALE_STEP = 10
 
 -- Each one is kept in ns.settings by its name. One with `values` is chosen from a list, where the text of each value
 -- starts with `prefix`. The size is chosen with a slider, and the others are checked or not.
