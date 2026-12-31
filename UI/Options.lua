@@ -625,17 +625,33 @@ function Options:BuildPanel(panel)
     end)
     widgets.look:SetPoint("TOPLEFT", x + 420, -200)
 
+    local openingCaption = CreateText(content, "GameFontNormal", "OPT_OPENING")
+    openingCaption:SetPoint("TOPLEFT", x + 420, -234)
+    widgets.opening = CreateDropdown(content, 180, function()
+        local options = {}
+        for _, opening in ipairs(ns.WheelMotion.OPENING_ORDER) do
+            options[#options + 1] = { value = opening, label = L["OPENING_" .. opening] }
+        end
+        return options
+    end, function()
+        return ns.settings.opening
+    end, function(value)
+        ns.settings.opening = value
+        Notify()
+    end)
+    widgets.opening:SetPoint("TOPLEFT", x + 420, -252)
+
     ------------------------------------------------------------------ Sectors
     local slotsCaption = CreateText(content, "GameFontNormal", "OPT_SLOTS")
-    slotsCaption:SetPoint("TOPLEFT", x, -240)
+    slotsCaption:SetPoint("TOPLEFT", x, -296)
     widgets.ownSlots = CreateCheckbox(content, "OPT_OWN_SLOTS", function()
         return Database:HasOwnSlots()
     end, function(value)
         Database:SetOwnSlots(value)
     end)
-    widgets.ownSlots:SetPoint("TOPLEFT", x + 150, -228)
+    widgets.ownSlots:SetPoint("TOPLEFT", x + 150, -284)
     local slotsHelp = CreateText(content, "GameFontDisableSmall", "OPT_SLOTS_HELP")
-    slotsHelp:SetPoint("TOPLEFT", x, -256)
+    slotsHelp:SetPoint("TOPLEFT", x, -312)
     slotsHelp:SetWidth(CONTENT_WIDTH)
     slotsHelp:SetWordWrap(true)
 
@@ -646,13 +662,13 @@ function Options:BuildPanel(panel)
     }
     for _, header in ipairs(headers) do
         local text = CreateText(content, "GameFontHighlightSmall", header[1])
-        text:SetPoint("TOPLEFT", x + header[2], -292)
+        text:SetPoint("TOPLEFT", x + header[2], -348)
     end
 
     widgets.rows = {}
     for i = 1, Database.MAX_SLOTS do
         local row = CreateRow(content, i)
-        row:SetPoint("TOPLEFT", x, -306 - (i - 1) * ROW_HEIGHT)
+        row:SetPoint("TOPLEFT", x, -362 - (i - 1) * ROW_HEIGHT)
         widgets.rows[i] = row
     end
 
@@ -680,6 +696,7 @@ function Options:Refresh()
     widgets.ownSlots:Refresh()
     widgets.language:GenerateMenu()
     widgets.look:GenerateMenu()
+    widgets.opening:GenerateMenu()
 
     local count = #Database:GetSlots()
     for i, row in ipairs(widgets.rows) do

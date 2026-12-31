@@ -22,9 +22,15 @@ local Actions = ns.Actions
 local L = ns.L
 
 local TAP_TIME = 0.3 -- releases faster than this keep the wheel open
+-- What the mouse has to move before it chooses. Near the edge of the screen the wheel moves to fit, and the mouse is
+-- over a sector that nobody pointed at.
+local MOVED_DISTANCE = 12
+-- A sector keeps the light until the mouse is this far into the next one, so that it does not flicker between two.
+local BORDER_GRIP = math.rad(2)
+local HUB_GRIP = 3 -- the same, between the sectors and the center
 
 local TWO_PI = math.pi * 2
-local atan2, floor, sqrt = math.atan2, math.floor, math.sqrt
+local abs, atan2, floor, sqrt = math.abs, math.atan2, math.floor, math.sqrt
 
 --- Creates the frame of the wheel, which takes the mouse, with the drawing in it.
 function Wheel:Build()
@@ -37,18 +43,27 @@ function Wheel:Build()
     frame:Hide()
     self.frame = frame
     self.art = ns.WheelArt.New(frame)
+    self.motion = ns.WheelMotion.New(self.art)
 
     -- Escape closes the wheel like any other panel.
     tinsert(UISpecialFrames, frame:GetName())
 
-    frame:SetScript("OnUpdate", function()
-        self:UpdateHover()
+    frame:SetScript("OnUpdate", function(_, elapsed)
+        if not self.motion:IsClosing() then
+            self:UpdateHover()
+        end
+        if not self.motion:Update(elapsed) then
+            frame:Hide()
+        end
     end)
     frame:SetScript("OnHide", function()
         self.sticky = false
         self.hovered = nil
     end)
     frame:SetScript("OnMouseDown", function(_, button)
+        -- A click says where, even if the mouse never moved.
+        self.hasMoved = true
+        self:UpdateHover()
         if button == "LeftButton" and self.hovered then
             self:Perform(self.hovered)
         else
@@ -61,22 +76,38 @@ end
 -- Hover tracking
 --------------------------------------------------------------------------------
 
+--- Returns true once the mouse has gone somewhere since the wheel opened.
+function Wheel:HasMoved(cursorX, cursorY, scale)
+    if not self.hasMoved then
+        local x, y = (cursorX - self.startX) / scale, (cursorY - self.startY) / scale
+        self.hasMoved = sqrt(x * x + y * y) >= MOVED_DISTANCE
+    end
+    return self.hasMoved
+end
+
 --- Returns the sector under the cursor, or nil inside the hub.
 function Wheel:GetSectorAtCursor()
     local frame = self.frame
     local scale = frame:GetEffectiveScale()
     local cursorX, cursorY = GetCursorPosition()
     local centerX, centerY = frame:GetCenter()
-    if not centerX then
+    if not centerX or not self:HasMoved(cursorX, cursorY, scale) then
         return nil
     end
     local dx = cursorX / scale - centerX
     local dy = cursorY / scale - centerY
-    if sqrt(dx * dx + dy * dy) < Theme.HUB then
+    local hovered = self.hovered
+    if sqrt(dx * dx + dy * dy) < Theme.HUB + (hovered and -HUB_GRIP or HUB_GRIP) then
         return nil
     end
     -- Clockwise from the top, so sector 1 is centered at the top.
     local angle = atan2(dx, dy) % TWO_PI
+    if hovered then
+        local away = (angle - (hovered - 1) * self.step + math.pi) % TWO_PI - math.pi
+        if abs(away) < self.step / 2 + BORDER_GRIP then
+            return hovered
+        end
+    end
     return floor((angle + self.step / 2) / self.step) % self.count + 1
 end
 
@@ -85,18 +116,13 @@ function Wheel:UpdateHover()
     if sector == self.hovered then
         return
     end
-    local art, previous = self.art, self.hovered
+    local art = self.art
     self.hovered = sector
-    if previous then
-        art:SetActionLight(previous, 0)
-    end
+    self.motion:Point(sector)
     if sector then
-        art:SetActionLight(sector, 1)
-        art:SetBeam((sector - 1) * self.step, 1)
         art.center:SetText(Actions:GetLabel(self.slots[sector]))
         art.center:SetTextColor(unpack(art.look.litColor))
     else
-        art:SetBeam(0, 0)
         art.center:SetText(self.idleText)
         art.center:SetTextColor(unpack(Theme.MUTED_COLOR))
     end
@@ -122,9 +148,11 @@ function Wheel:ShowSlots(slots, sticky, idleText, keepPosition)
     frame:SetScale(ns.settings.scale)
     self.art:Layout(slots)
 
+    self.hasMoved = keepPosition or false
+    self.startX, self.startY = GetCursorPosition()
     if not keepPosition then
         local scale = frame:GetEffectiveScale()
-        local x, y = GetCursorPosition()
+        local x, y = self.startX, self.startY
         frame:ClearAllPoints()
         frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x / scale, y / scale)
     end
@@ -134,6 +162,8 @@ function Wheel:ShowSlots(slots, sticky, idleText, keepPosition)
     self.sticky = sticky or false
     self.held = false
     self.hovered = false -- forces the first UpdateHover to refresh everything
+    self.motion:Open(ns.settings.opening)
+    frame:EnableMouse(true)
     frame:Show()
     self:UpdateHover()
 end
@@ -156,14 +186,17 @@ function Wheel:OpenLanguages()
     self:ShowSlots(slots, true, L["LANGUAGE_CURRENT"]:format(current), self:IsOpen())
 end
 
-function Wheel:Close()
-    if self.frame then
-        self.frame:Hide()
+--- Closes the wheel. It is closed at once, and what is left on the screen lets the mouse through while it goes.
+--- @param picked number|nil the sector that was chosen
+function Wheel:Close(picked)
+    if self:IsOpen() then
+        self.motion:Close(picked)
+        self.frame:EnableMouse(false)
     end
 end
 
 function Wheel:IsOpen()
-    return self.frame ~= nil and self.frame:IsShown()
+    return self.frame ~= nil and self.frame:IsShown() and not self.motion:IsClosing()
 end
 
 --- Performs the action of a sector, or opens the language picker.
@@ -173,7 +206,7 @@ function Wheel:Perform(sector)
         self:OpenLanguages()
         return
     end
-    self:Close()
+    self:Close(sector)
     Actions:Run(slot)
 end
 
@@ -184,6 +217,7 @@ function Wheel:OnKey(keystate)
             -- Hold the open wheel: the coming release picks or closes it.
             self.sticky = false
             self.held = true
+            self.hasMoved = true
         else
             self:Open(false)
         end

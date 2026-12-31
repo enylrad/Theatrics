@@ -39,7 +39,6 @@ end
 for _, name in ipairs({
     "AddMaskTexture",
     "RemoveMaskTexture",
-    "EnableMouse",
     "SetAllPoints",
     "SetAlpha",
     "SetColorTexture",
@@ -70,6 +69,10 @@ methods.CreateMaskTexture = methods.CreateTexture
 
 function methods.CreateFontString(self)
     return NewWidget("FontString", self)
+end
+
+function methods.EnableMouse(self, takesMouse)
+    self.takesMouse = takesMouse
 end
 
 function methods.GetFrameLevel()
@@ -248,6 +251,6 @@ end
 
 --- Clicks a frame.
 function game.click(frame, button)
-    assert(IsVisible(frame), "nobody can click what is not on the screen")
+    assert(IsVisible(frame) and frame.takesMouse, "nobody can click that")
     Run(frame, "OnMouseDown", button or "LeftButton")
 end

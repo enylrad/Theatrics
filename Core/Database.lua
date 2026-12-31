@@ -44,6 +44,7 @@ local DEFAULT_SETTINGS = {
     locale = "auto",
     scale = 1,
     look = "forever", -- one of the LOOKS of UI/Theme.lua
+    opening = "grow", -- how the wheel opens: "grow", "unfold" or "fade"
     useTarget = true, -- emotes are aimed at the current target when there is one
     showIcons = true,
     showLabels = true,

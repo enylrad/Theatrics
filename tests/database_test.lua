@@ -34,7 +34,7 @@ end)
 
 test("what 0.2.1 saved is kept as it was", function()
     local expected = SavedBy021().settings
-    expected.look = "forever" -- it came later
+    expected.look, expected.opening = "forever", "grow" -- they came later
     equal(suite.login(SavedBy021()).settings, expected)
 end)
 

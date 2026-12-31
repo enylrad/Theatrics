@@ -42,6 +42,7 @@ Commands and macros run what any addon may run. Protected commands (`/cast`, `/u
 - **Wheel size**, **show icons**, **show labels** and **aim emotes at my target**.
 - **Remember the chat language**: the game resets it to your default language on login, /reload and some loading screens; RolePing restores the last one per character. With totalRP3 loaded both addons share the same language.
 - **Look of the wheel**: Forever, with worn metal and leather, like the game, or light, without a disc behind the icons.
+- **Opening**: the wheel grows, unfolds or only appears.
 - **This character has its own wheel**: every character shares the wheel of the account until you check it. The own one
   starts as a copy, and it is kept if you go back to the one of the account.
 - **Sectors**: type, action, optional label and icon (click the icon), reorder, add or remove.
