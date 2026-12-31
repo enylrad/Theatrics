@@ -32,6 +32,11 @@ test("a custom emote without a target names someone", function()
     equal(RunCustom("waves at %t.").text, "waves at someone.")
 end)
 
+test("a custom emote names someone when the game hides who the target is", function()
+    game.target = game.SECRET
+    equal(RunCustom("waves at %t.").text, "waves at someone.")
+end)
+
 test("an empty custom emote sends nothing", function()
     equal(RunCustom(""), nil)
 end)
@@ -65,6 +70,15 @@ test("a sector shows its own name, or the one of what it does", function()
     equal(actions:GetLabel({ type = "language", value = 6 }), "Dwarvish")
     equal(actions:GetLabel({ type = "language", value = 99 }), "Unknown language")
     equal(actions:GetLabel({ type = "custom", value = "" }), "(empty)")
+end)
+
+test("a long text of the player is cut between letters", function()
+    local actions = LoadActions()
+    equal(
+        actions:GetLabel({ type = "custom", value = "ñññññññññññññññññ!" }),
+        "ñññññññññññññññññ!"
+    )
+    equal(actions:GetLabel({ type = "custom", value = "saluda con pasión a todos" }), "saluda con pasió...")
 end)
 
 test("the sector that opens the picker shows the language in use", function()

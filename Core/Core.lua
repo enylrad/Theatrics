@@ -60,6 +60,19 @@ function ns:CallModules(hook, ...)
 end
 
 --------------------------------------------------------------------------------
+-- Secret value guards
+--------------------------------------------------------------------------------
+
+--- Returns the value when it is a plain string, nil otherwise. Since Midnight (12.0) some values of the game can be
+--- "secret": any operation on them, such as putting one inside a text, raises an error.
+function ns.SafeString(value)
+    if issecretvalue and issecretvalue(value) or type(value) ~= "string" then
+        return nil
+    end
+    return value
+end
+
+--------------------------------------------------------------------------------
 -- Game event dispatching
 --------------------------------------------------------------------------------
 
