@@ -36,6 +36,11 @@ ns.Locales.deDE = {
     CUSTOM_NO_TARGET = "jemandem",
     CUSTOM_FAILED = "das Emote konnte gerade nicht gesendet werden.",
 
+    -- Window
+    EDIT_ADD = "+ Neu",
+    EDIT_FULL = "Voll",
+    EDIT_COUNT = "%d von %d",
+
     -- Options
     OPTIONS_SUBTITLE = "Haltet die Taste, zeigt mit der Maus auf einen Sektor und lasst los. Loslassen über der Mitte bricht ab. Ein kurzer Druck lässt das Rad offen, um per Klick zu wählen.",
     OPT_KEY = "Taste für das Rad",

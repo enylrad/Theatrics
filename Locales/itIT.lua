@@ -36,6 +36,11 @@ ns.Locales.itIT = {
     CUSTOM_NO_TARGET = "qualcuno",
     CUSTOM_FAILED = "al momento non è possibile inviare l'emote.",
 
+    -- Window
+    EDIT_ADD = "+ Aggiungi",
+    EDIT_FULL = "Completa",
+    EDIT_COUNT = "%d di %d",
+
     -- Options
     OPTIONS_SUBTITLE = "Tieni premuto il tasto, punta il mouse verso un settore e rilascia. Rilascia sul centro per annullare. Una pressione rapida lascia la ruota aperta per scegliere con un clic.",
     OPT_KEY = "Tasto della ruota",

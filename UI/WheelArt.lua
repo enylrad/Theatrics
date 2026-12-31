@@ -18,7 +18,7 @@ ns.WheelArt = WheelArt
 
 local TWO_PI = math.pi * 2
 local QUARTER, HALF = math.pi / 2, math.pi
-local sin, cos = math.sin, math.cos
+local sin, cos, atan2, floor = math.sin, math.cos, math.atan2, math.floor
 
 local CLEAR = "CLAMPTOBLACKADDITIVE" -- a mask lets nothing through outside its image
 local HALF_MASK_SIZE = Theme.OUTER * 3 -- it covers the sectors however it is turned
@@ -39,6 +39,7 @@ local CHECK_OFFSET = 0.4 -- from the center of the icon to the check, by the siz
 local TITLE_WIDTH, KIND_WIDTH, DETAIL_WIDTH = 108, 84, 100
 local CENTER_LINES = 5
 local CENTER_GAP = 2
+local MOVED_LEVEL = 5 -- how much higher than the others an action is while the mouse carries it
 
 --- Returns the item of a list at a position, creating it when it is not there.
 local function Acquire(list, index, create)
@@ -174,6 +175,13 @@ function WheelArt:CreateAction()
     return frame
 end
 
+--- Returns the sector that is towards a place, given from the center of the wheel, however far it is.
+function WheelArt:FindSector(x, y)
+    -- Clockwise from the top, so sector 1 is centered at the top.
+    local angle = atan2(x, y) % TWO_PI
+    return floor((angle + self.step / 2) / self.step) % self.count + 1
+end
+
 --- Puts what an action shows in its place, around the center of its frame.
 function WheelArt:LayoutAction(action, slot, hasIcon, hasLabel)
     local look, label, check = self.look, action.label, action.check
@@ -306,6 +314,19 @@ function WheelArt:PlaceAction(index, part, size, opacity)
     action:SetAlpha(opacity)
     -- An offset is measured in the scale of the frame that moves.
     action:SetPoint("CENTER", self.top, "CENTER", sin(angle) * radius / size, cos(angle) * radius / size + action.rise)
+end
+
+--- Takes an action out of its place, to somewhere from the center of the wheel, over the other ones.
+function WheelArt:MoveAction(index, x, y, size)
+    local action = self.actions[index]
+    action:SetScale(size)
+    action:SetPoint("CENTER", self.top, "CENTER", x / size, y / size)
+    action:SetFrameLevel(self.top:GetFrameLevel() + MOVED_LEVEL)
+end
+
+--- Puts back at the height of the others an action that was moved.
+function WheelArt:DropAction(index)
+    self.actions[index]:SetFrameLevel(self.top:GetFrameLevel())
 end
 
 --- Lights an action, from not at all (0) to fully (1): its icon grows and its name changes color.

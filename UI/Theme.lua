@@ -10,6 +10,8 @@ local _, ns = ...
 local MEDIA = [[Interface\AddOns\RolePing\Media\]]
 
 ns.Theme = {
+    GOLD = { 1, 0.82, 0 },
+
     -- Measures of the wheel, before the size that the player chose.
     OUTER = 160, -- radius of the sectors
     RIM = 7, -- width of the ring around them

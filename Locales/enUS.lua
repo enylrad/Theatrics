@@ -36,6 +36,11 @@ ns.Locales.enUS = {
     CUSTOM_NO_TARGET = "someone",
     CUSTOM_FAILED = "the emote could not be sent right now.",
 
+    -- Window
+    EDIT_ADD = "+ Add",
+    EDIT_FULL = "Full",
+    EDIT_COUNT = "%d of %d",
+
     -- Options
     OPTIONS_SUBTITLE = "Hold the key, point the mouse towards a sector and release it. Release over the center to cancel. A quick tap keeps the wheel open so you can click instead.",
     OPT_KEY = "Wheel key",

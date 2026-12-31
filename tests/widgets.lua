@@ -30,7 +30,8 @@ local metatable = {
 }
 
 local function NewWidget(kind, parent)
-    local widget = setmetatable({ kind = kind, parent = parent, isShown = true, scale = 1, scripts = {} }, metatable)
+    local widget = { kind = kind, parent = parent, isShown = true, scale = 1, scripts = {}, points = {} }
+    setmetatable(widget, metatable)
     widgets[#widgets + 1] = widget
     return widget
 end
@@ -39,7 +40,6 @@ end
 for _, name in ipairs({
     "AddMaskTexture",
     "RemoveMaskTexture",
-    "SetAllPoints",
     "SetAlpha",
     "SetColorTexture",
     "SetFontObject",
@@ -171,10 +171,6 @@ function methods.SetWidth(self, width)
     self.width = width
 end
 
-function methods.GetWidth(self)
-    return self.width
-end
-
 function methods.SetScale(self, scale)
     self.scale = scale
 end
@@ -188,29 +184,96 @@ function methods.SetClampedToScreen(self, isClamped)
 end
 
 function methods.ClearAllPoints(self)
-    self.x, self.y = nil, nil
+    self.points = {}
 end
 
---- Only the place of a frame on the screen is kept.
-function methods.SetPoint(self, point, anchor, anchorPoint, x, y)
-    if point == "CENTER" and anchor == _G.UIParent and anchorPoint == "BOTTOMLEFT" then
-        self.x, self.y = x, y
+--- Takes what the game does: a point, and then the region it hangs from, its point and the offset, all optional.
+function methods.SetPoint(self, point, ...)
+    local values = { ... }
+    local anchor = { point = point, to = self.parent, toPoint = point, x = 0, y = 0 }
+    if type(values[1]) == "table" then
+        anchor.to = table.remove(values, 1)
     end
+    if type(values[1]) == "string" then
+        anchor.toPoint = table.remove(values, 1)
+    end
+    anchor.x, anchor.y = values[1] or 0, values[2] or 0
+    for i, other in ipairs(self.points) do
+        if other.point == point then
+            self.points[i] = anchor
+            return
+        end
+    end
+    self.points[#self.points + 1] = anchor
 end
 
---- Returns where the center is, in the scale of the frame, after moving it inside the screen as the game does.
+function methods.SetAllPoints(self, region)
+    self:ClearAllPoints()
+    self:SetPoint("TOPLEFT", region or self.parent, "TOPLEFT")
+    self:SetPoint("BOTTOMRIGHT", region or self.parent, "BOTTOMRIGHT")
+end
+
+--- Returns how far along a side a point is, from 0 to 1.
+local function GetPart(point, low, high)
+    return point:find(low) and 0 or point:find(high) and 1 or 0.5
+end
+
+local GetSpan
+
+--- Returns the start and the size on the screen of a widget, along one of its sides.
+--- @param side table { "width" or "height", "x" or "y", the name of its start, and the one of its end }
+function GetSpan(widget, side)
+    local sizeName, offsetName, low, high = unpack(side)
+    if widget == _G.UIParent then
+        return 0, game.screen[sizeName]
+    end
+    local scale = widget:GetEffectiveScale()
+    local size = widget[sizeName]
+    if not size and widget.kind == "FontString" then
+        size = sizeName == "width" and widget:GetStringWidth() or widget:GetStringHeight()
+    end
+    size = (size or 0) * scale
+    local firstPart, firstPlace
+    for _, anchor in ipairs(widget.points) do
+        local start, length = GetSpan(anchor.to, side)
+        local place = start + length * GetPart(anchor.toPoint, low, high) + anchor[offsetName] * scale
+        local part = GetPart(anchor.point, low, high)
+        if not firstPart then
+            firstPart, firstPlace = part, place
+        elseif part ~= firstPart then
+            size = (place - firstPlace) / (part - firstPart)
+        end
+    end
+    if not firstPart then
+        return nil, size -- it has a size and no place
+    end
+    local start = firstPlace - size * firstPart
+    if widget.isClamped then
+        start = math.max(0, math.min(game.screen[sizeName] - size, start))
+    end
+    return start, size
+end
+
+local ACROSS = { "width", "x", "LEFT", "RIGHT" }
+local UPWARDS = { "height", "y", "BOTTOM", "TOP" }
+
+--- Returns where a widget is on the screen: its left side, its bottom, its width and its height.
+function game.getPlace(widget)
+    local left, width = GetSpan(widget, ACROSS)
+    local bottom, height = GetSpan(widget, UPWARDS)
+    return left, bottom, width, height
+end
+
+function methods.GetWidth(self)
+    local _, width = GetSpan(self, ACROSS)
+    return width / self:GetEffectiveScale()
+end
+
+--- Returns where the center is, in the scale of the widget.
 function methods.GetCenter(self)
-    if not self.x then
-        return nil
-    end
+    local left, bottom, width, height = game.getPlace(self)
     local scale = self:GetEffectiveScale()
-    local function Fit(value, size, room)
-        return math.max(size / 2, math.min(room / scale - size / 2, value))
-    end
-    if self.isClamped then
-        return Fit(self.x, self.width, game.screen.width), Fit(self.y, self.height, game.screen.height)
-    end
-    return self.x, self.y
+    return (left + width / 2) / scale, (bottom + height / 2) / scale
 end
 
 --------------------------------------------------------------------------------
@@ -249,8 +312,22 @@ function game.moveMouse(x, y)
     game.wait()
 end
 
+local function CanClick(widget)
+    return IsVisible(widget) and widget.takesMouse
+end
+
 --- Clicks a frame.
 function game.click(frame, button)
-    assert(IsVisible(frame) and frame.takesMouse, "nobody can click that")
-    Run(frame, "OnMouseDown", button or "LeftButton")
+    button = button or "LeftButton"
+    assert(CanClick(frame), "nobody can click that")
+    Run(frame, "OnMouseDown", button)
+    Run(frame, "OnMouseUp", button, true)
+end
+
+--- Presses the mouse where it is, takes it somewhere else and lets it go there.
+function game.drag(frame, x, y)
+    assert(CanClick(frame), "nobody can drag that")
+    Run(frame, "OnMouseDown", "LeftButton")
+    game.moveMouse(x, y)
+    Run(frame, "OnMouseUp", "LeftButton", true)
 end

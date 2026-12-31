@@ -36,6 +36,11 @@ ns.Locales.esES = {
     CUSTOM_NO_TARGET = "alguien",
     CUSTOM_FAILED = "no se ha podido enviar el emote ahora mismo.",
 
+    -- Window
+    EDIT_ADD = "+ Añadir",
+    EDIT_FULL = "Completa",
+    EDIT_COUNT = "%d de %d",
+
     -- Options
     OPTIONS_SUBTITLE = "Mantén la tecla, apunta con el ratón hacia un sector y suéltala. Suelta sobre el centro para cancelar. Una pulsación rápida deja la rueda abierta para elegir con un clic.",
     OPT_KEY = "Tecla de la rueda",
