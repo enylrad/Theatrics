@@ -148,6 +148,11 @@ function Database:SetOwnSlots(isOwn)
     ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end
 
+--- Returns the value that an option has for a new player.
+function Database:GetDefault(name)
+    return DEFAULT_SETTINGS[name]
+end
+
 --- Returns a copy of the two wheels and of which one the character uses, for PutWheels.
 function Database:CopyWheels()
     local charDB = ns.charDB

@@ -99,16 +99,18 @@ local function CreateTab(frame, icon, textKey, onClick)
     return tab
 end
 
---- The options are in the page that the game gives to each addon, and their tab goes there.
+--- The options are in the page that the game gives to each addon, and their tab goes there. Returns that tab.
 local function CreateTabs(frame)
     local wheel = CreateTab(frame, Theme.WHEEL_ICON, "TAB_WHEEL", function() end)
     wheel:SetPoint("TOPLEFT", frame, "TOPRIGHT", 0, -TABS_TOP)
     wheel:SetChecked(true)
     local options = CreateTab(frame, Theme.OPTIONS_ICON, "TAB_OPTIONS", function()
+        frame:Hide()
         ns.Options:Open()
     end)
     options:SetPoint("TOPLEFT", wheel, "BOTTOMLEFT", 0, -TAB_GAP)
     options:SetChecked(false)
+    return options
 end
 
 --- Asks before restoring. The window of the game is made each time, in the language of now.
@@ -170,6 +172,7 @@ function Window:Build()
     frame:Hide()
     frame:SetSize(WIDTH, HEIGHT)
     frame:SetFrameStrata("HIGH")
+    frame:SetToplevel(true) -- a click brings it over the options of the game
     frame.TitleContainer.TitleText:SetText(ns.title)
     self.frame = frame
     MakeMovable(frame)
@@ -194,7 +197,7 @@ function Window:Build()
     self.form = ns.SectorForm.Create(frame)
     self.form.frame:SetPoint("TOPLEFT", self.wheel.frame, "TOPRIGHT", FORM_LEFT, 0)
     self.footer = CreateFooter(frame)
-    CreateTabs(frame)
+    self.optionsTab = CreateTabs(frame)
 
     frame:SetScript("OnShow", function()
         self:Refresh()
@@ -224,6 +227,7 @@ function Window:Open()
         self:Build()
     end
     self.frame:Show()
+    self.frame:Raise()
 end
 
 function Window:OnLogin()
