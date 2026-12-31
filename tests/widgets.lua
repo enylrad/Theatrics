@@ -194,12 +194,31 @@ end
 -- Being there
 --------------------------------------------------------------------------------
 
-function methods.SetShown(self, isShown)
-    if self.isShown == isShown then
-        return
+local function IsVisible(widget)
+    return widget.isShown and (not widget.parent or IsVisible(widget.parent))
+end
+
+--- Makes a change, and tells each widget that it puts on the screen or takes away.
+local function TellVisible(change)
+    local wasVisible = {}
+    for _, widget in ipairs(widgets) do
+        wasVisible[widget] = IsVisible(widget)
     end
-    self.isShown = isShown
-    Run(self, isShown and "OnShow" or "OnHide")
+    change()
+    for widget, was in pairs(wasVisible) do
+        local isVisible = IsVisible(widget)
+        if isVisible ~= was then
+            Run(widget, isVisible and "OnShow" or "OnHide")
+        end
+    end
+end
+
+function methods.SetShown(self, isShown)
+    if self.isShown ~= isShown then
+        TellVisible(function()
+            self.isShown = isShown
+        end)
+    end
 end
 
 function methods.Show(self)
@@ -214,9 +233,7 @@ function methods.IsShown(self)
     return self.isShown
 end
 
-local function IsVisible(widget)
-    return widget.isShown and (not widget.parent or IsVisible(widget.parent))
-end
+methods.IsVisible = IsVisible
 
 --------------------------------------------------------------------------------
 -- Texts
@@ -311,6 +328,7 @@ end
 function _G.ScrollUtil.InitScrollBoxListWithScrollBar(box, _, view)
     box.cells = {}
     function box.SetDataProvider(_, items)
+        game.getPlace(box) -- an error if it has no place yet: the client would show nothing
         for _, cell in ipairs(box.cells) do
             cell:Hide()
         end
@@ -367,6 +385,8 @@ end
 --------------------------------------------------------------------------------
 
 game.page = {}
+game.canvases = {} -- the frame of each page that the addon fills, by its id
+local PAGE_WIDTH, PAGE_HEIGHT = 665, 602 -- the room that the client has for one
 
 local function AddLine(kind)
     return function(_, setting, options)
@@ -400,6 +420,16 @@ _G.Settings = {
                 end,
             }
     end,
+    -- A page that the addon fills. The game keeps its frame and gives it a place when it is opened.
+    RegisterCanvasLayoutSubcategory = function(parent, frame, name)
+        local id = parent.GetID() .. " > " .. name
+        game.canvases[id] = frame
+        return {
+            GetID = function()
+                return id
+            end,
+        }
+    end,
     RegisterProxySetting = function(_, variable, kind, text, default, get, set)
         assert(variable:find("^RolePing_"), "the name of a setting is shared with every addon")
         assert(type(default) == kind and type(get()) == kind, "a setting has values of its type")
@@ -408,6 +438,13 @@ _G.Settings = {
     RegisterAddOnCategory = function() end,
     OpenToCategory = function(id)
         game.openedPage = id
+        local frame = game.canvases[id]
+        if frame then
+            frame.parent = _G.UIParent
+            frame:SetSize(PAGE_WIDTH, PAGE_HEIGHT)
+            frame:SetPoint("CENTER")
+            frame:Show()
+        end
     end,
     CreateCheckbox = AddLine("checkbox"),
     CreateSlider = AddLine("slider"),

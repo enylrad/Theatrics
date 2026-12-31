@@ -1,7 +1,9 @@
 --[[----------------------------------------------------------------------------
     RolePing - Window
-    Where the player makes the wheel. Its frame, its plaque and its tabs are the
-    ones that the game draws. The plaque says whose wheel is being changed.
+    Where the player makes the wheel: in a window of its own, and in a page of
+    the options of the game. Both hold the same contents. The plaque says whose
+    wheel is being changed. The frame, the plaque and the tabs are the ones that
+    the game draws.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -16,8 +18,10 @@ local Window = ns:NewModule("Window")
 
 local WIDTH, HEIGHT = 760, 506
 local SIDE_MARGIN = 20
+local CONTENTS_WIDTH = WIDTH - 2 * SIDE_MARGIN
+local CONTENTS_HEIGHT = HEIGHT - Theme.WINDOW_TOP - Theme.WINDOW_BOTTOM
 local PLAQUE_WIDTH, PLAQUE_HEIGHT = 560, 48
-local PLAQUE_TOP = 8 -- under the bar of the title
+local PLAQUE_TOP = 8
 local CHOICE_HEIGHT = 8 -- from the middle of the plaque to the one of the two choices
 local CHOICE_MARGIN = 5 -- between the circle of a choice and its text
 local CHOICES_GAP = 24
@@ -27,6 +31,9 @@ local WHEEL_HELP_TOP = 4 -- under the wheel
 local FORM_LEFT = 24 -- from the wheel
 local TABS_TOP, TAB_GAP = 40, 2
 local FOOTER_HEIGHT = 36
+-- Where the pages of the options of the game have the title and the line under it.
+local PAGE_MARGIN, PAGE_TITLE_TOP, PAGE_DIVIDER_TOP = 7, 22, 50
+local PAGE_CONTENTS_TOP = 54
 local CLOSE_BUTTON_SIZE, CLOSE_BUTTON_RISE = 28, 3 -- as in the windows of the game
 
 local FRAME_NAME = "RolePingWindow" -- the game asks for a global name to close it with Escape
@@ -41,15 +48,15 @@ local function CreateChoice(plaque, isOwn)
     choice.text:SetFontObject("GameFontHighlight")
     choice:SetScript("OnClick", function()
         Editor:SetOwn(isOwn)
-        Window:Refresh() -- the game changes the mark of the choice with any click, also on the one that was made
+        Window:RefreshOpen() -- the game changes the mark of the choice with any click, also on the one that was made
     end)
     return choice
 end
 
-local function CreatePlaque(frame)
-    local plaque = CreateFrame("Frame", nil, frame)
+local function CreatePlaque(parent)
+    local plaque = CreateFrame("Frame", nil, parent)
     plaque:SetSize(PLAQUE_WIDTH, PLAQUE_HEIGHT)
-    plaque:SetPoint("TOP", 0, -(Theme.WINDOW_TOP + PLAQUE_TOP))
+    plaque:SetPoint("TOP", 0, -PLAQUE_TOP)
     local art = plaque:CreateTexture(nil, "BACKGROUND")
     art:SetAtlas(Theme.PLAQUE)
     art:SetAllPoints()
@@ -79,7 +86,88 @@ local function RefreshPlaque(plaque)
 end
 
 --------------------------------------------------------------------------------
--- The tabs and the foot
+-- The foot
+--------------------------------------------------------------------------------
+
+--- Asks before restoring. The window of the game is made each time, in the language of now.
+local function AskToRestore()
+    StaticPopupDialogs[RESTORE] = {
+        text = L["RESTORE_CONFIRM"],
+        button1 = L["RESTORE"],
+        button2 = CANCEL,
+        OnAccept = function()
+            Editor:Restore()
+        end,
+        timeout = 0, -- it does not go away by itself
+        whileDead = true,
+        hideOnEscape = true,
+    }
+    StaticPopup_Show(RESTORE)
+end
+
+local function CreateFooter(parent)
+    local footer = CreateFrame("Frame", nil, parent)
+    footer:SetHeight(FOOTER_HEIGHT)
+    footer:SetPoint("BOTTOMLEFT")
+    footer:SetPoint("BOTTOMRIGHT")
+    Controls.AddDivider(footer)
+
+    footer.undo = Controls.CreateButton(footer, function()
+        Editor:Undo()
+    end)
+    footer.undo:SetPoint("LEFT")
+    footer.restore = Controls.CreateButton(footer, AskToRestore)
+    footer.restore:SetPoint("RIGHT")
+    return footer
+end
+
+--------------------------------------------------------------------------------
+-- What the window and the page hold
+--------------------------------------------------------------------------------
+
+local Contents = {}
+Contents.__index = Contents
+
+--- Creates what the wheel is made with. Whoever creates it puts it in its place.
+function Contents.Create(parent)
+    local self = setmetatable({}, Contents)
+    local frame = CreateFrame("Frame", nil, parent)
+    frame:SetSize(CONTENTS_WIDTH, CONTENTS_HEIGHT)
+    self.frame = frame
+
+    self.plaque = CreatePlaque(frame)
+    self.wheel = ns.WheelEditor.Create(frame)
+    self.wheel.frame:SetPoint("TOPLEFT", 0, -(PLAQUE_TOP + PLAQUE_HEIGHT + WHEEL_TOP))
+    self.wheelHelp = Controls.CreateText(frame, "GameFontNormalSmall", Theme.MUTED_COLOR)
+    self.wheelHelp:SetWidth(ns.WheelEditor.SIZE)
+    self.wheelHelp:SetWordWrap(true)
+    self.wheelHelp:SetPoint("TOP", self.wheel.frame, "BOTTOM", 0, -WHEEL_HELP_TOP)
+    self.form = ns.SectorForm.Create(frame)
+    self.form.frame:SetPoint("TOPLEFT", self.wheel.frame, "TOPRIGHT", FORM_LEFT, 0)
+    self.footer = CreateFooter(frame)
+
+    frame:SetScript("OnShow", function()
+        self:Refresh()
+    end)
+    frame:SetScript("OnHide", function()
+        Editor:StopTyping()
+        StaticPopup_Hide(RESTORE)
+    end)
+    return self
+end
+
+function Contents:Refresh()
+    RefreshPlaque(self.plaque)
+    self.wheel:Refresh()
+    self.wheelHelp:SetText(L["EDIT_HELP"])
+    self.form:Refresh()
+    Controls.SetButtonText(self.footer.undo, L["UNDO"])
+    self.footer.undo:SetEnabled(Editor:CanUndo())
+    Controls.SetButtonText(self.footer.restore, L["RESTORE"])
+end
+
+--------------------------------------------------------------------------------
+-- The window
 --------------------------------------------------------------------------------
 
 local function CreateTab(frame, icon, textKey, onClick)
@@ -112,42 +200,6 @@ local function CreateTabs(frame)
     options:SetChecked(false)
     return options
 end
-
---- Asks before restoring. The window of the game is made each time, in the language of now.
-local function AskToRestore()
-    StaticPopupDialogs[RESTORE] = {
-        text = L["RESTORE_CONFIRM"],
-        button1 = L["RESTORE"],
-        button2 = CANCEL,
-        OnAccept = function()
-            Editor:Restore()
-        end,
-        timeout = 0, -- it does not go away by itself
-        whileDead = true,
-        hideOnEscape = true,
-    }
-    StaticPopup_Show(RESTORE)
-end
-
-local function CreateFooter(frame)
-    local footer = CreateFrame("Frame", nil, frame)
-    footer:SetHeight(FOOTER_HEIGHT)
-    footer:SetPoint("BOTTOMLEFT", SIDE_MARGIN, Theme.WINDOW_BOTTOM)
-    footer:SetPoint("BOTTOMRIGHT", -SIDE_MARGIN, Theme.WINDOW_BOTTOM)
-    Controls.AddDivider(footer)
-
-    footer.undo = Controls.CreateButton(footer, function()
-        Editor:Undo()
-    end)
-    footer.undo:SetPoint("LEFT")
-    footer.restore = Controls.CreateButton(footer, AskToRestore)
-    footer.restore:SetPoint("RIGHT")
-    return footer
-end
-
---------------------------------------------------------------------------------
--- The window
---------------------------------------------------------------------------------
 
 --- Lets the player drag the window from anywhere that does nothing else, and remembers where it ends.
 local function MakeMovable(frame)
@@ -187,35 +239,9 @@ function Window:Build()
         frame:Hide()
     end)
 
-    self.plaque = CreatePlaque(frame)
-    self.wheel = ns.WheelEditor.Create(frame)
-    self.wheel.frame:SetPoint("TOPLEFT", SIDE_MARGIN, -(Theme.WINDOW_TOP + PLAQUE_TOP + PLAQUE_HEIGHT + WHEEL_TOP))
-    self.wheelHelp = Controls.CreateText(frame, "GameFontNormalSmall", Theme.MUTED_COLOR)
-    self.wheelHelp:SetWidth(self.wheel.frame:GetWidth())
-    self.wheelHelp:SetWordWrap(true)
-    self.wheelHelp:SetPoint("TOP", self.wheel.frame, "BOTTOM", 0, -WHEEL_HELP_TOP)
-    self.form = ns.SectorForm.Create(frame)
-    self.form.frame:SetPoint("TOPLEFT", self.wheel.frame, "TOPRIGHT", FORM_LEFT, 0)
-    self.footer = CreateFooter(frame)
+    self.contents = Contents.Create(frame)
+    self.contents.frame:SetPoint("TOPLEFT", SIDE_MARGIN, -Theme.WINDOW_TOP)
     self.optionsTab = CreateTabs(frame)
-
-    frame:SetScript("OnShow", function()
-        self:Refresh()
-    end)
-    frame:SetScript("OnHide", function()
-        Editor:StopTyping()
-        StaticPopup_Hide(RESTORE)
-    end)
-end
-
-function Window:Refresh()
-    RefreshPlaque(self.plaque)
-    self.wheel:Refresh()
-    self.wheelHelp:SetText(L["EDIT_HELP"])
-    self.form:Refresh()
-    Controls.SetButtonText(self.footer.undo, L["UNDO"])
-    self.footer.undo:SetEnabled(Editor:CanUndo())
-    Controls.SetButtonText(self.footer.restore, L["RESTORE"])
 end
 
 function Window:IsOpen()
@@ -230,13 +256,53 @@ function Window:Open()
     self.frame:Raise()
 end
 
-function Window:OnLogin()
-    local function RefreshIfOpen()
-        if self:IsOpen() then
-            self:Refresh()
+--------------------------------------------------------------------------------
+-- The page of the options of the game
+--------------------------------------------------------------------------------
+
+--- Creates what the page holds, when it is opened for the first time.
+local function BuildPage(page)
+    page.title = Controls.CreateText(page, "GameFontHighlightHuge", Theme.WHITE)
+    page.title:SetPoint("TOPLEFT", PAGE_MARGIN, -PAGE_TITLE_TOP)
+    local divider = page:CreateTexture(nil, "ARTWORK")
+    divider:SetAtlas(Theme.PAGE_DIVIDER, true)
+    divider:SetPoint("TOP", 0, -PAGE_DIVIDER_TOP)
+    page.contents = Contents.Create(page)
+end
+
+--- Creates the frame that the game shows as a page. The game gives it its place and its size, which is less than the
+--- one of the window, so the contents are made smaller to fit.
+function Window:CreatePage()
+    local page = CreateFrame("Frame")
+    page:Hide()
+    page:SetScript("OnShow", function()
+        if not page.contents then
+            BuildPage(page)
+        end
+        local scale = math.min(1, (page:GetWidth() - 2 * PAGE_MARGIN) / CONTENTS_WIDTH)
+        page.contents.frame:SetScale(scale)
+        page.contents.frame:SetPoint("TOP", 0, -PAGE_CONTENTS_TOP / scale) -- measured in the scale of what moves
+        page.title:SetText(L["TAB_WHEEL"])
+        page.contents:Refresh() -- in its place already: a list that has none shows nothing
+    end)
+    self.page = page
+    return page
+end
+
+--- Draws again what is on the screen, in the window and in the page.
+function Window:RefreshOpen()
+    for _, holder in ipairs({ self, self.page }) do
+        if holder.contents and holder.contents.frame:IsVisible() then
+            holder.contents:Refresh()
         end
     end
-    ns:RegisterMessage(ns.MESSAGES.SETTINGS_CHANGED, RefreshIfOpen)
-    ns:RegisterMessage(ns.MESSAGES.EDITOR_CHANGED, RefreshIfOpen)
-    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, RefreshIfOpen)
+end
+
+function Window:OnLogin()
+    local function Refresh()
+        self:RefreshOpen()
+    end
+    ns:RegisterMessage(ns.MESSAGES.SETTINGS_CHANGED, Refresh)
+    ns:RegisterMessage(ns.MESSAGES.EDITOR_CHANGED, Refresh)
+    ns:RegisterMessage(ns.MESSAGES.LOCALE_CHANGED, Refresh)
 end

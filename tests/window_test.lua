@@ -19,14 +19,14 @@ end
 
 --- Returns the place on the screen that is so many degrees clockwise from the top of the wheel in the window.
 local function FindPlace(ns, degrees, distance)
-    local x, y = ns.Window.wheel.frame:GetCenter()
+    local x, y = ns.Window.contents.wheel.frame:GetCenter()
     local angle = math.rad(degrees)
     return x + math.sin(angle) * distance, y + math.cos(angle) * distance
 end
 
 local function ClickWheel(ns, degrees, distance)
     game.moveMouse(FindPlace(ns, degrees, distance))
-    game.click(ns.Window.wheel.frame)
+    game.click(ns.Window.contents.wheel.frame)
 end
 
 local function ListValues(ns)
@@ -66,9 +66,9 @@ test("the plaque chooses between the wheel of the account and the one of the cha
     local ns = OpenWindow()
     game.clickText("Only for Elowen")
     equal(ns.Database:HasOwnSlots(), true)
-    equal(ns.Window.plaque.own.isChecked, true)
+    equal(ns.Window.contents.plaque.own.isChecked, true)
     game.clickText("Only for Elowen")
-    equal(ns.Window.plaque.own.isChecked, true, "after clicking it again")
+    equal(ns.Window.contents.plaque.own.isChecked, true, "after clicking it again")
     game.clickText("Wheel of the account")
     equal(ns.Database:HasOwnSlots(), false)
 end)
@@ -79,11 +79,11 @@ end)
 
 test("an action is looked for and chosen", function()
     local ns = OpenWindow()
-    game.type(ns.Window.form.choices.search, "roar")
+    game.type(ns.Window.contents.form.choices.search, "roar")
     equal(HasText("Applaud"), false, "what is not looked for")
     game.clickText("Roar")
     equal(ListValues(ns), "ROAR BOW DANCE LAUGH")
-    game.type(ns.Window.form.choices.search, "nothing like this")
+    game.type(ns.Window.contents.form.choices.search, "nothing like this")
     equal(HasText("Nothing is called that. Try another word, or write a custom emote."), true)
 end)
 
@@ -91,7 +91,7 @@ test("a custom emote is written, and the window shows what others will read", fu
     local ns = OpenWindow()
     game.target = "Thalia"
     game.clickText("Custom emote")
-    game.type(ns.Window.form.writing.text, "bows to %t.")
+    game.type(ns.Window.contents.form.writing.text, "bows to %t.")
     equal(ns.Editor:GetSlot(), { type = "custom", value = "bows to %t." })
     equal(HasText("Elowen bows to Thalia."), true)
 end)
@@ -99,31 +99,31 @@ end)
 test("undoing also changes what the player was typing", function()
     local ns = OpenWindow()
     game.clickText("Custom emote")
-    game.type(ns.Window.form.writing.text, "bows")
+    game.type(ns.Window.contents.form.writing.text, "bows")
     game.clickText("Undo")
-    equal(ns.Window.form.writing.text:GetText(), "")
+    equal(ns.Window.contents.form.writing.text:GetText(), "")
 end)
 
 test("a name can have spaces inside while it is typed", function()
     local ns = OpenWindow()
-    game.type(ns.Window.form.name, "Good ")
-    equal(ns.Window.form.name:GetText(), "Good ")
-    game.type(ns.Window.form.name, "Good morning")
+    game.type(ns.Window.contents.form.name, "Good ")
+    equal(ns.Window.contents.form.name:GetText(), "Good ")
+    game.type(ns.Window.contents.form.name, "Good morning")
     equal(ns.Editor:GetSlot().label, "Good morning")
 end)
 
 test("selecting another sector shows it, and leaves the search of the one before", function()
     local ns = OpenWindow()
-    game.type(ns.Window.form.choices.search, "roar")
+    game.type(ns.Window.contents.form.choices.search, "roar")
     ClickWheel(ns, 90, ON_A_SECTOR)
     equal(HasText("Sector 2: Bow"), true)
-    equal(ns.Window.form.choices.search:GetText(), "")
+    equal(ns.Window.contents.form.choices.search:GetText(), "")
 end)
 
 test("an icon of the game is chosen, and the one of the action comes back", function()
     local ns = OpenWindow()
     game.clickText("Change")
-    local cells = ns.Window.form.icons.list.cells
+    local cells = ns.Window.contents.form.icons.list.cells
     equal(#cells, 1 + #ns.Actions:GetCatalogIcons() + 2, "its own, the ones of the emotes and the two of the game")
     game.click(cells[#cells])
     equal(ns.Editor:GetSlot().icon, 1002)
@@ -135,7 +135,7 @@ end)
 
 test("the sector goes round and away with its buttons", function()
     local ns = OpenWindow()
-    game.click(ns.Window.form.turnOn)
+    game.click(ns.Window.contents.form.turnOn)
     equal(ListValues(ns), "BOW WAVE DANCE LAUGH")
     ClickWheel(ns, 0, IN_THE_CENTER)
     game.clickText("Remove the sector")
@@ -150,4 +150,31 @@ test("every type can be shown, also without macros", function()
     end
     game.clickText("Macro")
     equal(HasText("(no macros)"), true)
+end)
+
+--------------------------------------------------------------------------------
+-- The page of the options of the game
+--------------------------------------------------------------------------------
+
+test("the wheel is made in the page too, and the window shows it", function()
+    local ns = OpenWindow()
+    ns.Options:OpenWheel()
+    local wheel = ns.Window.page.contents.wheel.frame
+    local centerX, centerY = wheel:GetCenter()
+    local scale = wheel:GetEffectiveScale()
+    equal(scale < 1, true, "it has less room than the window")
+    game.moveMouse((centerX + ON_A_SECTOR) * scale, centerY * scale)
+    game.click(wheel)
+    equal(ns.Editor:GetSelected(), 2)
+    equal(ns.Window.contents.form.heading:GetText(), "Sector 2: Bow")
+    equal(ns.Window.page.contents.form.heading:GetText(), "Sector 2: Bow")
+end)
+
+test("the contents fit in the page", function()
+    local ns = OpenWindow()
+    ns.Options:OpenWheel()
+    local left, bottom, width, height = game.getPlace(ns.Window.page)
+    local innerLeft, innerBottom, innerWidth, innerHeight = game.getPlace(ns.Window.page.contents.frame)
+    equal(innerLeft >= left and innerLeft + innerWidth <= left + width, true, "from side to side")
+    equal(innerBottom >= bottom and innerBottom + innerHeight <= bottom + height, true, "from top to bottom")
 end)

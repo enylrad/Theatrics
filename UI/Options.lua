@@ -1,7 +1,8 @@
 --[[----------------------------------------------------------------------------
     RolePing - The page of the options
     In Options > AddOns of the game, which draws it with its own controls and
-    gives it its button for the defaults. The wheel is made in UI/Window.lua.
+    gives it its button for the defaults. Under it is the page where the wheel is
+    made, which UI/Window.lua fills.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -96,11 +97,11 @@ local function AddWheel(_, layout)
             "UPDATE_BINDINGS"
         )
     )
-    local function OpenWindow()
-        ns.Window:Open()
+    local function OpenWheel()
+        Options:OpenWheel()
     end
     layout:AddInitializer(
-        CreateSettingsButtonInitializer(L["OPT_SECTORS"], L["OPT_SECTORS_OPEN"], OpenWindow, nil, isFound)
+        CreateSettingsButtonInitializer(L["OPT_SECTORS"], L["OPT_SECTORS_OPEN"], OpenWheel, nil, isFound)
     )
 end
 
@@ -155,8 +156,14 @@ function Options:OnLogin()
     for _, add in ipairs({ AddWheel, AddLooks, AddChat, AddLanguage }) do
         add(category, layout)
     end
+    self.wheelPage = Settings.RegisterCanvasLayoutSubcategory(category, ns.Window:CreatePage(), L["TAB_WHEEL"])
     Settings.RegisterAddOnCategory(category)
     self.category = category
+end
+
+--- Opens the options of the game on the page where the wheel is made.
+function Options:OpenWheel()
+    Settings.OpenToCategory(self.wheelPage:GetID())
 end
 
 --- Opens the options of the game on this page.
