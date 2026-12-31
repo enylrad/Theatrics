@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Sector form
+    Theatrics - Sector form
     What the selected sector does, beside the wheel in the window: its type, the
     action or the text, its icon and its name. Each type is chosen from a list
     where the player can search, or written.

@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Brazilian Portuguese strings
+    Theatrics - Brazilian Portuguese strings
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -79,7 +79,7 @@ ns.Locales.ptBR = {
     OPT_PERCENT = "%d%%",
     KEY_PROMPT = "Pressione a tecla que abrirá a roda, ou um botão extra do mouse. Esc deixa como está.",
     KEY_REMOVE = "Remover a tecla",
-    RELOAD_TEXT = "O RolePing já fala o novo idioma. Esta página também falará depois de recarregar a interface.",
+    RELOAD_TEXT = "O Theatrics já fala o novo idioma. Esta página também falará depois de recarregar a interface.",
     RELOAD_NOW = "Recarregar agora",
     RELOAD_LATER = "Mais tarde",
     OPT_KEY = "Tecla da roda",
@@ -87,8 +87,8 @@ ns.Locales.ptBR = {
     KEY_NOT_BOUND = "Não vinculado",
     KEY_COMBAT = "não é possível mudar as teclas de atalho em combate.",
     KEY_BOUND = "a roda agora abre com |cffffd200%s|r.",
-    KEY_CONFIRM = "Abrir a roda do RolePing com |cffffd200%s|r?",
-    KEY_CONFIRM_REPLACE = "Abrir a roda do RolePing com |cffffd200%s|r?\n\nEsta tecla é usada para |cffff8040%s|r, que ficará sem ela.",
+    KEY_CONFIRM = "Abrir a roda do Theatrics com |cffffd200%s|r?",
+    KEY_CONFIRM_REPLACE = "Abrir a roda do Theatrics com |cffffd200%s|r?\n\nEsta tecla é usada para |cffff8040%s|r, que ficará sem ela.",
     KEY_DEFAULT_BOUND = "a roda abre com |cffffd200%s|r. Você pode mudar a tecla em |cffffd200/rp options|r.",
     KEY_DEFAULT_CONFLICT = '|cffffd200%s|r não foi vinculada à roda porque é usada para "%s". Escolha uma tecla em |cffffd200/rp options|r.',
     OPT_SCALE = "Tamanho da roda",

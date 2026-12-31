@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Italian strings
+    Theatrics - Italian strings
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -79,7 +79,7 @@ ns.Locales.itIT = {
     OPT_PERCENT = "%d%%",
     KEY_PROMPT = "Premi il tasto che aprirà la ruota, o un pulsante extra del mouse. Esc lascia tutto com'è.",
     KEY_REMOVE = "Togli il tasto",
-    RELOAD_TEXT = "RolePing parla già la nuova lingua. Anche questa pagina lo farà dopo aver ricaricato l'interfaccia.",
+    RELOAD_TEXT = "Theatrics parla già la nuova lingua. Anche questa pagina lo farà dopo aver ricaricato l'interfaccia.",
     RELOAD_NOW = "Ricarica ora",
     RELOAD_LATER = "Più tardi",
     OPT_KEY = "Tasto della ruota",
@@ -87,8 +87,8 @@ ns.Locales.itIT = {
     KEY_NOT_BOUND = "Nessun tasto assegnato",
     KEY_COMBAT = "non puoi cambiare l'assegnazione dei tasti in combattimento.",
     KEY_BOUND = "ora la ruota si apre con |cffffd200%s|r.",
-    KEY_CONFIRM = "Aprire la ruota di RolePing con |cffffd200%s|r?",
-    KEY_CONFIRM_REPLACE = "Aprire la ruota di RolePing con |cffffd200%s|r?\n\nQuesto tasto è usato per |cffff8040%s|r, che lo perderà.",
+    KEY_CONFIRM = "Aprire la ruota di Theatrics con |cffffd200%s|r?",
+    KEY_CONFIRM_REPLACE = "Aprire la ruota di Theatrics con |cffffd200%s|r?\n\nQuesto tasto è usato per |cffff8040%s|r, che lo perderà.",
     KEY_DEFAULT_BOUND = "la ruota si apre con |cffffd200%s|r. Puoi cambiare tasto in |cffffd200/rp options|r.",
     KEY_DEFAULT_CONFLICT = '|cffffd200%s|r non è stato assegnato alla ruota perché è usato per "%s". Scegli un tasto in |cffffd200/rp options|r.',
     OPT_SCALE = "Dimensione ruota",

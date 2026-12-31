@@ -84,7 +84,7 @@ end)
 test("the page opens the one of the wheel", function()
     local ns = Login()
     FindLine("What the wheel has").click()
-    equal(game.openedPage, "RolePing > Wheel")
+    equal(game.openedPage, "Theatrics > Wheel")
     equal(ns.Window:IsOpen(), false)
 end)
 

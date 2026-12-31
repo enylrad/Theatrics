@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - German strings
+    Theatrics - German strings
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -79,7 +79,7 @@ ns.Locales.deDE = {
     OPT_PERCENT = "%d %%",
     KEY_PROMPT = "Drückt die Taste, die das Rad öffnen soll, oder eine zusätzliche Maustaste. Escape ändert nichts.",
     KEY_REMOVE = "Taste entfernen",
-    RELOAD_TEXT = "RolePing spricht schon die neue Sprache. Diese Seite auch, sobald das Interface neu geladen ist.",
+    RELOAD_TEXT = "Theatrics spricht schon die neue Sprache. Diese Seite auch, sobald das Interface neu geladen ist.",
     RELOAD_NOW = "Jetzt neu laden",
     RELOAD_LATER = "Später",
     OPT_KEY = "Taste für das Rad",
@@ -87,8 +87,8 @@ ns.Locales.deDE = {
     KEY_NOT_BOUND = "Nicht belegt",
     KEY_COMBAT = "die Tastaturbelegung kann im Kampf nicht geändert werden.",
     KEY_BOUND = "das Rad öffnet sich jetzt mit |cffffd200%s|r.",
-    KEY_CONFIRM = "Das Rad von RolePing mit |cffffd200%s|r öffnen?",
-    KEY_CONFIRM_REPLACE = "Das Rad von RolePing mit |cffffd200%s|r öffnen?\n\nDiese Taste ist mit |cffff8040%s|r belegt und verliert diese Funktion.",
+    KEY_CONFIRM = "Das Rad von Theatrics mit |cffffd200%s|r öffnen?",
+    KEY_CONFIRM_REPLACE = "Das Rad von Theatrics mit |cffffd200%s|r öffnen?\n\nDiese Taste ist mit |cffff8040%s|r belegt und verliert diese Funktion.",
     KEY_DEFAULT_BOUND = "das Rad öffnet sich mit |cffffd200%s|r. Ändern könnt Ihr das in |cffffd200/rp options|r.",
     KEY_DEFAULT_CONFLICT = '|cffffd200%s|r öffnet das Rad nicht, weil die Taste mit "%s" belegt ist. Wählt eine Taste in |cffffd200/rp options|r.',
     OPT_SCALE = "Größe des Rads",

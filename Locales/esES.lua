@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Spanish strings (esES, also used for esMX)
+    Theatrics - Spanish strings (esES, also used for esMX)
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -79,7 +79,7 @@ ns.Locales.esES = {
     OPT_PERCENT = "%d %%",
     KEY_PROMPT = "Pulsa la tecla que abrirá la rueda, o un botón extra del ratón. Escape la deja como está.",
     KEY_REMOVE = "Quitar la tecla",
-    RELOAD_TEXT = "RolePing ya habla el nuevo idioma. Esta página también lo hará al recargar la interfaz.",
+    RELOAD_TEXT = "Theatrics ya habla el nuevo idioma. Esta página también lo hará al recargar la interfaz.",
     RELOAD_NOW = "Recargar ahora",
     RELOAD_LATER = "Más tarde",
     OPT_KEY = "Tecla de la rueda",
@@ -87,8 +87,8 @@ ns.Locales.esES = {
     KEY_NOT_BOUND = "Sin asignar",
     KEY_COMBAT = "no se pueden cambiar los atajos en combate.",
     KEY_BOUND = "la rueda se abre ahora con |cffffd200%s|r.",
-    KEY_CONFIRM = "¿Abrir la rueda de RolePing con |cffffd200%s|r?",
-    KEY_CONFIRM_REPLACE = "¿Abrir la rueda de RolePing con |cffffd200%s|r?\n\nEsta tecla se usa para |cffff8040%s|r, que se quedará sin ella.",
+    KEY_CONFIRM = "¿Abrir la rueda de Theatrics con |cffffd200%s|r?",
+    KEY_CONFIRM_REPLACE = "¿Abrir la rueda de Theatrics con |cffffd200%s|r?\n\nEsta tecla se usa para |cffff8040%s|r, que se quedará sin ella.",
     KEY_DEFAULT_BOUND = "la rueda se abre con |cffffd200%s|r. Puedes cambiarla en |cffffd200/rp options|r.",
     KEY_DEFAULT_CONFLICT = 'no se ha asignado |cffffd200%s|r a la rueda porque se usa para "%s". Elige una tecla en |cffffd200/rp options|r.',
     OPT_SCALE = "Tamaño de la rueda",

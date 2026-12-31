@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Radial wheel
+    Theatrics - Radial wheel
     Hold the bound key: the wheel opens under the cursor. Move the mouse
     towards a sector (picked by angle, the distance does not matter) and
     release the key to perform it. Releasing over the hub cancels.

@@ -21,6 +21,11 @@ test("the language that the player chose goes before the one of the client", fun
     equal(_G.BINDING_NAME_ROLEPING_WHEEL, "Abrir la rueda (mantener)")
 end)
 
+test("the addon answers to its name, to the short one and to the one it had", function()
+    suite.login()
+    equal({ _G.SLASH_ROLEPING1, _G.SLASH_ROLEPING2, _G.SLASH_ROLEPING3 }, { "/theatrics", "/rp", "/roleping" })
+end)
+
 test("the commands open the window, the options and the wheel, and help with anything else", function()
     local ns = suite.login({ defaultKeyTried = true })
     game.chat = {}

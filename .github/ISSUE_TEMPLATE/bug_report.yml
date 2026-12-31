@@ -1,5 +1,5 @@
 name: Something doesn't work
-description: Report a bug in RolePing.
+description: Report a bug in Theatrics.
 labels: [bug]
 body:
   - type: markdown
@@ -26,7 +26,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: RolePing version
+      label: Theatrics version
       description: It is shown in the options (/rp options).
       placeholder: "1.0.0"
     validations:

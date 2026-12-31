@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Key prompt
+    Theatrics - Key prompt
     A small window that waits for the key that will open the wheel. It asks
     before binding it, so that a key pressed by accident changes nothing.
 ------------------------------------------------------------------------------]]

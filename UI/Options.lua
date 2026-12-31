@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Options
+    Theatrics - Options
     What the player can choose, in two places: a page in Options > AddOns of the
     game, which draws it with its own controls and gives it its button for the
     defaults, and a form beside the wheel in UI/Window.lua. Under the page is the

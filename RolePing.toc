@@ -1,5 +1,5 @@
 ## Interface: 120100, 120105, 120007, 16001
-## Title: |cffe6b422Role|rPing
+## Title: |cffe6b422Theatrics|r
 ## Notes: Radial wheel for emotes, voice emotes and chat languages, opened with a key under the mouse cursor.
 ## Notes-esES: Rueda radial de emotes, emotes de voz e idiomas de chat que se abre con una tecla bajo el cursor.
 ## Notes-esMX: Rueda radial de emotes, emotes de voz e idiomas de chat que se abre con una tecla bajo el cursor.

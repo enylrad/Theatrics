@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - English strings (also the fallback for missing translations)
+    Theatrics - English strings (also the fallback for missing translations)
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -79,7 +79,7 @@ ns.Locales.enUS = {
     OPT_PERCENT = "%d%%",
     KEY_PROMPT = "Press the key that will open the wheel, or an extra button of the mouse. Escape leaves it as it is.",
     KEY_REMOVE = "Remove the key",
-    RELOAD_TEXT = "RolePing speaks the new language now. This page will too after loading the interface again.",
+    RELOAD_TEXT = "Theatrics speaks the new language now. This page will too after loading the interface again.",
     RELOAD_NOW = "Load it now",
     RELOAD_LATER = "Later",
     OPT_KEY = "Wheel key",
@@ -87,8 +87,8 @@ ns.Locales.enUS = {
     KEY_NOT_BOUND = "Not bound",
     KEY_COMBAT = "key bindings cannot be changed in combat.",
     KEY_BOUND = "the wheel now opens with |cffffd200%s|r.",
-    KEY_CONFIRM = "Open the RolePing wheel with |cffffd200%s|r?",
-    KEY_CONFIRM_REPLACE = "Open the RolePing wheel with |cffffd200%s|r?\n\nThis key is used for |cffff8040%s|r, which will lose it.",
+    KEY_CONFIRM = "Open the Theatrics wheel with |cffffd200%s|r?",
+    KEY_CONFIRM_REPLACE = "Open the Theatrics wheel with |cffffd200%s|r?\n\nThis key is used for |cffff8040%s|r, which will lose it.",
     KEY_DEFAULT_BOUND = "the wheel opens with |cffffd200%s|r. You can change it in |cffffd200/rp options|r.",
     KEY_DEFAULT_CONFLICT = '|cffffd200%s|r was not bound to the wheel because it is used for "%s". Choose a key in |cffffd200/rp options|r.',
     OPT_SCALE = "Wheel size",

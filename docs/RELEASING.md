@@ -31,7 +31,7 @@ by hand.
 8. **Tag**, when the owner says so, on the merge commit of `master`:
    ```shell
    git fetch origin && git switch master && git pull
-   git tag -a v<version> -m "RolePing <version>" && git push origin v<version>
+   git tag -a v<version> -m "Theatrics <version>" && git push origin v<version>
    ```
    The tag starts `.github/workflows/release.yml`. It runs every check again on the tag, refuses one that is not in
    `master` or that does not match the TOC and the changelog, and then packages the addon and uploads it to CurseForge

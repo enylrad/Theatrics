@@ -1,11 +1,11 @@
-# RolePing
+# Theatrics
 
-RolePing is an addon for World of Warcraft, for Retail and for WoW: Forever. A key opens a wheel under the cursor with
+Theatrics is an addon for World of Warcraft, for Retail and for WoW: Forever. A key opens a wheel under the cursor with
 emotes, voice emotes, own emotes, commands, macros and chat languages, and the player chooses one by its direction. It
 is made for roleplay, so what it sends is what the player chose and nothing else. It never takes a key that is in use
 and never loses the wheel somebody made.
 
-This file is about RolePing. The rules that hold in any repository of the owner (working together, code, git) are in
+This file is about Theatrics. The rules that hold in any repository of the owner (working together, code, git) are in
 `.claude/rules/general/`. Claude Code loads both; with another assistant, read them.
 
 ## Where things are
@@ -27,6 +27,9 @@ Claude Code loads `lua.md` and `texts.md` on its own when a task touches Lua, a 
 
 ## What is particular here
 
+- **The addon was called RolePing until 0.2.1, and its folder still is.** The game keeps what each player saved, and the
+  key of the wheel, under the names of the folder, the saved variables and the binding: with others, everybody who has
+  the addon loses them. What a player reads says Theatrics.
 - Branches start from `develop`: `feature/<name>`, `fix/<topic>`, `docs/<topic>`, `build/<topic>`, `test/<topic>` or
   `release/<version>`. `master` holds released versions only.
 - Pull requests into `develop` are always squashed; releases reach `master` with a merge commit.

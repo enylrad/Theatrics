@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to RolePing are documented here. The format follows
+All notable changes to Theatrics, called RolePing until 0.2.1, are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
@@ -109,6 +109,6 @@ Primera versión.
 - Traducción al inglés y al español.
 - Soporte para World of Warcraft retail (Midnight) y WoW: Forever.
 
-[0.2.1]: https://github.com/enylrad/RolePing/compare/v0.2.0...v0.2.1
-[0.2.0]: https://github.com/enylrad/RolePing/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/enylrad/RolePing/releases/tag/v0.1.0
+[0.2.1]: https://github.com/enylrad/Theatrics/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/enylrad/Theatrics/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/enylrad/Theatrics/releases/tag/v0.1.0

@@ -18,6 +18,7 @@ globals = {
     "RolePing_OnWheelKey",
     "SLASH_ROLEPING1",
     "SLASH_ROLEPING2",
+    "SLASH_ROLEPING3",
     "SlashCmdList",
     "StaticPopupDialogs",
 }
