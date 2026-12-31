@@ -1,7 +1,7 @@
 --[[----------------------------------------------------------------------------
     RolePing - Controls
     The pieces that the window is made of, over the ones of the game: texts, red
-    buttons, and what is behind them.
+    buttons, what is behind them, and lists that scroll.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -13,6 +13,7 @@ ns.Controls = Controls
 
 local BUTTON_HEIGHT, BUTTON_PADDING = 22, 30
 local DIVIDER_HEIGHT = 1
+local SCROLL_BAR_MARGIN = 4
 
 function Controls.CreateText(parent, font, color)
     local text = parent:CreateFontString(nil, "ARTWORK", font)
@@ -63,4 +64,28 @@ end
 function Controls.SetButtonText(button, text)
     button:SetText(text)
     button:SetSize(button:GetTextWidth() + BUTTON_PADDING, BUTTON_HEIGHT)
+end
+
+--- Creates a list that scrolls, in lines of so many cells. The game only makes the cells that are seen, and uses them
+--- again while it scrolls.
+--- @param cell table { width, height, count, create, fill }: the size of a cell and how many there are in a line, what
+---   a new one is given, and how it shows one of the things of the list
+--- @return table box what the game scrolls. It takes the list with SetDataProvider
+function Controls.CreateList(parent, cell)
+    local box = CreateFrame("Frame", nil, parent, "WowScrollBoxList")
+    box:SetWidth(cell.width * cell.count)
+    local bar = CreateFrame("EventFrame", nil, parent, "MinimalScrollBar")
+    bar:SetPoint("TOPLEFT", box, "TOPRIGHT", SCROLL_BAR_MARGIN, 0)
+    bar:SetPoint("BOTTOMLEFT", box, "BOTTOMRIGHT", SCROLL_BAR_MARGIN, 0)
+    local view = CreateScrollBoxListGridView(cell.count)
+    view:SetElementSize(cell.width, cell.height)
+    view:SetElementInitializer("Button", function(button, item)
+        if not button.isMade then
+            button.isMade = true
+            cell.create(button)
+        end
+        cell.fill(button, item)
+    end)
+    ScrollUtil.InitScrollBoxListWithScrollBar(box, bar, view)
+    return box
 end

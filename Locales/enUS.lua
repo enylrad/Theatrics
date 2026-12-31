@@ -50,6 +50,8 @@ ns.Locales.enUS = {
     UNDO = "Undo",
     RESTORE = "Restore the wheel",
     RESTORE_CONFIRM = "Go back to the wheel of the beginning? The sectors of this one are lost, until you undo it.",
+    FORM_ICON = "Icon",
+    ICON_OWN = "Auto",
 
     -- Options
     OPTIONS_SUBTITLE = "Hold the key, point the mouse towards a sector and release it. Release over the center to cancel. A quick tap keeps the wheel open so you can click instead.",

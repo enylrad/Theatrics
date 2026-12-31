@@ -266,6 +266,26 @@ local function ListCatalog(catalog, slotType)
     return choices
 end
 
+local usedIcons -- the ones of the emotes, without repeating any
+
+--- Returns the names of the icons that the emotes and the voices have.
+function Actions:GetCatalogIcons()
+    if not usedIcons then
+        usedIcons = {}
+        local isListed = {}
+        for _, catalog in ipairs({ self.EMOTES, self.VOICES }) do
+            for _, entry in ipairs(catalog) do
+                local icon = entry[2]
+                if not isListed[icon] and TextureExists(ICON_PATH .. icon) then
+                    isListed[icon] = true
+                    usedIcons[#usedIcons + 1] = icon
+                end
+            end
+        end
+    end
+    return usedIcons
+end
+
 --- Returns what a sector of a type can do, as { value, label }, or nil if the player writes it.
 --- @param search string|nil only what has this in its name, whatever its capitals and its accents
 function Actions:GetChoices(slotType, search)

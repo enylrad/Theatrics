@@ -50,6 +50,8 @@ ns.Locales.frFR = {
     UNDO = "Annuler",
     RESTORE = "Rétablir la roue",
     RESTORE_CONFIRM = "Revenir à la roue du début ? Les secteurs de celle-ci sont perdus, sauf si vous annulez.",
+    FORM_ICON = "Icône",
+    ICON_OWN = "Auto",
 
     -- Options
     OPTIONS_SUBTITLE = "Maintenez la touche, pointez la souris vers un secteur et relâchez. Relâchez au centre pour annuler. Un appui bref laisse la roue ouverte pour choisir d'un clic.",

@@ -50,6 +50,8 @@ ns.Locales.itIT = {
     UNDO = "Annulla",
     RESTORE = "Ripristina la ruota",
     RESTORE_CONFIRM = "Tornare alla ruota iniziale? I settori di questa vanno persi, a meno che tu non annulli.",
+    FORM_ICON = "Icona",
+    ICON_OWN = "Auto",
 
     -- Options
     OPTIONS_SUBTITLE = "Tieni premuto il tasto, punta il mouse verso un settore e rilascia. Rilascia sul centro per annullare. Una pressione rapida lascia la ruota aperta per scegliere con un clic.",

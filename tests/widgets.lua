@@ -221,6 +221,78 @@ function game.takeTexts()
 end
 
 --------------------------------------------------------------------------------
+-- Lists. All their cells are made at once, where the game only makes the ones that are seen
+--------------------------------------------------------------------------------
+
+_G.ScrollBoxConstants = { RetainScrollPosition = true }
+_G.ScrollUtil = {}
+
+function _G.CreateScrollBoxListGridView()
+    local view = {}
+    function view.SetElementSize(_, width, height)
+        view.width, view.height = width, height
+    end
+    function view.SetElementInitializer(_, kind, initialize)
+        view.kind, view.initialize = kind, initialize
+    end
+    return view
+end
+
+function _G.ScrollUtil.InitScrollBoxListWithScrollBar(box, _, view)
+    box.cells = {}
+    function box.SetDataProvider(_, items)
+        for _, cell in ipairs(box.cells) do
+            cell:Hide()
+        end
+        for i, item in ipairs(items) do
+            local cell = box.cells[i] or _G.CreateFrame(view.kind, nil, box)
+            box.cells[i] = cell
+            cell:SetSize(view.width, view.height)
+            view.initialize(cell, item)
+            cell:Show()
+        end
+        box.items = items
+    end
+    function box.ScrollToElementDataByPredicate(_, isWanted)
+        for _, item in ipairs(box.items) do
+            if isWanted(item) then
+                return
+            end
+        end
+    end
+end
+
+function _G.CreateDataProvider(items)
+    return items
+end
+
+function _G.CreateIndexRangeDataProvider(count)
+    local items = {}
+    for i = 1, count do
+        items[i] = i
+    end
+    return items
+end
+
+game.icons = { "INTERFACE\\ICONS\\INV_MISC_QUESTIONMARK", 1001, 1002 } -- the ones that the game gives to choose from
+_G.IconDataProviderExtraType = { None = 1 }
+_G.IconDataProviderMixin = {}
+
+function _G.CreateAndInitFromMixin()
+    local provider = {}
+    function provider.GetNumIcons()
+        return #game.icons
+    end
+    function provider.GetIconByIndex(_, index)
+        return game.icons[index]
+    end
+    function provider.Release()
+        provider.GetIconByIndex = nil -- the game forgets them
+    end
+    return provider
+end
+
+--------------------------------------------------------------------------------
 -- Places. The lower left corner of the screen is 0, 0
 --------------------------------------------------------------------------------
 
@@ -419,11 +491,20 @@ function game.drag(frame, x, y)
     Run(frame, "OnMouseUp", "LeftButton", true)
 end
 
+--- Returns whether a button says a text, by itself or in one of the texts that it shows.
+local function Says(button, text)
+    for _, widget in ipairs(widgets) do
+        if widget.kind == "FontString" and widget.parent == button and widget.text == text and IsVisible(widget) then
+            return true
+        end
+    end
+    return false
+end
+
 --- Clicks the button that has a text.
 function game.clickText(text)
     for _, widget in ipairs(widgets) do
-        local caption = rawget(widget, "caption") or rawget(widget, "text")
-        if BUTTONS[widget.kind] and type(caption) == "table" and caption.text == text and IsVisible(widget) then
+        if BUTTONS[widget.kind] and IsVisible(widget) and Says(widget, text) then
             return game.click(widget)
         end
     end
