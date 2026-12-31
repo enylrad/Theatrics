@@ -69,7 +69,7 @@ Nothing here can run the game, so no check replaces this.
 ```
 feat(wheel): tell who the emote goes to
 fix(actions): name someone when the game hides the target
-chore(release): 0.3.0
+chore(release): 1.0.0
 ```
 
 ## Documents
