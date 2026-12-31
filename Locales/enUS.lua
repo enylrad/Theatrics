@@ -59,6 +59,7 @@ ns.Locales.enUS = {
     LOCALE_ptBR = "Português",
     LOCALE_itIT = "Italiano",
     OPT_SLOTS = "Sectors",
+    OPT_OWN_SLOTS = "This character has its own wheel",
     OPT_SLOTS_HELP = "From the top, clockwise. Click an icon to change it. Custom emotes are sent as /e (%t is your target's name). Commands run as if typed in the chat; macros run your own macros line by line.",
     COLUMN_TYPE = "Type",
     COLUMN_ACTION = "Action",

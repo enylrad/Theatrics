@@ -10,18 +10,16 @@ the wheel and the one of its editor were approved on 2026-12-31, and what follow
 
 Each step is a pull request, or a few.
 
-1. **A wheel for each character.** The one of the account stays as the default, and a character can have its own, which
-   starts as a copy. Nobody loses the wheel they have.
-2. **How the wheel looks.** Three looks to choose from: bronze, the one of the game, and a light one without a disc.
-3. **How the wheel moves.** It grows, unfolds or only appears, as the player chooses. The speed is always the same, and
+1. **How the wheel looks.** Three looks to choose from: bronze, the one of the game, and a light one without a disc.
+2. **How the wheel moves.** It grows, unfolds or only appears, as the player chooses. The speed is always the same, and
    it is not an option.
-4. **What the center tells**: the action, who it goes to, the text that will be sent and the language in use.
-5. **The edge of the screen.** Nothing is chosen until the mouse moves. It is a fault that is fixed, not an option.
-6. **The general options**, with the controls of the game itself.
-7. **The editor of the sectors, on the wheel itself**: click a sector to change it beside the wheel, and drag it to move
+3. **What the center tells**: the action, who it goes to, the text that will be sent and the language in use.
+4. **The edge of the screen.** Nothing is chosen until the mouse moves. It is a fault that is fixed, not an option.
+5. **The general options**, with the controls of the game itself.
+6. **The editor of the sectors, on the wheel itself**: click a sector to change it beside the wheel, and drag it to move
    it. It replaces the list of rows.
-8. **Looking for an emote** by its name, and choosing an icon from a grid. Restoring the wheel asks first.
-9. **12.1.7 in the TOC** (`120107`), after trying the addon on it.
+7. **Looking for an emote** by its name, and choosing an icon from a grid. Restoring the wheel asks first.
+8. **12.1.7 in the TOC** (`120107`), after trying the addon on it.
 
 ## Before publishing
 

@@ -1,6 +1,6 @@
 --[[----------------------------------------------------------------------------
     RolePing - Database
-    Owns the account-wide saved variable RolePingDB: defaults and migrations.
+    Owns what is saved: defaults, migrations and which wheel a character uses.
 
     Layout:
       RolePingDB = {
@@ -9,6 +9,11 @@
               locale, scale, useTarget, showIcons, showLabels, rememberLanguage,
               slots = { { type, value, label, icon }, ... }, -- clockwise from the top
           },
+      }
+      RolePingCharDB = {
+          languageID,  -- the last chat language, see Languages
+          hasOwnSlots, -- true while the character uses its own wheel
+          slots,       -- that wheel. It stays when the character goes back to the one of the account
       }
 
     The key that opens the wheel is a regular game binding (Bindings.xml), so
@@ -88,6 +93,11 @@ function Database:GetDefaultSlots()
     return ns.DeepCopy(DEFAULT_SLOTS)
 end
 
+--- Returns true for a list with enough sectors to be a wheel.
+local function IsWheel(slots)
+    return type(slots) == "table" and #slots >= Database.MIN_SLOTS
+end
+
 function Database:OnInitialize()
     local db = _G.RolePingDB
     if type(db) ~= "table" then
@@ -100,21 +110,53 @@ function Database:OnInitialize()
     db.settings = ns.ApplyDefaults(type(db.settings) == "table" and db.settings or {}, DEFAULT_SETTINGS)
 
     local settings = db.settings
-    if type(settings.slots) ~= "table" or #settings.slots < self.MIN_SLOTS then
+    if not IsWheel(settings.slots) then
         settings.slots = self:GetDefaultSlots()
     end
 
+    if type(_G.RolePingCharDB) ~= "table" then
+        _G.RolePingCharDB = {}
+    end
+
     ns.db = db
+    ns.charDB = _G.RolePingCharDB
     ns.settings = settings
     ns:SetLocale(settings.locale)
 end
 
---- Restores every setting and the default wheel.
+--- Returns true when the character uses its own wheel, and not the one of the account.
+function Database:HasOwnSlots()
+    return ns.charDB.hasOwnSlots == true and IsWheel(ns.charDB.slots)
+end
+
+--- Returns the sectors of the wheel that the character uses, clockwise from the top.
+function Database:GetSlots()
+    return self:HasOwnSlots() and ns.charDB.slots or ns.settings.slots
+end
+
+--- Gives the character its own wheel, or goes back to the one of the account. The first time it starts as a copy of the
+--- one of the account, and later it is the one that the character left.
+function Database:SetOwnSlots(isOwn)
+    local charDB = ns.charDB
+    if isOwn and not IsWheel(charDB.slots) then
+        charDB.slots = ns.DeepCopy(ns.settings.slots)
+    end
+    charDB.hasOwnSlots = isOwn
+    ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
+end
+
+--- Restores every setting and the wheel that the character uses. The one of the account, which the other characters
+--- have, stays as it is while this one has its own.
 function Database:Reset()
-    local locale = ns.settings.locale
+    local locale, accountSlots = ns.settings.locale, ns.settings.slots
     wipe(ns.settings)
     ns.ApplyDefaults(ns.settings, DEFAULT_SETTINGS)
     ns.settings.locale = locale
-    ns.settings.slots = self:GetDefaultSlots()
+    if self:HasOwnSlots() then
+        ns.settings.slots = accountSlots
+        ns.charDB.slots = self:GetDefaultSlots()
+    else
+        ns.settings.slots = self:GetDefaultSlots()
+    end
     ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end
