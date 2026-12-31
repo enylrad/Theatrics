@@ -1,0 +1,104 @@
+local suite = ...
+local test, equal, game = suite.test, suite.equal, suite.game
+
+local SAVED = { defaultKeyTried = true }
+
+--- Logs in and returns the actions, with nothing in the chat.
+local function LoadActions()
+    local ns = suite.login(SAVED)
+    game.chat = {}
+    return ns.Actions, ns
+end
+
+local function RunCustom(text)
+    LoadActions():Run({ type = "custom", value = text })
+    return game.said[1]
+end
+
+test("an emote goes to the target of the player, or to nobody if they chose so", function()
+    local actions, ns = LoadActions()
+    actions:Run({ type = "emote", value = "BOW" })
+    ns.settings.useTarget = false
+    actions:Run({ type = "voice", value = "HELLO" })
+    equal(game.emotes, { { token = "BOW" }, { token = "HELLO", target = "none" } })
+end)
+
+test("a custom emote names the target", function()
+    game.target = "Tester"
+    equal(RunCustom("waves at %t. Hello, %t!"), { text = "waves at Tester. Hello, Tester!", chatType = "EMOTE" })
+end)
+
+test("a custom emote without a target names someone", function()
+    equal(RunCustom("waves at %t.").text, "waves at someone.")
+end)
+
+test("an empty custom emote sends nothing", function()
+    equal(RunCustom(""), nil)
+end)
+
+test("a command runs as typed, and what the player was writing stays", function()
+    local actions = LoadActions()
+    _G.ChatFrame1EditBox:SetText("half a sentence")
+    actions:Run({ type = "command", value = "/mountspecial" })
+    equal(game.typed, { "/mountspecial" })
+    equal(_G.ChatFrame1EditBox:GetText(), "half a sentence")
+end)
+
+test("a macro runs line by line, and tells once what only a button may run", function()
+    game.macros = { { name = "Greet", icon = 5, body = "#showtooltip\n/wave\n\n/cast Fireball\n/use Apple\nHello" } }
+    LoadActions():Run({ type = "macro", value = "Greet" })
+    equal(game.typed, { "/wave", "Hello" })
+    equal(#game.chat, 1)
+    assert(game.chat[1]:find("/cast, /use", 1, true), game.chat[1])
+end)
+
+test("a macro that was deleted is told", function()
+    LoadActions():Run({ type = "macro", value = "Gone" })
+    equal(#game.chat, 1)
+    assert(game.chat[1]:find("Gone", 1, true), game.chat[1])
+end)
+
+test("a sector shows its own name, or the one of what it does", function()
+    local actions = LoadActions()
+    equal(actions:GetLabel({ type = "emote", value = "BOW", label = "Greetings" }), "Greetings")
+    equal(actions:GetLabel({ type = "emote", value = "BOW", label = "" }), "Bow")
+    equal(actions:GetLabel({ type = "language", value = 6 }), "Dwarvish")
+    equal(actions:GetLabel({ type = "language", value = 99 }), "Unknown language")
+    equal(actions:GetLabel({ type = "custom", value = "" }), "(empty)")
+end)
+
+test("the sector that opens the picker shows the language in use", function()
+    equal(LoadActions():GetLabel({ type = "language", value = "choose" }), "Common")
+end)
+
+test("an icon that the client does not have is a question mark", function()
+    game.missingTextures["Interface\\Icons\\Nothing"] = true
+    local actions = LoadActions()
+    equal(
+        actions:GetIcon({ type = "emote", value = "BOW", icon = "Nothing" }),
+        "Interface\\Icons\\INV_Misc_QuestionMark"
+    )
+    equal(actions:GetIcon({ type = "emote", value = "PONDER" }), "Interface\\Icons\\INV_Misc_Book_09")
+end)
+
+test("a macro shows its own icon", function()
+    game.macros = { { name = "Greet", icon = 5, body = "/wave" } }
+    equal(LoadActions():GetIcon({ type = "macro", value = "Greet" }), 5)
+end)
+
+test("every emote and voice of the catalog has a name", function()
+    local actions = LoadActions()
+    for slotType, catalog in pairs({ emote = actions.EMOTES, voice = actions.VOICES }) do
+        for _, entry in ipairs(catalog) do
+            local name = actions:GetValueLabel(slotType, entry[1])
+            assert(not name:find("_", 1, true), name .. " has no text")
+        end
+    end
+end)
+
+test("the picker has the languages of the character, with the current one marked", function()
+    equal(LoadActions():GetLanguageSlots(), {
+        { type = "language", value = 7, label = "Common", current = true },
+        { type = "language", value = 6, label = "Dwarvish", current = false },
+    })
+end)
