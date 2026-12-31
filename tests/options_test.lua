@@ -29,7 +29,7 @@ test("each option of the page reads and changes the one of the addon", function(
         ["Opening"] = { "opening", "fade", "fade" },
         ["Show icons"] = { "showIcons", false, false },
         ["Show labels"] = { "showLabels", false, false },
-        ["Tell in the center what will happen"] = { "showDetails", false, false },
+        ["Details in the center"] = { "showDetails", false, false },
         ["Aim emotes at my target"] = { "useTarget", false, false },
         ["Remember the chat language"] = { "rememberLanguage", false, false },
         ["Addon language"] = { "locale", "esES", "esES" },
