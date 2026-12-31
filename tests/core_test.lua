@@ -21,24 +21,27 @@ test("the language that the player chose goes before the one of the client", fun
     equal(_G.BINDING_NAME_ROLEPING_WHEEL, "Abrir la rueda (mantener)")
 end)
 
-test("the commands open the options and the wheel, and help with anything else", function()
+test("the commands open the window, the options and the wheel, and help with anything else", function()
     local ns = suite.login({ defaultKeyTried = true })
     game.chat = {}
     local opened = {}
-    ns.Options = {
-        Open = function()
-            opened[#opened + 1] = "options"
-        end,
-    }
+    for _, name in ipairs({ "Window", "Options" }) do
+        ns[name] = {
+            Open = function()
+                opened[#opened + 1] = name
+            end,
+        }
+    end
     ns.Wheel = {
         Open = function(_, sticky)
             opened[#opened + 1] = sticky and "wheel that stays"
         end,
     }
     _G.SlashCmdList.ROLEPING("")
+    _G.SlashCmdList.ROLEPING("options")
     _G.SlashCmdList.ROLEPING(" OPEN ")
     _G.RolePing_OnAddonCompartmentClick()
-    equal(opened, { "options", "wheel that stays", "options" })
+    equal(opened, { "Window", "Options", "wheel that stays", "Window" })
     _G.SlashCmdList.ROLEPING("whatever")
-    equal(#game.chat, 5)
+    equal(#game.chat, 6)
 end)
