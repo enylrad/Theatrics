@@ -58,7 +58,7 @@ to try something**, and in the `docs/KNOWLEDGE.md` of the other addons of the ow
 
 | Fact | Proof | How it was tried | Not covered |
 | --- | --- | --- | --- |
-| The frame, the plaque and the side tab have the same names in both games, and each game draws its own | `Once` | Seen by the owner in Retail 12.1.7.71586 on 2026-12-31. OMW uses them in Forever | How the window of this addon looks in Forever |
+| The frame, the plaque (`UI-Character-Info-Title`) and the side tab have the same names in both games, and each game draws its own. The plaque is about 200 wide: stretched to 560, its ornaments look wrong, most of all in Retail | `Once` | Seen by the owner on 2026-12-31 in Retail 12.1.7.71586 and in Forever, whose build was not noted. The window does not use the plaque any more | |
 | `UI-Character-Info-General-BG` (the leather) and `UI-Character-Info-ScrollLine` are only in Forever. An atlas that a client does not have is drawn as nothing, without an error | `Once` | The window was transparent in Retail 12.1.7.71586 on 2026-12-31. The table `UiTextureAtlasMember` of that build does not have them, and the one of 1.60.2.71567 has them with `-c60` at the end | |
 | The source of Retail holds the files of Forever too, in the `Camelot` folders, so finding a name there does not say that Retail has it. The table `UiTextureAtlasMember` of the build does | `Solid` | The leather is only named in `Camelot/CharacterFrame.xml` of the branch `live` | |
 | A grid of the game (`CreateScrollBoxListGridView`) takes plain buttons once it is told the size of its cells, and only makes the ones that are seen | `Read` | Source: `ScrollBoxListView.lua` and `ScrollBoxBiaxalView.lua` say the same in both branches | How fast it is with every icon of the game |

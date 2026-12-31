@@ -1,10 +1,10 @@
 --[[----------------------------------------------------------------------------
     RolePing - Window
     Where the player makes the wheel: in a window of its own, and in a page of
-    the options of the game. Both hold the same contents. The plaque says whose
+    the options of the game. Both hold the same contents. The heading says whose
     wheel is being changed. A tab of the window changes the form of the sector for
-    the options, beside the same wheel. The frame, the plaque and the tabs are the
-    ones that the game draws.
+    the options, beside the same wheel. The frame and the tabs are the ones that the
+    game draws.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -21,13 +21,13 @@ local WIDTH, HEIGHT = 760, 506
 local SIDE_MARGIN = 20
 local CONTENTS_WIDTH = WIDTH - 2 * SIDE_MARGIN
 local CONTENTS_HEIGHT = HEIGHT - Theme.WINDOW_TOP - Theme.WINDOW_BOTTOM
-local PLAQUE_WIDTH, PLAQUE_HEIGHT = 560, 48
-local PLAQUE_TOP = 8
-local CHOICE_HEIGHT = 8 -- from the middle of the plaque to the one of the two choices
+local HEADING_WIDTH, HEADING_HEIGHT = 600, 48
+local HEADING_TOP = 8
+local CHOICE_HEIGHT = 10 -- from the middle of the heading to the one of the two choices
 local CHOICE_MARGIN = 5 -- between the circle of a choice and its text
 local CHOICES_GAP = 24
-local PLAQUE_HELP_HEIGHT = -10
-local WHEEL_TOP = 12 -- under the plaque
+local HEADING_HELP_HEIGHT = -8
+local WHEEL_TOP = 12 -- under the heading
 local WHEEL_HELP_TOP = 4 -- under the wheel
 local FORM_LEFT = 24 -- from the wheel
 local TABS_TOP, TAB_GAP = 40, 2
@@ -44,8 +44,8 @@ local RESTORE = "ROLEPING_RESTORE"
 -- Whose wheel it is
 --------------------------------------------------------------------------------
 
-local function CreateChoice(plaque, isOwn)
-    local choice = CreateFrame("CheckButton", nil, plaque, Theme.RADIO)
+local function CreateChoice(heading, isOwn)
+    local choice = CreateFrame("CheckButton", nil, heading, Theme.RADIO)
     choice.text:SetFontObject("GameFontHighlight")
     choice:SetScript("OnClick", function()
         Editor:SetOwn(isOwn)
@@ -54,37 +54,35 @@ local function CreateChoice(plaque, isOwn)
     return choice
 end
 
-local function CreatePlaque(parent)
-    local plaque = CreateFrame("Frame", nil, parent)
-    plaque:SetSize(PLAQUE_WIDTH, PLAQUE_HEIGHT)
-    plaque:SetPoint("TOP", 0, -PLAQUE_TOP)
-    local art = plaque:CreateTexture(nil, "BACKGROUND")
-    art:SetAtlas(Theme.PLAQUE)
-    art:SetAllPoints()
-    plaque.account, plaque.own = CreateChoice(plaque, false), CreateChoice(plaque, true)
-    plaque.title = Controls.CreateText(plaque, "GameFontHighlight", Theme.WHITE)
-    plaque.title:SetPoint("CENTER", 0, CHOICE_HEIGHT)
-    plaque.help = Controls.CreateText(plaque, "GameFontNormalSmall", Theme.MUTED_COLOR)
-    plaque.help:SetPoint("CENTER", 0, PLAQUE_HELP_HEIGHT)
-    return plaque
+local function CreateHeading(parent)
+    local heading = CreateFrame("Frame", nil, parent)
+    heading:SetSize(HEADING_WIDTH, HEADING_HEIGHT)
+    heading:SetPoint("TOP", 0, -HEADING_TOP)
+    Controls.AddUnderline(heading)
+    heading.account, heading.own = CreateChoice(heading, false), CreateChoice(heading, true)
+    heading.title = Controls.CreateText(heading, "GameFontHighlight", Theme.WHITE)
+    heading.title:SetPoint("CENTER", 0, CHOICE_HEIGHT)
+    heading.help = Controls.CreateText(heading, "GameFontNormalSmall", Theme.MUTED_COLOR)
+    heading.help:SetPoint("CENTER", 0, HEADING_HELP_HEIGHT)
+    return heading
 end
 
-local function RefreshPlaque(plaque, hasOptions)
-    plaque.account:SetShown(not hasOptions)
-    plaque.own:SetShown(not hasOptions)
-    plaque.title:SetShown(hasOptions)
+local function RefreshHeading(heading, hasOptions)
+    heading.account:SetShown(not hasOptions)
+    heading.own:SetShown(not hasOptions)
+    heading.title:SetShown(hasOptions)
     if hasOptions then
-        plaque.title:SetText(L["TAB_OPTIONS"])
-        plaque.help:SetText(L["WINDOW_OPTIONS_HELP"])
+        heading.title:SetText(L["TAB_OPTIONS"])
+        heading.help:SetText(L["WINDOW_OPTIONS_HELP"])
         return
     end
     local isOwn = Database:HasOwnSlots()
-    local account, own = plaque.account, plaque.own
+    local account, own = heading.account, heading.own
     account.text:SetText(L["WINDOW_ACCOUNT"])
     own.text:SetText(L["WINDOW_OWN"]:format((UnitName("player"))))
     account:SetChecked(not isOwn)
     own:SetChecked(isOwn)
-    plaque.help:SetText(isOwn and L["WINDOW_OWN_HELP"] or L["WINDOW_ACCOUNT_HELP"])
+    heading.help:SetText(isOwn and L["WINDOW_OWN_HELP"] or L["WINDOW_ACCOUNT_HELP"])
 
     -- The two are centered together, with their texts, and a click on a text is one on its circle.
     local circle = account:GetWidth() + CHOICE_MARGIN
@@ -92,8 +90,8 @@ local function RefreshPlaque(plaque, hasOptions)
     local width = circle + accountWidth + CHOICES_GAP + circle + ownWidth
     account:SetHitRectInsets(0, -CHOICE_MARGIN - accountWidth, 0, 0)
     own:SetHitRectInsets(0, -CHOICE_MARGIN - ownWidth, 0, 0)
-    account:SetPoint("LEFT", plaque, "CENTER", -width / 2, CHOICE_HEIGHT)
-    own:SetPoint("LEFT", plaque, "CENTER", -width / 2 + circle + accountWidth + CHOICES_GAP, CHOICE_HEIGHT)
+    account:SetPoint("LEFT", heading, "CENTER", -width / 2, CHOICE_HEIGHT)
+    own:SetPoint("LEFT", heading, "CENTER", -width / 2 + circle + accountWidth + CHOICES_GAP, CHOICE_HEIGHT)
 end
 
 --------------------------------------------------------------------------------
@@ -146,9 +144,9 @@ function Contents.Create(parent)
     frame:SetSize(CONTENTS_WIDTH, CONTENTS_HEIGHT)
     self.frame = frame
 
-    self.plaque = CreatePlaque(frame)
+    self.heading = CreateHeading(frame)
     self.wheel = ns.WheelEditor.Create(frame)
-    self.wheel.frame:SetPoint("TOPLEFT", 0, -(PLAQUE_TOP + PLAQUE_HEIGHT + WHEEL_TOP))
+    self.wheel.frame:SetPoint("TOPLEFT", 0, -(HEADING_TOP + HEADING_HEIGHT + WHEEL_TOP))
     self.wheelHelp = Controls.CreateText(frame, "GameFontNormalSmall", Theme.MUTED_COLOR)
     self.wheelHelp:SetWidth(ns.WheelEditor.SIZE)
     self.wheelHelp:SetWordWrap(true)
@@ -183,7 +181,7 @@ function Contents:ShowOptions(hasOptions)
 end
 
 function Contents:Refresh()
-    RefreshPlaque(self.plaque, self.hasOptions)
+    RefreshHeading(self.heading, self.hasOptions)
     self.wheel:Refresh()
     self.wheelHelp:SetText(self.hasOptions and L["PREVIEW_HELP"] or L["EDIT_HELP"])
     if self.hasOptions then

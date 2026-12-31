@@ -37,6 +37,10 @@ local function NewWidget(kind, parent)
     return widget
 end
 
+function _G.CreateColor(...)
+    return { ... }
+end
+
 -- What only changes how something looks.
 for _, name in ipairs({
     "AddMaskTexture",
@@ -48,6 +52,7 @@ for _, name in ipairs({
     "SetFontObject",
     "SetFrameLevel",
     "SetFrameStrata",
+    "SetGradient",
     "SetHorizTile",
     "SetHitRectInsets",
     "SetJustifyH",

@@ -25,7 +25,7 @@ globals = {
 -- What the addon reads from the game. A name that is not here is a typo or a global by accident: add an API to
 -- this list in the commit that starts using it, in alphabetical order.
 read_globals = {
-    "CANCEL", "C_AddOns", "C_ChatInfo", "C_EventUtils", "C_Texture", "C_Timer", "CreateAndInitFromMixin",
+    "CANCEL", "C_AddOns", "C_ChatInfo", "C_EventUtils", "C_Texture", "C_Timer", "CreateAndInitFromMixin", "CreateColor",
     "CreateDataProvider", "CreateFrame", "CreateIndexRangeDataProvider", "CreateScrollBoxListGridView",
     "CreateSettingsButtonInitializer", "CreateSettingsListSectionHeaderInitializer", "DEFAULT_CHAT_FRAME",
     "GameTooltip", "GameTooltip_Hide", "GetBindingAction", "GetBindingKey", "GetBindingText", "GetBuildInfo",

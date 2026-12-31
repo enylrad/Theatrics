@@ -55,6 +55,23 @@ function Controls.AddDivider(frame)
     divider:SetHeight(DIVIDER_HEIGHT)
 end
 
+--- Draws a line along the bottom of a frame, which fades to both sides.
+function Controls.AddUnderline(frame)
+    local red, green, blue = unpack(Theme.UNDERLINE_COLOR)
+    local clear, solid = CreateColor(red, green, blue, 0), CreateColor(red, green, blue, 1)
+    local left, right = frame:CreateTexture(nil, "ARTWORK"), frame:CreateTexture(nil, "ARTWORK")
+    left:SetPoint("BOTTOMLEFT")
+    left:SetPoint("BOTTOMRIGHT", frame, "BOTTOM")
+    right:SetPoint("BOTTOMLEFT", frame, "BOTTOM")
+    right:SetPoint("BOTTOMRIGHT")
+    for _, half in ipairs({ left, right }) do
+        half:SetColorTexture(unpack(Theme.WHITE))
+        half:SetHeight(DIVIDER_HEIGHT)
+    end
+    left:SetGradient("HORIZONTAL", clear, solid)
+    right:SetGradient("HORIZONTAL", solid, clear)
+end
+
 --- Creates a red button. Its text is given by SetButtonText.
 function Controls.CreateButton(parent, onClick)
     local button = CreateFrame("Button", nil, parent, Theme.BUTTON)
