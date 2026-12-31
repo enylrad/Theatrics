@@ -42,7 +42,7 @@ Commands and macros run what any addon may run. Protected commands (`/cast`, `/u
 - **Wheel size**, **show icons**, **show labels** and **aim emotes at my target**.
 - **Remember the chat language**: the game resets it to your default language on login, /reload and some loading screens; RolePing restores the last one per character. With totalRP3 loaded both addons share the same language.
 - **Sectors**: type, action, optional label and icon (click the icon), reorder, add or remove.
-- **Addon language**: game language, English or Spanish.
+- **Addon language**: game language, English, Spanish, French, German, Portuguese or Italian.
 
 ## Commands
 
