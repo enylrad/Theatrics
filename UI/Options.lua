@@ -252,39 +252,12 @@ local function TypeOptions()
     return options
 end
 
-local function CatalogOptions(catalog, slotType)
-    local options = {}
-    for _, entry in ipairs(catalog) do
-        options[#options + 1] = { value = entry[1], label = Actions:GetValueLabel(slotType, entry[1]) }
-    end
-    table.sort(options, function(a, b)
-        return a.label < b.label
-    end)
-    return options
-end
-
 local function ValueOptions(slotType)
-    if slotType == "emote" then
-        return CatalogOptions(Actions.EMOTES, "emote")
-    elseif slotType == "voice" then
-        return CatalogOptions(Actions.VOICES, "voice")
-    elseif slotType == "language" then
-        local options = { { value = Actions.LANGUAGE_CHOOSER, label = L["LANGUAGE_CHOOSE"] } }
-        for _, language in ipairs(ns.Compat.GetKnownLanguages()) do
-            options[#options + 1] = { value = language.id, label = language.name }
-        end
-        return options
-    elseif slotType == "macro" then
-        local options = {}
-        for _, name in ipairs(ns.Compat.GetMacroNames()) do
-            options[#options + 1] = { value = name, label = name }
-        end
-        if #options == 0 then
-            options[1] = { value = "", label = L["MACRO_NONE"] }
-        end
-        return options
+    local options = Actions:GetChoices(slotType) or {}
+    if #options == 0 then
+        options[1] = { value = "", label = L["MACRO_NONE"] }
     end
-    return {}
+    return options
 end
 
 -- Slot types edited as free text, with the hint shown while empty.

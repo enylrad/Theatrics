@@ -148,6 +148,26 @@ function Database:SetOwnSlots(isOwn)
     ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end
 
+--- Returns a copy of the two wheels and of which one the character uses, for PutWheels.
+function Database:CopyWheels()
+    local charDB = ns.charDB
+    return ns.DeepCopy({ account = ns.settings.slots, own = charDB.slots, hasOwn = charDB.hasOwnSlots })
+end
+
+--- Puts back the wheels of a copy. Whoever calls it sends the message.
+function Database:PutWheels(copy)
+    ns.settings.slots, ns.charDB.slots, ns.charDB.hasOwnSlots = copy.account, copy.own, copy.hasOwn
+end
+
+--- Restores the wheel that the character uses, and nothing else. Whoever calls it sends the message.
+function Database:ResetSlots()
+    if self:HasOwnSlots() then
+        ns.charDB.slots = self:GetDefaultSlots()
+    else
+        ns.settings.slots = self:GetDefaultSlots()
+    end
+end
+
 --- Restores every setting and the wheel that the character uses. The one of the account, which the other characters
 --- have, stays as it is while this one has its own.
 function Database:Reset()
@@ -155,11 +175,7 @@ function Database:Reset()
     wipe(ns.settings)
     ns.ApplyDefaults(ns.settings, DEFAULT_SETTINGS)
     ns.settings.locale = locale
-    if self:HasOwnSlots() then
-        ns.settings.slots = accountSlots
-        ns.charDB.slots = self:GetDefaultSlots()
-    else
-        ns.settings.slots = self:GetDefaultSlots()
-    end
+    ns.settings.slots = accountSlots
+    self:ResetSlots()
     ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
 end

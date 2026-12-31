@@ -127,6 +127,7 @@ end)
 ns.MESSAGES = setmetatable({
     SETTINGS_CHANGED = "RP_SETTINGS_CHANGED",
     LOCALE_CHANGED = "RP_LOCALE_CHANGED", -- code of the language
+    EDITOR_CHANGED = "RP_EDITOR_CHANGED", -- another sector is selected
 }, {
     __index = function(_, name)
         error("unknown message: " .. tostring(name), 2)
@@ -188,6 +189,33 @@ end
 function ns.Round(value, decimals)
     local factor = 10 ^ (decimals or 0)
     return math.floor(value * factor + 0.5) / factor
+end
+
+-- The letters that a player writes without their mark when looking for something, by the letter that they are.
+local MARKED_LETTERS = {
+    a = "àáâãäåÀÁÂÃÄÅ",
+    c = "çÇ",
+    e = "èéêëÈÉÊË",
+    i = "ìíîïÌÍÎÏ",
+    n = "ñÑ",
+    o = "òóôõöÒÓÔÕÖ",
+    u = "ùúûüÙÚÛÜ",
+    y = "ýÿÝ",
+    oe = "œŒ",
+    ae = "æÆ",
+    ss = "ß",
+}
+local MARKED_LETTER = "[\194-\244][\128-\191]+" -- in UTF-8, a letter of more than one byte
+local plainLetters = {}
+for plain, marked in pairs(MARKED_LETTERS) do
+    for letter in marked:gmatch(MARKED_LETTER) do
+        plainLetters[letter] = plain
+    end
+end
+
+--- Returns a text in lower case and without marks, to look for it and to put it in order.
+function ns.Fold(text)
+    return (text:gsub(MARKED_LETTER, plainLetters):lower())
 end
 
 --- Recursively fills missing keys of `target` with copies of `defaults`.

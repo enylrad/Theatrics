@@ -251,6 +251,55 @@ function Actions:GetLanguageSlots()
 end
 
 --------------------------------------------------------------------------------
+-- What a sector can do
+--------------------------------------------------------------------------------
+
+--- Returns the actions of a list of emotes, in the order of their names.
+local function ListCatalog(catalog, slotType)
+    local choices = {}
+    for i, entry in ipairs(catalog) do
+        choices[i] = { value = entry[1], label = Actions:GetValueLabel(slotType, entry[1]) }
+    end
+    table.sort(choices, function(a, b)
+        return ns.Fold(a.label) < ns.Fold(b.label)
+    end)
+    return choices
+end
+
+--- Returns what a sector of a type can do, as { value, label }, or nil if the player writes it.
+--- @param search string|nil only what has this in its name, whatever its capitals and its accents
+function Actions:GetChoices(slotType, search)
+    local choices = {}
+    if slotType == "emote" then
+        choices = ListCatalog(self.EMOTES, slotType)
+    elseif slotType == "voice" then
+        choices = ListCatalog(self.VOICES, slotType)
+    elseif slotType == "language" then
+        choices[1] = { value = self.LANGUAGE_CHOOSER, label = L["LANGUAGE_CHOOSE"] }
+        for _, language in ipairs(Compat.GetKnownLanguages()) do
+            choices[#choices + 1] = { value = language.id, label = language.name }
+        end
+    elseif slotType == "macro" then
+        for i, name in ipairs(Compat.GetMacroNames()) do
+            choices[i] = { value = name, label = name }
+        end
+    else
+        return nil
+    end
+    local wanted = ns.Fold(strtrim(search or ""))
+    if wanted == "" then
+        return choices
+    end
+    local found = {}
+    for _, choice in ipairs(choices) do
+        if ns.Fold(choice.label):find(wanted, 1, true) then
+            found[#found + 1] = choice
+        end
+    end
+    return found
+end
+
+--------------------------------------------------------------------------------
 -- Execution
 --------------------------------------------------------------------------------
 
