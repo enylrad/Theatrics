@@ -67,6 +67,15 @@ test("a sector shows its own name, or the one of what it does", function()
     equal(actions:GetLabel({ type = "custom", value = "" }), "(empty)")
 end)
 
+test("a long text of the player is cut between letters", function()
+    local actions = LoadActions()
+    equal(
+        actions:GetLabel({ type = "custom", value = "ñññññññññññññññññ!" }),
+        "ñññññññññññññññññ!"
+    )
+    equal(actions:GetLabel({ type = "custom", value = "saluda con pasión a todos" }), "saluda con pasió...")
+end)
+
 test("the sector that opens the picker shows the language in use", function()
     equal(LoadActions():GetLabel({ type = "language", value = "choose" }), "Common")
 end)

@@ -148,6 +148,24 @@ local function ResolveIcon(path)
     return cached
 end
 
+-- The longest text of a sector that is shown whole, and how much of a longer one is. In letters.
+local MAX_TEXT_LENGTH = 18
+local SHORTENED_LENGTH = 16
+
+local LETTER = "[%z\1-\127\194-\244][\128-\191]*" -- one letter of UTF-8, which takes from one to four bytes
+
+--- Returns a text cut to fit in a sector. The cut never leaves half a letter.
+local function Shorten(text)
+    local letters = {}
+    for letter in text:gmatch(LETTER) do
+        letters[#letters + 1] = letter
+    end
+    if #letters <= MAX_TEXT_LENGTH then
+        return text
+    end
+    return table.concat(letters, "", 1, SHORTENED_LENGTH) .. "..."
+end
+
 --- Default label of a catalog value, ignoring the custom label of the slot.
 function Actions:GetValueLabel(slotType, value)
     if slotType == "emote" then
@@ -162,10 +180,7 @@ function Actions:GetValueLabel(slotType, value)
     elseif slotType == "macro" then
         return (value and value ~= "") and value or L["MACRO_NONE"]
     end
-    local text = tostring(value or "")
-    if #text > 18 then
-        text = text:sub(1, 16) .. "..."
-    end
+    local text = Shorten(tostring(value or ""))
     return text ~= "" and text or L["CUSTOM_EMPTY"]
 end
 
