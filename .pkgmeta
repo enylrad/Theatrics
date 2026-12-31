@@ -9,9 +9,14 @@ ignore:
   - tools
   - tooling
   - tests
+  - docs
   - README.md
+  - CLAUDE.md
+  - AGENTS.md
+  - CONTRIBUTING.md
   - package.json
   - package-lock.json
   - stylua.toml
   - .gitattributes
   - .gitignore
+  - .github
