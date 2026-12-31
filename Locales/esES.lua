@@ -37,9 +37,19 @@ ns.Locales.esES = {
     CUSTOM_FAILED = "no se ha podido enviar el emote ahora mismo.",
 
     -- Window
+    TAB_WHEEL = "Rueda",
+    TAB_OPTIONS = "Opciones",
+    WINDOW_ACCOUNT = "Rueda de la cuenta",
+    WINDOW_OWN = "Solo de %s",
+    WINDOW_ACCOUNT_HELP = "La usan todos los personajes que no tienen una propia.",
+    WINDOW_OWN_HELP = "Los demás personajes no notan estos cambios.",
     EDIT_ADD = "+ Añadir",
     EDIT_FULL = "Completa",
     EDIT_COUNT = "%d de %d",
+    EDIT_HELP = "Haz clic en un sector para cambiarlo. Arrástralo sobre otro para intercambiarlos.",
+    UNDO = "Deshacer",
+    RESTORE = "Restaurar la rueda",
+    RESTORE_CONFIRM = "¿Volver a la rueda del principio? Pierdes los sectores de esta, a no ser que lo deshagas.",
 
     -- Options
     OPTIONS_SUBTITLE = "Mantén la tecla, apunta con el ratón hacia un sector y suéltala. Suelta sobre el centro para cancelar. Una pulsación rápida deja la rueda abierta para elegir con un clic.",

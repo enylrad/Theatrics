@@ -13,9 +13,14 @@
 local MAINLINE_PROJECT = 1
 
 local FLAVORS = {
-    Retail = { interface = 120100, name = "retail" },
+    Retail = {
+        interface = 120100,
+        name = "retail",
+        -- Art that only the other one has.
+        missingAtlases = { ["UI-Character-Info-General-BG"] = true, ["UI-Character-Info-ScrollLine"] = true },
+    },
     -- It says it is the mainline project, with a build of 1.x.
-    Forever = { interface = 16001, name = "forever" },
+    Forever = { interface = 16001, name = "forever", missingAtlases = {} },
 }
 local flavor = assert(FLAVORS[...], "unknown flavor")
 
@@ -158,6 +163,9 @@ function _G.issecretvalue(value)
 end
 
 function _G.UnitName(unit)
+    if unit == "player" then
+        return "Elowen"
+    end
     return unit == "target" and game.target or nil
 end
 
@@ -234,6 +242,16 @@ end
 function _G.GetDefaultLanguage()
     return game.languages[1].name, game.languages[1].id
 end
+
+--------------------------------------------------------------------------------
+-- Art
+--------------------------------------------------------------------------------
+
+_G.C_Texture = {
+    GetAtlasInfo = function(name)
+        return not flavor.missingAtlases[name] and {} or nil
+    end,
+}
 
 --------------------------------------------------------------------------------
 -- Key bindings

@@ -10,7 +10,28 @@ local _, ns = ...
 local MEDIA = [[Interface\AddOns\RolePing\Media\]]
 
 ns.Theme = {
+    -- Pieces of the game for the window, by the names that the game has for them, so that each game draws its own.
+    WINDOW = "DefaultPanelBaseTemplate", -- the frame and the bar with the title
+    CLOSE_BUTTON = "UIPanelCloseButtonNoScripts",
+    TAB = "LargeSideTabButtonTemplate", -- at the right of a window
+    BUTTON = "UIPanelButtonTemplate", -- the red one
+    RADIO = "UIRadioButtonTemplate",
+    LEATHER = "UI-Character-Info-General-BG", -- what is behind the window. Only Forever has it
+    ROCK = [[Interface\FrameGeneral\UI-Background-Rock]], -- what the windows of Retail have there, a tile
+    PLAQUE = "UI-Character-Info-Title", -- the heading of the window
+    DIVIDER = "UI-Character-Info-ScrollLine", -- only Forever has it
+    DIVIDER_COLOR = { 0.45, 0.36, 0.2 }, -- of a plain line, where there is no divider
+    WHEEL_ICON = [[Interface\Icons\Spell_Misc_EmotionHappy]], -- the one of the addon
+    OPTIONS_ICON = [[Interface\Icons\INV_Misc_Gear_01]],
+
+    -- What the frame of a window leaves for the rest, in from each side.
+    WINDOW_LEFT = 6,
+    WINDOW_RIGHT = 2,
+    WINDOW_TOP = 21,
+    WINDOW_BOTTOM = 2,
+
     GOLD = { 1, 0.82, 0 },
+    WHITE = { 1, 1, 1 },
 
     -- Measures of the wheel, before the size that the player chose.
     OUTER = 160, -- radius of the sectors

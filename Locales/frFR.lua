@@ -37,9 +37,19 @@ ns.Locales.frFR = {
     CUSTOM_FAILED = "impossible d'envoyer l'emote pour le moment.",
 
     -- Window
+    TAB_WHEEL = "Roue",
+    TAB_OPTIONS = "Options",
+    WINDOW_ACCOUNT = "Roue du compte",
+    WINDOW_OWN = "Seulement %s",
+    WINDOW_ACCOUNT_HELP = "Tous les personnages sans roue à eux l'utilisent.",
+    WINDOW_OWN_HELP = "Les autres personnages ne voient pas ces changements.",
     EDIT_ADD = "+ Ajouter",
     EDIT_FULL = "Complète",
     EDIT_COUNT = "%d sur %d",
+    EDIT_HELP = "Cliquez sur un secteur pour le modifier. Glissez-le sur un autre pour les échanger.",
+    UNDO = "Annuler",
+    RESTORE = "Rétablir la roue",
+    RESTORE_CONFIRM = "Revenir à la roue du début ? Les secteurs de celle-ci sont perdus, sauf si vous annulez.",
 
     -- Options
     OPTIONS_SUBTITLE = "Maintenez la touche, pointez la souris vers un secteur et relâchez. Relâchez au centre pour annuler. Un appui bref laisse la roue ouverte pour choisir d'un clic.",

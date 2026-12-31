@@ -11,6 +11,7 @@
 local game = ...
 
 local FRAME_SECONDS = 1 / 60
+local BUTTONS = { Button = true, CheckButton = true }
 
 game.screen = { width = 1600, height = 900 }
 game.mouse = { x = 800, y = 450 }
@@ -45,21 +46,58 @@ for _, name in ipairs({
     "SetFontObject",
     "SetFrameLevel",
     "SetFrameStrata",
+    "SetHitRectInsets",
+    "SetHorizTile",
     "SetMaxLines",
+    "SetMovable",
     "SetRotation",
     "SetTextColor",
     "SetTexCoord",
     "SetTexture",
+    "SetVertTile",
     "SetWordWrap",
 }) do
     methods[name] = function() end
 end
 
-function _G.CreateFrame(kind, name, parent)
+-- The client draws nothing for art that it does not have, and says nothing. Here it is a fault.
+function methods.SetAtlas(_, atlas)
+    assert(C_Texture.GetAtlasInfo(atlas), "this game does not have the art " .. tostring(atlas))
+end
+
+-- What the templates of the game bring with them, for those whose pieces the addon uses.
+local templates = {}
+
+function _G.CreateFrame(kind, name, parent, template)
     local frame = NewWidget(kind, parent)
     frame.name = name
     frame.listener = createListener()
+    if templates[template] then
+        templates[template](frame)
+    end
     return frame
+end
+
+function templates.DefaultPanelBaseTemplate(frame)
+    frame.TitleContainer = { TitleText = frame:CreateFontString() }
+end
+
+function templates.LargeSideTabButtonTemplate(tab)
+    tab.Icon = tab:CreateTexture()
+    function tab.SetFillToInterior() end
+    function tab.SetCustomOnMouseUpHandler(_, handler)
+        tab.scripts.OnMouseUp = handler
+    end
+    function tab.SetChecked(_, isChecked)
+        assert(type(isChecked) == "boolean", "SetChecked takes true or false")
+        tab.isChecked = isChecked
+    end
+end
+
+function templates.UIRadioButtonTemplate(button)
+    button:SetSize(16, 16)
+    button.text = button:CreateFontString()
+    button.text:SetPoint("LEFT", button, "RIGHT", 5, 0)
 end
 
 function methods.CreateTexture(self)
@@ -69,6 +107,19 @@ methods.CreateMaskTexture = methods.CreateTexture
 
 function methods.CreateFontString(self)
     return NewWidget("FontString", self)
+end
+
+function methods.SetEnabled(self, isEnabled)
+    self.isDisabled = not isEnabled
+end
+
+function methods.SetChecked(self, isChecked)
+    self.isChecked = isChecked
+end
+
+function methods.RegisterForDrag(self, button)
+    assert(button == "LeftButton", "only the left button drags")
+    self.canDrag = true
 end
 
 function methods.EnableMouse(self, takesMouse)
@@ -137,7 +188,17 @@ end
 local LETTER_WIDTH, LINE_HEIGHT = 6, 12
 
 function methods.SetText(self, text)
+    if self.kind == "Button" then
+        self.caption = self.caption or self:CreateFontString()
+        self.caption:SetPoint("CENTER")
+        self.caption:SetText(text)
+        return
+    end
     self.text = text
+end
+
+function methods.GetTextWidth(self)
+    return self.caption:GetStringWidth()
 end
 
 function methods.GetStringWidth(self)
@@ -169,6 +230,10 @@ end
 
 function methods.SetWidth(self, width)
     self.width = width
+end
+
+function methods.SetHeight(self, height)
+    self.height = height
 end
 
 function methods.SetScale(self, scale)
@@ -211,6 +276,11 @@ function methods.SetAllPoints(self, region)
     self:ClearAllPoints()
     self:SetPoint("TOPLEFT", region or self.parent, "TOPLEFT")
     self:SetPoint("BOTTOMRIGHT", region or self.parent, "BOTTOMRIGHT")
+end
+
+function methods.GetPoint(self, index)
+    local anchor = self.points[index]
+    return anchor.point, anchor.to, anchor.toPoint, anchor.x, anchor.y
 end
 
 --- Returns how far along a side a point is, from 0 to 1.
@@ -283,6 +353,19 @@ end
 _G.UIParent = _G.CreateFrame("Frame", "UIParent")
 _G.UISpecialFrames = {}
 _G.StaticPopupDialogs = {}
+_G.CANCEL = "Cancel"
+
+--- Shows one of the windows that ask something, kept in game.popup until it is answered.
+function _G.StaticPopup_Show(which)
+    game.popup = assert(_G.StaticPopupDialogs[which], "there is no such window")
+end
+
+function _G.StaticPopup_Hide(which)
+    if game.popup == _G.StaticPopupDialogs[which] then
+        game.popup = nil
+    end
+end
+
 _G.tinsert = table.insert
 
 function _G.GetCursorPosition()
@@ -313,7 +396,7 @@ function game.moveMouse(x, y)
 end
 
 local function CanClick(widget)
-    return IsVisible(widget) and widget.takesMouse
+    return IsVisible(widget) and (widget.takesMouse or BUTTONS[widget.kind]) and not widget.isDisabled
 end
 
 --- Clicks a frame.
@@ -322,6 +405,10 @@ function game.click(frame, button)
     assert(CanClick(frame), "nobody can click that")
     Run(frame, "OnMouseDown", button)
     Run(frame, "OnMouseUp", button, true)
+    if frame.kind == "CheckButton" then
+        frame:SetChecked(not frame.isChecked)
+    end
+    Run(frame, "OnClick", button)
 end
 
 --- Presses the mouse where it is, takes it somewhere else and lets it go there.
@@ -330,4 +417,15 @@ function game.drag(frame, x, y)
     Run(frame, "OnMouseDown", "LeftButton")
     game.moveMouse(x, y)
     Run(frame, "OnMouseUp", "LeftButton", true)
+end
+
+--- Clicks the button that has a text.
+function game.clickText(text)
+    for _, widget in ipairs(widgets) do
+        local caption = rawget(widget, "caption") or rawget(widget, "text")
+        if BUTTONS[widget.kind] and type(caption) == "table" and caption.text == text and IsVisible(widget) then
+            return game.click(widget)
+        end
+    end
+    error("no button says " .. text, 2)
 end
