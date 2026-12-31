@@ -39,7 +39,7 @@ if (-not $versionLine) {
 $version = ($versionLine -replace '^## Version:\s*', '').Trim()
 
 # Top-level entries that never ship, apart from the ones that start with a dot.
-$excluded = @("node_modules", "tools", "tooling", "README.md", "package.json", "package-lock.json", "stylua.toml")
+$excluded = @("node_modules", "tools", "tooling", "tests", "README.md", "package.json", "package-lock.json", "stylua.toml")
 
 $zipPath = Join-Path $OutDir "$addonName-$version.zip"
 if (Test-Path $zipPath) {
