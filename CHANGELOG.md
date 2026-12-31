@@ -4,6 +4,18 @@ All notable changes to RolePing are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.1] - 2026-10-05
+
+### Changed
+
+- RolePing is now free software under the LGPL-3.0 license.
+
+## [0.2.1] - 2026-10-05 (Español)
+
+### Cambiado
+
+- RolePing es ahora software libre, con la licencia LGPL-3.0.
+
 ## [0.2.0] - 2026-10-03
 
 ### Added
@@ -97,5 +109,6 @@ Primera versión.
 - Traducción al inglés y al español.
 - Soporte para World of Warcraft retail (Midnight) y WoW: Forever.
 
+[0.2.1]: https://github.com/enylrad/RolePing/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/enylrad/RolePing/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/enylrad/RolePing/releases/tag/v0.1.0

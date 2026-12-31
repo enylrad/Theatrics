@@ -7,7 +7,10 @@ manual-changelog:
 
 ignore:
   - tools
+  - tooling
   - README.md
+  - package.json
+  - package-lock.json
   - stylua.toml
   - .gitattributes
   - .gitignore
