@@ -33,7 +33,7 @@ end)
 local function PrintHelp()
     local L = ns.L
     ns:Print(L["HELP_HEADER"])
-    for _, line in ipairs({ "HELP_OPTIONS", "HELP_OPEN", "HELP_RESET", "HELP_HELP" }) do
+    for _, line in ipairs({ "HELP_WHEEL", "HELP_OPTIONS", "HELP_OPEN", "HELP_RESET", "HELP_HELP" }) do
         DEFAULT_CHAT_FRAME:AddMessage("  " .. L[line])
     end
 end
@@ -42,7 +42,9 @@ SLASH_ROLEPING1 = "/roleping"
 SLASH_ROLEPING2 = "/rp"
 SlashCmdList.ROLEPING = function(input)
     local command = strtrim(input or ""):lower()
-    if command == "" or command == "options" or command == "config" then
+    if command == "" then
+        ns.Window:Open()
+    elseif command == "options" or command == "config" then
         ns.Options:Open()
     elseif command == "open" then
         ns.Wheel:Open(true)
@@ -59,5 +61,5 @@ end
 --------------------------------------------------------------------------------
 
 function RolePing_OnAddonCompartmentClick()
-    ns.Options:Open()
+    ns.Window:Open()
 end

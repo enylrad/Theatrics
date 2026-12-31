@@ -27,12 +27,24 @@ press Escape to close it. Holding the key again over the open wheel works like s
 
 The wheel holds 4 to 12 sectors, laid out from the top, clockwise.
 
+## Making your wheel
+
+`/rp`, or RolePing in the addons menu of the minimap, opens a window with your wheel:
+
+- Click a sector to change it: its type, its action, its icon and its name. Actions are found by typing a part of their
+  name, with or without accents.
+- Drag a sector onto another one to swap them. Click the center to add one.
+- For a custom emote, the window shows the text that others will read.
+- **Wheel of the account** or **only for this character**: every character shares the wheel of the account until you
+  give one its own. It starts as a copy, and it is kept if you go back to the one of the account.
+- **Undo** takes back each change, one by one, until you log out. Restoring the wheel asks first.
+
 Commands and macros run what any addon may run. Protected commands (`/cast`, `/use`,
 `/target`, `/click`...) only work from action buttons, so they are skipped with a warning.
 
 ## Options
 
-`/rp` (or Game Menu → Options → AddOns → RolePing):
+`/rp options`, the lower tab of the window (or Game Menu → Options → AddOns → RolePing):
 
 - **Wheel key**: left click and press a key or an extra mouse button, then confirm; the
   confirmation warns when the key is already used by another action. Right click clears it.
@@ -44,16 +56,14 @@ Commands and macros run what any addon may run. Protected commands (`/cast`, `/u
 - **Look of the wheel**: Forever, with worn metal and leather, like the game, or light, without a disc behind the icons.
 - **Tell in the center what will happen**: who an emote goes to, or the exact text that will be sent.
 - **Opening**: the wheel grows, unfolds or only appears.
-- **This character has its own wheel**: every character shares the wheel of the account until you check it. The own one
-  starts as a copy, and it is kept if you go back to the one of the account.
-- **Sectors**: type, action, optional label and icon (click the icon), reorder, add or remove.
 - **Addon language**: game language, English, Spanish, French, German, Portuguese or Italian.
 
 ## Commands
 
 | Command | Description |
 | --- | --- |
-| `/rp` | Open the options. |
+| `/rp` | Make your wheel. |
+| `/rp options` | Open the options. |
 | `/rp open` | Open the wheel under the cursor. |
 | `/rp reset` | Restore the options and the wheel that this character uses. |
 | `/rp help` | List the commands. |
