@@ -69,8 +69,8 @@ ns.Locales.enUS = {
     -- Options
     OPTIONS_SUBTITLE = "Hold the key, point the mouse towards a sector and release it. Release over the center to cancel. A quick tap keeps the wheel open so you can click instead.",
     OPT_KEY = "Wheel key",
-    OPT_KEY_HELP = "Left click and press a key or an extra mouse button. Right click clears it.",
-    KEY_PRESS = "Press a key...",
+    KEY_PROMPT = "Press the key that will open the wheel, or an extra button of the mouse. Escape leaves it as it is.",
+    KEY_REMOVE = "Remove the key",
     KEY_NOT_BOUND = "Not bound",
     KEY_COMBAT = "key bindings cannot be changed in combat.",
     KEY_BOUND = "the wheel now opens with |cffffd200%s|r.",

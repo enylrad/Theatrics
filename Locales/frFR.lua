@@ -69,8 +69,8 @@ ns.Locales.frFR = {
     -- Options
     OPTIONS_SUBTITLE = "Maintenez la touche, pointez la souris vers un secteur et relâchez. Relâchez au centre pour annuler. Un appui bref laisse la roue ouverte pour choisir d'un clic.",
     OPT_KEY = "Touche de la roue",
-    OPT_KEY_HELP = "Clic gauche, puis une touche ou un bouton supplémentaire de la souris. Clic droit pour l'effacer.",
-    KEY_PRESS = "Appuyez sur une touche...",
+    KEY_PROMPT = "Appuyez sur la touche qui ouvrira la roue, ou sur un bouton supplémentaire de la souris. Échap ne change rien.",
+    KEY_REMOVE = "Retirer la touche",
     KEY_NOT_BOUND = "Pas d'association",
     KEY_COMBAT = "impossible de modifier les raccourcis en combat.",
     KEY_BOUND = "la roue s'ouvre maintenant avec |cffffd200%s|r.",

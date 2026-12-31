@@ -46,8 +46,8 @@ Commands and macros run what any addon may run. Protected commands (`/cast`, `/u
 
 `/rp options`, the lower tab of the window (or Game Menu → Options → AddOns → RolePing):
 
-- **Wheel key**: left click and press a key or an extra mouse button, then confirm; the
-  confirmation warns when the key is already used by another action. Right click clears it.
+- **Wheel key**: click it and press a key or an extra mouse button, then confirm; the
+  confirmation warns when the key is already used by another action.
   The key also appears in the game's key bindings menu under *RolePing*.
   On the first login the wheel is bound to **Ctrl-E**, unless that key is already in use:
   then nothing is changed and a chat message asks you to pick one.

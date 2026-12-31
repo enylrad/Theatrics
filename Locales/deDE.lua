@@ -69,8 +69,8 @@ ns.Locales.deDE = {
     -- Options
     OPTIONS_SUBTITLE = "Haltet die Taste, zeigt mit der Maus auf einen Sektor und lasst los. Loslassen über der Mitte bricht ab. Ein kurzer Druck lässt das Rad offen, um per Klick zu wählen.",
     OPT_KEY = "Taste für das Rad",
-    OPT_KEY_HELP = "Linksklick, dann eine Taste oder eine zusätzliche Maustaste drücken. Rechtsklick löscht sie.",
-    KEY_PRESS = "Taste drücken...",
+    KEY_PROMPT = "Drückt die Taste, die das Rad öffnen soll, oder eine zusätzliche Maustaste. Escape ändert nichts.",
+    KEY_REMOVE = "Taste entfernen",
     KEY_NOT_BOUND = "Nicht belegt",
     KEY_COMBAT = "die Tastaturbelegung kann im Kampf nicht geändert werden.",
     KEY_BOUND = "das Rad öffnet sich jetzt mit |cffffd200%s|r.",
