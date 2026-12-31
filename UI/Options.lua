@@ -18,23 +18,6 @@ local L = ns.L
 local ROW_HEIGHT = 28
 local CONTENT_WIDTH = 600
 
-local MODIFIER_KEYS = {
-    LSHIFT = true,
-    RSHIFT = true,
-    LCTRL = true,
-    RCTRL = true,
-    LALT = true,
-    RALT = true,
-    LMETA = true,
-    RMETA = true,
-}
-
-local MOUSE_BUTTONS = {
-    MiddleButton = "BUTTON3",
-    Button4 = "BUTTON4",
-    Button5 = "BUTTON5",
-}
-
 local SCALE_MIN, SCALE_MAX, SCALE_STEP = 0.6, 1.6, 0.1
 
 --------------------------------------------------------------------------------
@@ -152,90 +135,12 @@ local function GetBindingDisplay()
     return Binding:GetKeyText(key)
 end
 
--- Asks before binding, so a stray key press (or a key that moves the
--- character) never ends up opening the wheel by accident.
-StaticPopupDialogs["ROLEPING_CONFIRM_KEY"] = {
-    text = "",
-    button1 = YES,
-    button2 = NO,
-    timeout = 0,
-    whileDead = true,
-    hideOnEscape = true,
-    showAlert = true,
-    OnAccept = function(_, key)
-        Binding:Bind(key)
-    end,
-}
-
-local function ConfirmBind(key)
-    local keyText = Binding:GetKeyText(key)
-    local conflict = Binding:GetConflict(key)
-    local dialog = StaticPopupDialogs["ROLEPING_CONFIRM_KEY"]
-    dialog.showAlert = conflict ~= nil
-    if conflict then
-        dialog.text = L["KEY_CONFIRM_REPLACE"]
-        StaticPopup_Show("ROLEPING_CONFIRM_KEY", keyText, conflict, key)
-    else
-        dialog.text = L["KEY_CONFIRM"]
-        StaticPopup_Show("ROLEPING_CONFIRM_KEY", keyText, nil, key)
-    end
-end
-
-local function WithModifiers(key)
-    return (IsAltKeyDown() and "ALT-" or "")
-        .. (IsControlKeyDown() and "CTRL-" or "")
-        .. (IsShiftKeyDown() and "SHIFT-" or "")
-        .. key
-end
-
---- Button that captures the next key or extra mouse button pressed.
 local function CreateKeyButton(parent)
-    local button = CreateButton(parent, 180)
-    button:RegisterForClicks("AnyUp")
-
-    local function StopCapture()
-        button.capturing = false
-        button:EnableKeyboard(false)
-        button:Refresh()
-    end
-
-    button:SetScript("OnClick", function(self, mouseButton)
-        if self.capturing then
-            if MOUSE_BUTTONS[mouseButton] then
-                ConfirmBind(WithModifiers(MOUSE_BUTTONS[mouseButton]))
-            end
-            StopCapture()
-        elseif mouseButton == "LeftButton" then
-            self.capturing = true
-            self:EnableKeyboard(true)
-            self:SetPropagateKeyboardInput(false)
-            self:SetText(L["KEY_PRESS"])
-        elseif mouseButton == "RightButton" then
-            Binding:Clear()
-            self:Refresh()
-        end
+    local button = CreateButton(parent, 180, nil, function()
+        ns.KeyPrompt:Open()
     end)
-
-    button:SetScript("OnKeyDown", function(self, key)
-        if MODIFIER_KEYS[key] then
-            return
-        end
-        if key ~= "ESCAPE" then
-            ConfirmBind(WithModifiers(key))
-        end
-        StopCapture()
-    end)
-
-    button:SetScript("OnHide", function(self)
-        if self.capturing then
-            StopCapture()
-        end
-    end)
-
     button.Refresh = function(self)
-        if not self.capturing then
-            self:SetText(GetBindingDisplay())
-        end
+        self:SetText(GetBindingDisplay())
     end
     return button
 end
@@ -501,11 +406,6 @@ function Options:BuildPanel(panel)
     keyCaption:SetPoint("TOPLEFT", x, -76)
     widgets.key = CreateKeyButton(content)
     widgets.key:SetPoint("TOPLEFT", x, -94)
-    local keyHelp = CreateText(content, "GameFontDisableSmall", "OPT_KEY_HELP")
-    keyHelp:SetPoint("LEFT", widgets.key, "RIGHT", 10, 0)
-    keyHelp:SetWidth(240)
-    keyHelp:SetWordWrap(true)
-
     widgets.test = CreateButton(content, 150, "OPT_TEST", function()
         ns.Wheel:Open(true)
     end)

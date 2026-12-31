@@ -69,8 +69,8 @@ ns.Locales.ptBR = {
     -- Options
     OPTIONS_SUBTITLE = "Segure a tecla, aponte o mouse para um setor e solte. Solte sobre o centro para cancelar. Um toque rápido deixa a roda aberta para você escolher com um clique.",
     OPT_KEY = "Tecla da roda",
-    OPT_KEY_HELP = "Clique com o botão esquerdo e pressione uma tecla ou um botão extra do mouse. O botão direito a apaga.",
-    KEY_PRESS = "Pressione uma tecla...",
+    KEY_PROMPT = "Pressione a tecla que abrirá a roda, ou um botão extra do mouse. Esc deixa como está.",
+    KEY_REMOVE = "Remover a tecla",
     KEY_NOT_BOUND = "Não vinculado",
     KEY_COMBAT = "não é possível mudar as teclas de atalho em combate.",
     KEY_BOUND = "a roda agora abre com |cffffd200%s|r.",

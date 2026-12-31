@@ -69,8 +69,8 @@ ns.Locales.itIT = {
     -- Options
     OPTIONS_SUBTITLE = "Tieni premuto il tasto, punta il mouse verso un settore e rilascia. Rilascia sul centro per annullare. Una pressione rapida lascia la ruota aperta per scegliere con un clic.",
     OPT_KEY = "Tasto della ruota",
-    OPT_KEY_HELP = "Clic sinistro, poi premi un tasto o un pulsante extra del mouse. Il clic destro lo cancella.",
-    KEY_PRESS = "Premi un tasto...",
+    KEY_PROMPT = "Premi il tasto che aprirà la ruota, o un pulsante extra del mouse. Esc lascia tutto com'è.",
+    KEY_REMOVE = "Togli il tasto",
     KEY_NOT_BOUND = "Nessun tasto assegnato",
     KEY_COMBAT = "non puoi cambiare l'assegnazione dei tasti in combattimento.",
     KEY_BOUND = "ora la ruota si apre con |cffffd200%s|r.",

@@ -47,6 +47,7 @@ UI\Controls.lua
 UI\IconPicker.lua
 UI\SectorForm.lua
 UI\Window.lua
+UI\KeyPrompt.lua
 UI\Options.lua
 
 RolePing.lua

@@ -126,6 +126,14 @@ function methods.CreateFontString(self)
     return NewWidget("FontString", self)
 end
 
+function methods.EnableKeyboard(self, takesKeys)
+    self.takesKeys = takesKeys
+end
+
+function methods.SetPropagateKeyboardInput(self, passesOn)
+    self.passesKeysOn = passesOn
+end
+
 function methods.SetEnabled(self, isEnabled)
     self.isDisabled = not isEnabled
 end
@@ -485,11 +493,12 @@ end
 _G.UIParent = _G.CreateFrame("Frame", "UIParent")
 _G.UISpecialFrames = {}
 _G.StaticPopupDialogs = {}
-_G.CANCEL = "Cancel"
+_G.CANCEL, _G.YES, _G.NO = "Cancel", "Yes", "No"
 
 --- Shows one of the windows that ask something, kept in game.popup until it is answered.
-function _G.StaticPopup_Show(which)
+function _G.StaticPopup_Show(which, ...)
     game.popup = assert(_G.StaticPopupDialogs[which], "there is no such window")
+    game.popup.said = game.popup.text:format(...)
 end
 
 function _G.StaticPopup_Hide(which)
@@ -499,6 +508,20 @@ function _G.StaticPopup_Hide(which)
 end
 
 _G.tinsert = table.insert
+
+game.modifiers = {} -- the ones that are held: ALT, CTRL or SHIFT
+
+function _G.IsAltKeyDown()
+    return game.modifiers.ALT == true
+end
+
+function _G.IsControlKeyDown()
+    return game.modifiers.CTRL == true
+end
+
+function _G.IsShiftKeyDown()
+    return game.modifiers.SHIFT == true
+end
 
 function _G.GetCursorPosition()
     return game.mouse.x, game.mouse.y
@@ -541,6 +564,12 @@ function game.click(frame, button)
         frame:SetChecked(not frame.isChecked)
     end
     Run(frame, "OnClick", button)
+end
+
+--- Presses a key on a frame that waits for one.
+function game.pressKey(frame, key)
+    assert(IsVisible(frame) and frame.takesKeys and not frame.passesKeysOn, "nobody waits for a key")
+    Run(frame, "OnKeyDown", key)
 end
 
 --- Presses the mouse where it is, takes it somewhere else and lets it go there.

@@ -69,8 +69,8 @@ ns.Locales.esES = {
     -- Options
     OPTIONS_SUBTITLE = "Mantén la tecla, apunta con el ratón hacia un sector y suéltala. Suelta sobre el centro para cancelar. Una pulsación rápida deja la rueda abierta para elegir con un clic.",
     OPT_KEY = "Tecla de la rueda",
-    OPT_KEY_HELP = "Clic izquierdo y pulsa una tecla o un botón extra del ratón. Clic derecho la borra.",
-    KEY_PRESS = "Pulsa una tecla...",
+    KEY_PROMPT = "Pulsa la tecla que abrirá la rueda, o un botón extra del ratón. Escape la deja como está.",
+    KEY_REMOVE = "Quitar la tecla",
     KEY_NOT_BOUND = "Sin asignar",
     KEY_COMBAT = "no se pueden cambiar los atajos en combate.",
     KEY_BOUND = "la rueda se abre ahora con |cffffd200%s|r.",
