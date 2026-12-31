@@ -267,7 +267,7 @@ local function SendCustom(text)
         return
     end
     if text:find("%%t") then
-        local target = UnitExists("target") and UnitName("target") or L["CUSTOM_NO_TARGET"]
+        local target = ns.SafeString((UnitName("target"))) or L["CUSTOM_NO_TARGET"]
         text = text:gsub("%%t", function()
             return target
         end)

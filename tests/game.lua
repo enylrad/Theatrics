@@ -36,6 +36,7 @@ local game = {
     inCombat = false,
     instanceType = "none",
     target = nil, -- the name of the target
+    SECRET = "secret", -- stands for a secret value, such as the name of a target during an encounter
     missingTextures = {}, -- true for each path that the client does not have
 }
 
@@ -152,8 +153,8 @@ function _G.IsInInstance()
     return game.instanceType ~= "none", game.instanceType
 end
 
-function _G.UnitExists(unit)
-    return unit == "target" and game.target ~= nil
+function _G.issecretvalue(value)
+    return value == game.SECRET
 end
 
 function _G.UnitName(unit)

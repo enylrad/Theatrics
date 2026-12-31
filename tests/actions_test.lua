@@ -32,6 +32,11 @@ test("a custom emote without a target names someone", function()
     equal(RunCustom("waves at %t.").text, "waves at someone.")
 end)
 
+test("a custom emote names someone when the game hides who the target is", function()
+    game.target = game.SECRET
+    equal(RunCustom("waves at %t.").text, "waves at someone.")
+end)
+
 test("an empty custom emote sends nothing", function()
     equal(RunCustom(""), nil)
 end)
