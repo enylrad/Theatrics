@@ -13,7 +13,7 @@ const LAST_LUA_FILE = `${ADDON_NAME}.lua`;
 /** The game cuts a longer TOC line. */
 const MAX_TOC_LINE_LENGTH = 1024;
 /** Languages the product speaks besides English. Each needs its own description and category in the TOC. */
-const TRANSLATED_LOCALES = ['esES', 'esMX'];
+const TRANSLATED_LOCALES = ['esES', 'esMX', 'frFR', 'deDE', 'ptBR', 'itIT'];
 const TRANSLATED_TAGS = ['Notes', 'Category'];
 
 const report = createReport('toc');
