@@ -21,6 +21,8 @@ ns.Theme = {
     PLAQUE = "UI-Character-Info-Title", -- the heading of the window
     DIVIDER = "UI-Character-Info-ScrollLine", -- only Forever has it
     DIVIDER_COLOR = { 0.45, 0.36, 0.2 }, -- of a plain line, where there is no divider
+    STRIPE = "UI-Character-Info-Line-Bounce", -- behind the line that the mouse is on
+    CHOSEN_MARK = "common-dropdown-icon-checkmark-yellow",
     WHEEL_ICON = [[Interface\Icons\Spell_Misc_EmotionHappy]], -- the one of the addon
     OPTIONS_ICON = [[Interface\Icons\INV_Misc_Gear_01]],
 
@@ -32,6 +34,11 @@ ns.Theme = {
 
     GOLD = { 1, 0.82, 0 },
     WHITE = { 1, 1, 1 },
+
+    -- A box where something is written or listed, and a button, as it is and while it is the chosen one.
+    BOX = { edge = { 0.23, 0.16, 0.08 }, fill = { 0.04, 0.02, 0.01, 0.8 } },
+    OPTION = { edge = { 0.33, 0.31, 0.29 }, fill = { 0.12, 0.11, 0.11 }, text = { 0.94, 0.90, 0.82 } },
+    CHOSEN = { edge = { 0.85, 0.69, 0.24 }, fill = { 0.3, 0.19, 0.05 }, text = { 1, 1, 1 } },
 
     -- Measures of the wheel, before the size that the player chose.
     OUTER = 160, -- radius of the sectors

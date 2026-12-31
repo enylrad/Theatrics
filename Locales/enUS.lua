@@ -50,6 +50,12 @@ ns.Locales.enUS = {
     UNDO = "Undo",
     RESTORE = "Restore the wheel",
     RESTORE_CONFIRM = "Go back to the wheel of the beginning? The sectors of this one are lost, until you undo it.",
+    FORM_HEADING = "Sector %d: %s",
+    FORM_ACTION = "Action",
+    FORM_CUSTOM = "What your character does",
+    FORM_COMMAND = "Command, as in the chat",
+    FORM_NO_SLASH = "Without a slash it is sent to the chat as a message.",
+    FORM_NOT_FOUND = "Nothing is called that. Try another word, or write a custom emote.",
     FORM_ICON = "Icon",
     ICON_OWN = "Auto",
 

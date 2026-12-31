@@ -1,7 +1,7 @@
 --[[----------------------------------------------------------------------------
     RolePing - Controls
     The pieces that the window is made of, over the ones of the game: texts, red
-    buttons, what is behind them, and lists that scroll.
+    buttons, buttons that stay chosen, and lists that scroll.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -12,8 +12,10 @@ local Controls = {}
 ns.Controls = Controls
 
 local BUTTON_HEIGHT, BUTTON_PADDING = 22, 30
+local EDGE_WIDTH = 1
 local DIVIDER_HEIGHT = 1
-local SCROLL_BAR_MARGIN = 4
+local TEXT_MARGIN = 4 -- at each side of the text of a button that stays chosen
+local SCROLL_BAR_MARGIN, SCROLL_BAR_WIDTH = 4, 8 -- the width is the one that the game gives it
 
 function Controls.CreateText(parent, font, color)
     local text = parent:CreateFontString(nil, "ARTWORK", font)
@@ -66,6 +68,37 @@ function Controls.SetButtonText(button, text)
     button:SetSize(button:GetTextWidth() + BUTTON_PADDING, BUTTON_HEIGHT)
 end
 
+--- Fills a frame with a dark box and its edge, where something is written or listed.
+function Controls.AddBox(frame)
+    local edge = frame:CreateTexture(nil, "BACKGROUND", nil, 1)
+    edge:SetAllPoints()
+    local fill = frame:CreateTexture(nil, "BACKGROUND", nil, 2)
+    fill:SetPoint("TOPLEFT", EDGE_WIDTH, -EDGE_WIDTH)
+    fill:SetPoint("BOTTOMRIGHT", -EDGE_WIDTH, EDGE_WIDTH)
+    edge:SetColorTexture(unpack(Theme.BOX.edge))
+    fill:SetColorTexture(unpack(Theme.BOX.fill))
+    return edge, fill
+end
+
+--- Creates a button that stays lit while it is the chosen one: see SetChosen.
+function Controls.CreateOption(parent, onClick)
+    local option = CreateFrame("Button", nil, parent)
+    option.edge, option.fill = Controls.AddBox(option)
+    option.label = Controls.CreateText(option, "GameFontNormalSmall", Theme.WHITE)
+    option.label:SetPoint("LEFT", TEXT_MARGIN, 0)
+    option.label:SetPoint("RIGHT", -TEXT_MARGIN, 0)
+    option.label:SetWordWrap(false)
+    option:SetScript("OnClick", onClick)
+    return option
+end
+
+function Controls.SetChosen(option, isChosen)
+    local colors = isChosen and Theme.CHOSEN or Theme.OPTION
+    option.edge:SetColorTexture(unpack(colors.edge))
+    option.fill:SetColorTexture(unpack(colors.fill))
+    option.label:SetTextColor(unpack(colors.text))
+end
+
 --- Creates a list that scrolls, in lines of so many cells. The game only makes the cells that are seen, and uses them
 --- again while it scrolls.
 --- @param cell table { width, height, count, create, fill }: the size of a cell and how many there are in a line, what
@@ -89,3 +122,6 @@ function Controls.CreateList(parent, cell)
     ScrollUtil.InitScrollBoxListWithScrollBar(box, bar, view)
     return box
 end
+
+--- What the bar of a list takes at its right.
+Controls.SCROLL_BAR_ROOM = SCROLL_BAR_MARGIN + SCROLL_BAR_WIDTH

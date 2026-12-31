@@ -42,14 +42,21 @@ for _, name in ipairs({
     "AddMaskTexture",
     "RemoveMaskTexture",
     "SetAlpha",
+    "SetAutoFocus",
     "SetColorTexture",
+    "SetCursorPosition",
     "SetFontObject",
     "SetFrameLevel",
     "SetFrameStrata",
-    "SetHitRectInsets",
     "SetHorizTile",
+    "SetHitRectInsets",
+    "SetJustifyH",
+    "SetMaxLetters",
     "SetMaxLines",
     "SetMovable",
+    "SetMultiLine",
+    "SetNormalTexture",
+    "SetPushedTexture",
     "SetRotation",
     "SetTextColor",
     "SetTexCoord",
@@ -61,8 +68,10 @@ for _, name in ipairs({
 end
 
 -- The client draws nothing for art that it does not have, and says nothing. Here it is a fault.
-function methods.SetAtlas(_, atlas)
-    assert(C_Texture.GetAtlasInfo(atlas), "this game does not have the art " .. tostring(atlas))
+for _, name in ipairs({ "SetAtlas", "SetHighlightAtlas" }) do
+    methods[name] = function(_, atlas)
+        assert(C_Texture.GetAtlasInfo(atlas), "this game does not have the art " .. tostring(atlas))
+    end
 end
 
 -- What the templates of the game bring with them, for those whose pieces the addon uses.
@@ -72,6 +81,9 @@ function _G.CreateFrame(kind, name, parent, template)
     local frame = NewWidget(kind, parent)
     frame.name = name
     frame.listener = createListener()
+    if kind == "EditBox" then
+        frame.text = ""
+    end
     if templates[template] then
         templates[template](frame)
     end
@@ -93,6 +105,11 @@ function templates.LargeSideTabButtonTemplate(tab)
         tab.isChecked = isChecked
     end
 end
+
+function templates.InputBoxInstructionsTemplate(editBox)
+    editBox.Instructions = editBox:CreateFontString()
+end
+templates.SearchBoxTemplate = templates.InputBoxInstructionsTemplate
 
 function templates.UIRadioButtonTemplate(button)
     button:SetSize(16, 16)
@@ -147,6 +164,16 @@ function methods.SetScript(self, script, handler)
     self.listener:SetScript(script, handler)
 end
 
+function methods.HookScript(self, script, handler)
+    local before = self.scripts[script]
+    self:SetScript(script, function(...)
+        if before then
+            before(...)
+        end
+        handler(...)
+    end)
+end
+
 local function Run(widget, script, ...)
     if widget.scripts[script] then
         widget.scripts[script](widget, ...)
@@ -187,7 +214,18 @@ end
 
 local LETTER_WIDTH, LINE_HEIGHT = 6, 12
 
+--- The game tells an edit box of each change, and whether the player typed it.
+local function ChangeText(editBox, text, isTyped)
+    if editBox.text ~= text then
+        editBox.text = text
+        Run(editBox, "OnTextChanged", isTyped)
+    end
+end
+
 function methods.SetText(self, text)
+    if self.kind == "EditBox" then
+        return ChangeText(self, text, false)
+    end
     if self.kind == "Button" then
         self.caption = self.caption or self:CreateFontString()
         self.caption:SetPoint("CENTER")
@@ -195,6 +233,28 @@ function methods.SetText(self, text)
         return
     end
     self.text = text
+end
+
+function methods.GetText(self)
+    return self.text
+end
+
+function methods.SetFocus(self)
+    self.hasFocus = true
+end
+
+function methods.ClearFocus(self)
+    if self.hasFocus then
+        self.hasFocus = false
+        Run(self, "OnEditFocusLost")
+    end
+end
+
+--- Types in an edit box, in the place of what it has.
+function game.type(editBox, text)
+    assert(IsVisible(editBox), "nobody can type there")
+    editBox:SetFocus()
+    ChangeText(editBox, text, true)
 end
 
 function methods.GetTextWidth(self)

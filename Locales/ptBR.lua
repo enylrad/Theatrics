@@ -50,6 +50,12 @@ ns.Locales.ptBR = {
     UNDO = "Desfazer",
     RESTORE = "Restaurar a roda",
     RESTORE_CONFIRM = "Voltar à roda do começo? Os setores desta são perdidos, a não ser que você desfaça.",
+    FORM_HEADING = "Setor %d: %s",
+    FORM_ACTION = "Ação",
+    FORM_CUSTOM = "O que seu personagem faz",
+    FORM_COMMAND = "Comando, como no bate-papo",
+    FORM_NO_SLASH = "Sem barra, é enviado ao bate-papo como mensagem.",
+    FORM_NOT_FOUND = "Nada tem esse nome. Tente outra palavra ou escreva uma expressão própria.",
     FORM_ICON = "Ícone",
     ICON_OWN = "Auto",
 

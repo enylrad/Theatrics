@@ -50,6 +50,12 @@ ns.Locales.itIT = {
     UNDO = "Annulla",
     RESTORE = "Ripristina la ruota",
     RESTORE_CONFIRM = "Tornare alla ruota iniziale? I settori di questa vanno persi, a meno che tu non annulli.",
+    FORM_HEADING = "Settore %d: %s",
+    FORM_ACTION = "Azione",
+    FORM_CUSTOM = "Cosa fa il tuo personaggio",
+    FORM_COMMAND = "Comando, come nella chat",
+    FORM_NO_SLASH = "Senza barra viene inviato in chat come messaggio.",
+    FORM_NOT_FOUND = "Niente si chiama così. Prova un'altra parola o scrivi un'emote propria.",
     FORM_ICON = "Icona",
     ICON_OWN = "Auto",
 
@@ -109,7 +115,7 @@ ns.Locales.itIT = {
 
     TYPE_emote = "Emote",
     TYPE_voice = "Emote vocale",
-    TYPE_custom = "Emote personale",
+    TYPE_custom = "Emote propria",
     TYPE_command = "Comando",
     TYPE_macro = "Macro",
     TYPE_language = "Lingua",
