@@ -50,7 +50,9 @@ Nothing here can run the game, so no check replaces this.
 
 - **`develop` only takes squash merges**, and the title of the pull request is the commit that stays. **`master` only
   takes the merge commit of a release**: see [RELEASING.md](RELEASING.md).
-- **One at a time**: `gh pr list --state open` says if there is another, and a non-empty list means stop.
+- **One at a time**: `gh pr list --state open` says if there is another, and a non-empty list means stop. The pull
+  requests Dependabot opens count too: it opens at most one for the actions and one for the npm tools, each with all
+  its updates together.
 - **About 400 lines written by hand.** Translations of texts already counted, generated files and a formatting pass do
   not count.
 - **Screenshots are recommended, not required**, when a change shows in the interface, with made-up names. A pull request
