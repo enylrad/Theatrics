@@ -36,6 +36,11 @@ ns.Locales.frFR = {
     CUSTOM_NO_TARGET = "quelqu'un",
     CUSTOM_FAILED = "impossible d'envoyer l'emote pour le moment.",
 
+    -- Window
+    EDIT_ADD = "+ Ajouter",
+    EDIT_FULL = "Complète",
+    EDIT_COUNT = "%d sur %d",
+
     -- Options
     OPTIONS_SUBTITLE = "Maintenez la touche, pointez la souris vers un secteur et relâchez. Relâchez au centre pour annuler. Un appui bref laisse la roue ouverte pour choisir d'un clic.",
     OPT_KEY = "Touche de la roue",

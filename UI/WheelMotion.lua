@@ -64,6 +64,18 @@ function WheelMotion:Open(opening)
     self:Update(0)
 end
 
+--- Goes on from where it was after the drawing was laid out again. The first time, the drawing is there at once.
+function WheelMotion:Resume()
+    if not self.age then
+        self:Open("fade")
+        self.age = OPENING_TIME.fade
+    end
+    for i = 1, self.art.count do
+        self.lights[i] = self.lights[i] or 0
+    end
+    self:Update(0)
+end
+
 --- Sends the light to a sector, or puts it out (nil).
 function WheelMotion:Point(sector)
     self.pointed = sector

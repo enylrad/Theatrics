@@ -30,7 +30,7 @@ local BORDER_GRIP = math.rad(2)
 local HUB_GRIP = 3 -- the same, between the sectors and the center
 
 local TWO_PI = math.pi * 2
-local abs, atan2, floor, sqrt = math.abs, math.atan2, math.floor, math.sqrt
+local abs, atan2, sqrt = math.abs, math.atan2, math.sqrt
 
 --- Creates the frame of the wheel, which takes the mouse, with the drawing in it.
 function Wheel:Build()
@@ -100,15 +100,14 @@ function Wheel:GetSectorAtCursor()
     if sqrt(dx * dx + dy * dy) < Theme.HUB + (hovered and -HUB_GRIP or HUB_GRIP) then
         return nil
     end
-    -- Clockwise from the top, so sector 1 is centered at the top.
-    local angle = atan2(dx, dy) % TWO_PI
     if hovered then
+        local angle = atan2(dx, dy)
         local away = (angle - (hovered - 1) * self.step + math.pi) % TWO_PI - math.pi
         if abs(away) < self.step / 2 + BORDER_GRIP then
             return hovered
         end
     end
-    return floor((angle + self.step / 2) / self.step) % self.count + 1
+    return self.art:FindSector(dx, dy)
 end
 
 function Wheel:UpdateHover()

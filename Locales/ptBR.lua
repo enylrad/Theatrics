@@ -36,6 +36,11 @@ ns.Locales.ptBR = {
     CUSTOM_NO_TARGET = "alguém",
     CUSTOM_FAILED = "não foi possível enviar a expressão agora.",
 
+    -- Window
+    EDIT_ADD = "+ Adicionar",
+    EDIT_FULL = "Completa",
+    EDIT_COUNT = "%d de %d",
+
     -- Options
     OPTIONS_SUBTITLE = "Segure a tecla, aponte o mouse para um setor e solte. Solte sobre o centro para cancelar. Um toque rápido deixa a roda aberta para você escolher com um clique.",
     OPT_KEY = "Tecla da roda",
