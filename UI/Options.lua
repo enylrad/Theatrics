@@ -19,6 +19,24 @@ local RELOAD = "ROLEPING_RELOAD"
 local PERCENT = 100
 local SCALE_MIN, SCALE_MAX, SCALE_STEP = 60, 160, 10 -- of the size of the wheel, in percent
 
+-- Each one is kept in ns.settings by its name. One with `values` is chosen from a list, where the text of each value
+-- starts with `prefix`. The size is chosen with a slider, and the others are checked or not.
+local LOOKS = {
+    { name = "scale", text = "OPT_SCALE", isPercent = true },
+    { name = "look", text = "OPT_LOOK", values = Theme.LOOK_ORDER, prefix = "LOOK_" },
+    { name = "opening", text = "OPT_OPENING", values = ns.WheelMotion.OPENING_ORDER, prefix = "OPENING_" },
+    { name = "iconSet", text = "OPT_ICON_SET", values = ns.Actions.ICON_SETS, prefix = "ICON_SET_" },
+    { name = "iconShape", text = "OPT_ICON_SHAPE", values = Theme.ICON_SHAPES, prefix = "ICON_SHAPE_" },
+    { name = "showIcons", text = "OPT_SHOW_ICONS" },
+    { name = "showLabels", text = "OPT_SHOW_LABELS" },
+    { name = "showDetails", text = "OPT_SHOW_DETAILS" },
+}
+local CHAT = {
+    { name = "useTarget", text = "OPT_USE_TARGET" },
+    { name = "rememberLanguage", text = "OPT_REMEMBER_LANGUAGE" },
+}
+local LANGUAGE = { name = "locale", text = "OPT_LANGUAGE", values = ns.AVAILABLE_LOCALES, prefix = "LOCALE_" }
+
 local function DescribePercent(value)
     return L["OPT_PERCENT"]:format(value)
 end
@@ -26,18 +44,6 @@ end
 local function DescribeKey()
     local key = Binding:GetKey()
     return key and Binding:GetKeyText(key) or L["KEY_NOT_BOUND"]
-end
-
---- Returns what gives the game the choices of a list, in this order.
---- @param prefix string what the names of their texts start with
-local function ListChoices(values, prefix)
-    return function()
-        local list = Settings.CreateControlTextContainer()
-        for _, value in ipairs(values) do
-            list:Add(value, L[prefix .. value])
-        end
-        return list:GetData()
-    end
 end
 
 --- The rest of the addon changes its language at once, but the game keeps the names of the lines of this page as they
@@ -61,23 +67,68 @@ local function OfferReload()
     StaticPopup_Show(RELOAD)
 end
 
---- Makes the setting of the game that reads and changes one of the addon.
-local function Register(category, name, text, default, get, set)
-    return Settings.RegisterProxySetting(category, PREFIX .. name, type(default), text, default, get, set)
+--- Returns a value as the player sees it: the size is kept as a part of 1.
+local function ToShown(option, kept)
+    return option.isPercent and ns.Round(kept * PERCENT) or kept
 end
 
---- The same for one that is kept in ns.settings as the game shows it.
-local function RegisterOption(category, name, textKey)
-    return Register(category, name, L[textKey], Database:GetDefault(name), function()
-        return ns.settings[name]
-    end, function(value)
-        ns.settings[name] = value
+local function GetShown(option)
+    return ToShown(option, ns.settings[option.name])
+end
+
+--- Changes an option to a value as the player sees it.
+local function Change(option, shown)
+    if GetShown(option) == shown then
+        return
+    end
+    ns.settings[option.name] = option.isPercent and shown / PERCENT or shown
+    if option == LANGUAGE then
+        ns:SetLocale(shown)
+        OfferReload()
+    else
         ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
-    end)
+    end
 end
 
-local function AddWheel(_, layout)
-    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L["OPTIONS_WHEEL"]))
+--- Returns what gives the game the choices of a list, in this order.
+local function ListChoices(option)
+    return function()
+        local list = Settings.CreateControlTextContainer()
+        for _, value in ipairs(option.values) do
+            list:Add(value, L[option.prefix .. value])
+        end
+        return list:GetData()
+    end
+end
+
+--- Adds the line of an option, with the control of the game that it needs.
+local function AddOption(category, option)
+    local default = ToShown(option, Database:GetDefault(option.name))
+    local function Get()
+        return GetShown(option)
+    end
+    local function Set(shown)
+        Change(option, shown)
+    end
+    local variable = PREFIX .. option.name
+    local setting = Settings.RegisterProxySetting(category, variable, type(default), L[option.text], default, Get, Set)
+    if option.isPercent then
+        local sizes = Settings.CreateSliderOptions(SCALE_MIN, SCALE_MAX, SCALE_STEP)
+        sizes:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, DescribePercent)
+        Settings.CreateSlider(category, setting, sizes)
+    elseif option.values then
+        Settings.CreateDropdown(category, setting, ListChoices(option))
+    else
+        Settings.CreateCheckbox(category, setting)
+    end
+end
+
+local function AddHeading(layout, text)
+    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(text))
+end
+
+local function AddWheel(layout)
+    AddHeading(layout, L["OPTIONS_WHEEL"])
     local function AskForKey()
         ns.KeyPrompt:Open()
     end
@@ -105,57 +156,22 @@ local function AddWheel(_, layout)
     )
 end
 
-local function AddLooks(category, layout)
-    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L["OPTIONS_LOOKS"]))
-    local sizes = Settings.CreateSliderOptions(SCALE_MIN, SCALE_MAX, SCALE_STEP)
-    sizes:SetLabelFormatter(MinimalSliderWithSteppersMixin.Label.Right, DescribePercent)
-    local size = Register(category, "scale", L["OPT_SCALE"], Database:GetDefault("scale") * PERCENT, function()
-        return ns.Round(ns.settings.scale * PERCENT)
-    end, function(value)
-        ns.settings.scale = value / PERCENT
-        ns:SendMessage(ns.MESSAGES.SETTINGS_CHANGED)
-    end)
-    Settings.CreateSlider(category, size, sizes)
-
-    local look = RegisterOption(category, "look", "OPT_LOOK")
-    Settings.CreateDropdown(category, look, ListChoices(Theme.LOOK_ORDER, "LOOK_"))
-    local opening = RegisterOption(category, "opening", "OPT_OPENING")
-    Settings.CreateDropdown(category, opening, ListChoices(ns.WheelMotion.OPENING_ORDER, "OPENING_"))
-    local iconSet = RegisterOption(category, "iconSet", "OPT_ICON_SET")
-    Settings.CreateDropdown(category, iconSet, ListChoices(ns.Actions.ICON_SETS, "ICON_SET_"))
-    local iconShape = RegisterOption(category, "iconShape", "OPT_ICON_SHAPE")
-    Settings.CreateDropdown(category, iconShape, ListChoices(Theme.ICON_SHAPES, "ICON_SHAPE_"))
-    Settings.CreateCheckbox(category, RegisterOption(category, "showIcons", "OPT_SHOW_ICONS"))
-    Settings.CreateCheckbox(category, RegisterOption(category, "showLabels", "OPT_SHOW_LABELS"))
-    Settings.CreateCheckbox(category, RegisterOption(category, "showDetails", "OPT_SHOW_DETAILS"))
-end
-
-local function AddChat(category, layout)
-    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L["OPTIONS_CHAT"]))
-    Settings.CreateCheckbox(category, RegisterOption(category, "useTarget", "OPT_USE_TARGET"))
-    Settings.CreateCheckbox(category, RegisterOption(category, "rememberLanguage", "OPT_REMEMBER_LANGUAGE"))
-end
-
-local function AddLanguage(category, layout)
-    local version = ns.Compat.GetAddOnMetadata("Version") -- to be named in a report of a fault
-    local heading = ("%s %s"):format(L["OPTIONS_ADDON"], version or "")
-    layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(heading))
-    local language = Register(category, "locale", L["OPT_LANGUAGE"], Database:GetDefault("locale"), function()
-        return ns.settings.locale
-    end, function(value)
-        ns.settings.locale = value
-        ns:SetLocale(value)
-        OfferReload()
-    end)
-    Settings.CreateDropdown(category, language, ListChoices(ns.AVAILABLE_LOCALES, "LOCALE_"))
-end
-
 function Options:OnLogin()
     self.shownLocale = ns.activeLocale
     local category, layout = Settings.RegisterVerticalLayoutCategory(ns.title)
-    for _, add in ipairs({ AddWheel, AddLooks, AddChat, AddLanguage }) do
-        add(category, layout)
+    AddWheel(layout)
+    AddHeading(layout, L["OPTIONS_LOOKS"])
+    for _, option in ipairs(LOOKS) do
+        AddOption(category, option)
     end
+    AddHeading(layout, L["OPTIONS_CHAT"])
+    for _, option in ipairs(CHAT) do
+        AddOption(category, option)
+    end
+    local version = ns.Compat.GetAddOnMetadata("Version") -- to be named in a report of a fault
+    AddHeading(layout, ("%s %s"):format(L["OPTIONS_ADDON"], version or ""))
+    AddOption(category, LANGUAGE)
+
     self.wheelPage = Settings.RegisterCanvasLayoutSubcategory(category, ns.Window:CreatePage(), L["TAB_WHEEL"])
     Settings.RegisterAddOnCategory(category)
     self.category = category

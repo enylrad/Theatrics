@@ -129,20 +129,7 @@ function Wheel:UpdateCenter()
         art:SetCenter(self.idleText, Theme.MUTED_COLOR, nil, language, Theme.LANGUAGE_COLOR)
         return
     end
-    if not hasDetails then
-        art:SetCenter(Actions:GetLabel(slot), art.look.litColor)
-        return
-    end
-    local told = Actions:Describe(slot)
-    if told.said then
-        art:SetCenter(told.said, Theme.SAID_COLOR, told.kind)
-        return
-    end
-    local detailColor = Theme.LANGUAGE_COLOR
-    if told.hasTarget ~= nil then
-        detailColor = told.hasTarget and Theme.TARGET_COLOR or Theme.MUTED_COLOR
-    end
-    art:SetCenter(told.name, art.look.labelColor, told.kind, told.detail, detailColor)
+    art:TellAction(slot, hasDetails)
 end
 
 --------------------------------------------------------------------------------
