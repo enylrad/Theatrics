@@ -19,8 +19,14 @@ local ROW_HEIGHT = 28
 local CONTENT_WIDTH = 600
 
 local MODIFIER_KEYS = {
-    LSHIFT = true, RSHIFT = true, LCTRL = true, RCTRL = true,
-    LALT = true, RALT = true, LMETA = true, RMETA = true,
+    LSHIFT = true,
+    RSHIFT = true,
+    LCTRL = true,
+    RCTRL = true,
+    LALT = true,
+    RALT = true,
+    LMETA = true,
+    RMETA = true,
 }
 
 local MOUSE_BUTTONS = {
@@ -91,10 +97,11 @@ local function CreateDropdown(parent, width, buildOptions, getValue, setValue)
     dropdown:SetupMenu(function(_, root)
         root:SetScrollMode(380)
         for _, option in ipairs(buildOptions()) do
-            root:CreateRadio(option.label,
-                function(value) return getValue() == value end,
-                function(value) setValue(value) end,
-                option.value)
+            root:CreateRadio(option.label, function(value)
+                return getValue() == value
+            end, function(value)
+                setValue(value)
+            end, option.value)
         end
     end)
     return dropdown
@@ -250,7 +257,9 @@ local function CatalogOptions(catalog, slotType)
     for _, entry in ipairs(catalog) do
         options[#options + 1] = { value = entry[1], label = Actions:GetValueLabel(slotType, entry[1]) }
     end
-    table.sort(options, function(a, b) return a.label < b.label end)
+    table.sort(options, function(a, b)
+        return a.label < b.label
+    end)
     return options
 end
 
@@ -409,23 +418,26 @@ local function CreateRow(parent, index)
     end)
     row.iconButton:SetScript("OnLeave", GameTooltip_Hide)
 
-    row.typeDropdown = CreateDropdown(row, 110, TypeOptions,
-        function() return SlotField("type") end,
-        function(value)
-            local slot = Slot()
-            if slot and slot.type ~= value then
-                slot.type = value
-                slot.value = Actions:GetDefaultValue(value)
-                slot.icon = nil
-                Notify()
-            end
-        end)
+    row.typeDropdown = CreateDropdown(row, 110, TypeOptions, function()
+        return SlotField("type")
+    end, function(value)
+        local slot = Slot()
+        if slot and slot.type ~= value then
+            slot.type = value
+            slot.value = Actions:GetDefaultValue(value)
+            slot.icon = nil
+            Notify()
+        end
+    end)
     row.typeDropdown:SetPoint("LEFT", 54, 0)
 
-    row.valueDropdown = CreateDropdown(row, 170,
-        function() return ValueOptions(SlotField("type")) end,
-        function() return SlotField("value") end,
-        function(value) SetSlotField("value", value) end)
+    row.valueDropdown = CreateDropdown(row, 170, function()
+        return ValueOptions(SlotField("type"))
+    end, function()
+        return SlotField("value")
+    end, function(value)
+        SetSlotField("value", value)
+    end)
     row.valueDropdown:SetPoint("LEFT", 172, 0)
 
     row.customEdit = CreateEditBox(row, 164, function(text)
@@ -441,15 +453,21 @@ local function CreateRow(parent, index)
     row.labelEdit:SetPoint("LEFT", 356, 0)
     row.labelEdit:SetMaxLetters(40)
 
-    row.up = CreateArrowButton(row, "Up", function() MoveSlot(index, -1) end)
+    row.up = CreateArrowButton(row, "Up", function()
+        MoveSlot(index, -1)
+    end)
     row.up:SetPoint("LEFT", 484, 0)
-    row.down = CreateArrowButton(row, "Down", function() MoveSlot(index, 1) end)
+    row.down = CreateArrowButton(row, "Down", function()
+        MoveSlot(index, 1)
+    end)
     row.down:SetPoint("LEFT", row.up, "RIGHT", 2, 0)
 
     row.remove = CreateFrame("Button", nil, row, "UIPanelCloseButtonNoScripts")
     row.remove:SetSize(24, 24)
     row.remove:SetPoint("LEFT", row.down, "RIGHT", 4, 0)
-    row.remove:SetScript("OnClick", function() RemoveSlot(index) end)
+    row.remove:SetScript("OnClick", function()
+        RemoveSlot(index)
+    end)
 
     row.Refresh = function(self)
         local slot = Slot()
@@ -528,35 +546,51 @@ function Options:BuildPanel(panel)
         ns.settings.scale = value
         Notify()
     end
-    widgets.scaleDown = CreateButton(content, 26, nil, function() ChangeScale(-SCALE_STEP) end)
+    widgets.scaleDown = CreateButton(content, 26, nil, function()
+        ChangeScale(-SCALE_STEP)
+    end)
     widgets.scaleDown:SetText("-")
     widgets.scaleDown:SetPoint("TOPLEFT", x, -148)
     widgets.scaleValue = CreateText(content, "GameFontHighlight")
     widgets.scaleValue:SetPoint("LEFT", widgets.scaleDown, "RIGHT", 6, 0)
     widgets.scaleValue:SetWidth(44)
     widgets.scaleValue:SetJustifyH("CENTER")
-    widgets.scaleUp = CreateButton(content, 26, nil, function() ChangeScale(SCALE_STEP) end)
+    widgets.scaleUp = CreateButton(content, 26, nil, function()
+        ChangeScale(SCALE_STEP)
+    end)
     widgets.scaleUp:SetText("+")
     widgets.scaleUp:SetPoint("LEFT", widgets.scaleValue, "RIGHT", 6, 0)
 
-    widgets.useTarget = CreateCheckbox(content, "OPT_USE_TARGET",
-        function() return ns.settings.useTarget end,
-        function(value) ns.settings.useTarget = value; Notify() end)
+    widgets.useTarget = CreateCheckbox(content, "OPT_USE_TARGET", function()
+        return ns.settings.useTarget
+    end, function(value)
+        ns.settings.useTarget = value
+        Notify()
+    end)
     widgets.useTarget:SetPoint("TOPLEFT", x + 150, -128)
 
-    widgets.showIcons = CreateCheckbox(content, "OPT_SHOW_ICONS",
-        function() return ns.settings.showIcons end,
-        function(value) ns.settings.showIcons = value; Notify() end)
+    widgets.showIcons = CreateCheckbox(content, "OPT_SHOW_ICONS", function()
+        return ns.settings.showIcons
+    end, function(value)
+        ns.settings.showIcons = value
+        Notify()
+    end)
     widgets.showIcons:SetPoint("TOPLEFT", x + 150, -152)
 
-    widgets.showLabels = CreateCheckbox(content, "OPT_SHOW_LABELS",
-        function() return ns.settings.showLabels end,
-        function(value) ns.settings.showLabels = value; Notify() end)
+    widgets.showLabels = CreateCheckbox(content, "OPT_SHOW_LABELS", function()
+        return ns.settings.showLabels
+    end, function(value)
+        ns.settings.showLabels = value
+        Notify()
+    end)
     widgets.showLabels:SetPoint("TOPLEFT", x + 150, -176)
 
-    widgets.rememberLanguage = CreateCheckbox(content, "OPT_REMEMBER_LANGUAGE",
-        function() return ns.settings.rememberLanguage end,
-        function(value) ns.settings.rememberLanguage = value; Notify() end)
+    widgets.rememberLanguage = CreateCheckbox(content, "OPT_REMEMBER_LANGUAGE", function()
+        return ns.settings.rememberLanguage
+    end, function(value)
+        ns.settings.rememberLanguage = value
+        Notify()
+    end)
     widgets.rememberLanguage:SetPoint("TOPLEFT", x + 150, -200)
 
     local languageCaption = CreateText(content, "GameFontNormal", "OPT_LANGUAGE")
@@ -567,7 +601,9 @@ function Options:BuildPanel(panel)
             options[#options + 1] = { value = code, label = L["LOCALE_" .. code] }
         end
         return options
-    end, function() return ns.settings.locale end, function(value)
+    end, function()
+        return ns.settings.locale
+    end, function(value)
         ns.settings.locale = value
         ns:SetLocale(value)
     end)
@@ -582,7 +618,9 @@ function Options:BuildPanel(panel)
     slotsHelp:SetWordWrap(true)
 
     local headers = {
-        { "COLUMN_TYPE", 54 }, { "COLUMN_ACTION", 172 }, { "COLUMN_LABEL", 356 },
+        { "COLUMN_TYPE", 54 },
+        { "COLUMN_ACTION", 172 },
+        { "COLUMN_LABEL", 356 },
     }
     for _, header in ipairs(headers) do
         local text = CreateText(content, "GameFontHighlightSmall", header[1])
