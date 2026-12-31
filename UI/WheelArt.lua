@@ -35,7 +35,10 @@ local LABEL_LINES = 2
 local LABEL_GAP = 3
 local CHECK_SIZE = 24
 local CHECK_OFFSET = 0.4 -- from the center of the icon to the check, by the size of the icon
-local CENTER_MARGIN = 6
+-- The center has up to three texts, one over the other. The first and the last one have less room in the circle.
+local TITLE_WIDTH, KIND_WIDTH, DETAIL_WIDTH = 108, 84, 100
+local CENTER_LINES = 5
+local CENTER_GAP = 2
 
 --- Returns the item of a list at a position, creating it when it is not there.
 local function Acquire(list, index, create)
@@ -106,11 +109,16 @@ function WheelArt.New(parent)
         self.beamEdges[i] = edge
     end
 
-    local center = self.cover:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    center:SetPoint("CENTER")
-    center:SetWidth((Theme.HUB - CENTER_MARGIN) * 2)
-    center:SetWordWrap(true)
-    self.center = center
+    local function CreateCenterText(font, width)
+        local text = self.cover:CreateFontString(nil, "OVERLAY", font)
+        text:SetWidth(width)
+        text:SetWordWrap(true)
+        text:SetMaxLines(CENTER_LINES)
+        return text
+    end
+    self.kind = CreateCenterText("GameFontNormalSmall", KIND_WIDTH)
+    self.title = CreateCenterText("GameFontNormal", TITLE_WIDTH)
+    self.detail = CreateCenterText("GameFontNormalSmall", DETAIL_WIDTH)
     return self
 end
 
@@ -243,6 +251,28 @@ end
 --------------------------------------------------------------------------------
 -- What changes while it is open
 --------------------------------------------------------------------------------
+
+--- Returns the height that a text of the center takes, with the gap to the next one.
+local function ShowCenterText(text, content, color)
+    text:SetText(content or "")
+    text:SetShown(content ~= nil)
+    if not content then
+        return 0
+    end
+    text:SetTextColor(unpack(color))
+    return text:GetStringHeight() + CENTER_GAP
+end
+
+--- Writes in the center. Only the title has to be there.
+function WheelArt:SetCenter(title, titleColor, kind, detail, detailColor)
+    local above = ShowCenterText(self.kind, kind, Theme.MUTED_COLOR)
+    local below = ShowCenterText(self.detail, detail, detailColor)
+    ShowCenterText(self.title, title, titleColor)
+    -- The three are centered together.
+    self.title:SetPoint("CENTER", 0, (below - above) / 2)
+    self.kind:SetPoint("BOTTOM", self.title, "TOP", 0, CENTER_GAP)
+    self.detail:SetPoint("TOP", self.title, "BOTTOM", 0, -CENTER_GAP)
+end
 
 --- Makes the whole wheel smaller or bigger around its center. 1 is the size that the player chose.
 function WheelArt:SetSize(size)

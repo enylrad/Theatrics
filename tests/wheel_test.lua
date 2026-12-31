@@ -19,7 +19,7 @@ local function SavedWheel(count)
     for i = 1, count do
         slots[i] = { type = "emote", value = "E" .. i, label = "Action " .. i }
     end
-    return { settings = { slots = slots } }
+    return { settings = { slots = slots, showDetails = false } }
 end
 
 --- Logs in, and holds the key long enough for its release not to be a tap.
@@ -203,4 +203,14 @@ test("the action goes out at once, however the wheel opens and closes", function
         game.wait(LONGER_THAN_A_TAP)
     end
     equal(#game.emotes, 4)
+end)
+
+test("the center tells who an emote goes to", function()
+    local saved = SavedWheel(8)
+    saved.settings.showLabels, saved.settings.showDetails = false, true
+    game.target = "Thalia"
+    Hold(saved)
+    equal(game.takeTexts(), { "Cancel", "Speaking: Common" })
+    PointAt(45, NEAR)
+    equal(game.takeTexts(), { "Emote", "Action 2", "to Thalia" })
 end)

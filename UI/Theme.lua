@@ -25,7 +25,11 @@ ns.Theme = {
     CHECK = [[Interface\Buttons\UI-CheckBox-Check]], -- on the language in use
 
     CURRENT_COLOR = { 0.25, 1, 0.25 }, -- the name of the language in use
-    MUTED_COLOR = { 0.73, 0.70, 0.66 }, -- what the center says when nothing is pointed at
+    MUTED_COLOR = { 0.73, 0.70, 0.66 }, -- what is there, but does nothing
+    -- In the center: who an emote goes to, the text that will be sent, and the language in use.
+    TARGET_COLOR = { 0.56, 0.94, 0.56 },
+    SAID_COLOR = { 1, 0.62, 0.32 }, -- as the chat shows the emotes
+    LANGUAGE_COLOR = { 0.56, 0.77, 1 },
 
     LOOK_ORDER = { "forever", "game", "light" }, -- as the options list them
     LOOKS = {

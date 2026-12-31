@@ -10,12 +10,11 @@ the wheel and the one of its editor were approved on 2026-12-31, and what follow
 
 Each step is a pull request, or a few.
 
-1. **What the center tells**: the action, who it goes to, the text that will be sent and the language in use.
-2. **The general options**, with the controls of the game itself.
-3. **The editor of the sectors, on the wheel itself**: click a sector to change it beside the wheel, and drag it to move
+1. **The general options**, with the controls of the game itself.
+2. **The editor of the sectors, on the wheel itself**: click a sector to change it beside the wheel, and drag it to move
    it. It replaces the list of rows.
-4. **Looking for an emote** by its name, and choosing an icon from a grid. Restoring the wheel asks first.
-5. **12.1.7 in the TOC** (`120107`), after trying the addon on it.
+3. **Looking for an emote** by its name, and choosing an icon from a grid. Restoring the wheel asks first.
+4. **12.1.7 in the TOC** (`120107`), after trying the addon on it.
 
 ## Before publishing
 

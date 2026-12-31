@@ -585,6 +585,14 @@ function Options:BuildPanel(panel)
     end)
     widgets.showLabels:SetPoint("TOPLEFT", x + 150, -176)
 
+    widgets.showDetails = CreateCheckbox(content, "OPT_SHOW_DETAILS", function()
+        return ns.settings.showDetails
+    end, function(value)
+        ns.settings.showDetails = value
+        Notify()
+    end)
+    widgets.showDetails:SetPoint("TOPLEFT", x + 150, -224)
+
     widgets.rememberLanguage = CreateCheckbox(content, "OPT_REMEMBER_LANGUAGE", function()
         return ns.settings.rememberLanguage
     end, function(value)
@@ -692,6 +700,7 @@ function Options:Refresh()
     widgets.useTarget:Refresh()
     widgets.showIcons:Refresh()
     widgets.showLabels:Refresh()
+    widgets.showDetails:Refresh()
     widgets.rememberLanguage:Refresh()
     widgets.ownSlots:Refresh()
     widgets.language:GenerateMenu()

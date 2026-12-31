@@ -19,6 +19,10 @@ ns.Locales.ptBR = {
 
     -- Wheel
     WHEEL_CANCEL = "Cancelar",
+    CENTER_TO = "para %s",
+    CENTER_NO_TARGET = "sem alvo",
+    CENTER_TO_TARGET = "para o seu alvo",
+    CENTER_IN_USE = "você fala agora",
 
     -- Actions
     LANGUAGE_CHOOSE = "Escolher idioma",
@@ -49,6 +53,7 @@ ns.Locales.ptBR = {
     OPT_USE_TARGET = "Dirigir as expressões ao meu alvo",
     OPT_SHOW_ICONS = "Mostrar ícones",
     OPT_SHOW_LABELS = "Mostrar nomes",
+    OPT_SHOW_DETAILS = "Dizer no centro o que vai acontecer",
     OPT_REMEMBER_LANGUAGE = "Lembrar o idioma do bate-papo",
     OPT_LANGUAGE = "Idioma do addon",
     LOCALE_auto = "Idioma do jogo",
