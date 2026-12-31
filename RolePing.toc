@@ -3,12 +3,20 @@
 ## Notes: Radial wheel for emotes, voice emotes and chat languages, opened with a key under the mouse cursor.
 ## Notes-esES: Rueda radial de emotes, emotes de voz e idiomas de chat que se abre con una tecla bajo el cursor.
 ## Notes-esMX: Rueda radial de emotes, emotes de voz e idiomas de chat que se abre con una tecla bajo el cursor.
+## Notes-frFR: Roue d'emotes, d'emotes vocales et de langues de discussion, ouverte d'une touche sous le curseur.
+## Notes-deDE: Rad für Emotes, Sprach-Emotes und Chatsprachen, das sich per Taste unter dem Mauszeiger öffnet.
+## Notes-ptBR: Roda de expressões, expressões vocais e idiomas do bate-papo, aberta com uma tecla sob o cursor.
+## Notes-itIT: Ruota di emote, emote vocali e lingue della chat, che si apre con un tasto sotto il cursore.
 ## Author: enylrad
 ## Version: 0.2.1
 ## Category: Roleplay
 ## Category-enUS: Roleplay
 ## Category-esES: Rol
 ## Category-esMX: Rol
+## Category-frFR: Jeu de rôle
+## Category-deDE: Rollenspiel
+## Category-ptBR: Interpretação
+## Category-itIT: Gioco di ruolo
 ## IconTexture: Interface\Icons\Spell_Misc_EmotionHappy
 ## SavedVariables: RolePingDB
 ## SavedVariablesPerCharacter: RolePingCharDB
@@ -18,6 +26,10 @@ Core\Core.lua
 
 Locales\enUS.lua
 Locales\esES.lua
+Locales\frFR.lua
+Locales\deDE.lua
+Locales\ptBR.lua
+Locales\itIT.lua
 Core\Locale.lua
 Core\Compat.lua
 Core\Database.lua
