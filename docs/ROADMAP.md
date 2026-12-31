@@ -6,7 +6,7 @@ wants for later is added. What is done is told in the [changelog](../CHANGELOG.m
 Whatever changes how something looks or moves needs a prototype that the owner approves before it is coded. The one of
 the wheel and the one of its editor were approved on 2026-12-31, and what follows is what the owner chose.
 
-## 0.3.0
+## 1.0.0
 
 Each step is a pull request, or a few.
 

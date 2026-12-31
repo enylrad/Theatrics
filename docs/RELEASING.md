@@ -4,11 +4,12 @@
 ask the owner before publishing**: pushing a `v*` tag uploads the addon to CurseForge within seconds, and a published
 file cannot be taken back.
 
-**0.3.0 will be the first version on CurseForge.** Until `RolePing.toc` has the number of its project
-(`## X-Curse-Project-ID:`), the checks refuse any tag. The versions before it have their tag and no file there.
+**1.0.0 will be the first version that a tag publishes.** Until `RolePing.toc` has the number of its project
+(`## X-Curse-Project-ID:`), the checks refuse any tag. 0.2.1 is on CurseForge, uploaded
+by hand.
 
 1. **Version**, on a `release/<version>` branch from `develop`. In `RolePing.toc`, raise `## Version:`: the middle
-   number (`0.3.0` → `0.4.0`) for something new, the last one (`0.3.0` → `0.3.1`) for fixes only. It is what players see
+   number (`1.0.0` → `1.1.0`) for something new, the last one (`1.0.0` → `1.0.1`) for fixes only. It is what players see
    in the options.
 2. **Notes.** Add the version at the top of `CHANGELOG.md`, twice: `## [version] - date` in English and
    `## [version] - date (Español)` in Spanish. CurseForge shows them to players as the notes of the file, so they are
