@@ -107,7 +107,7 @@ function WheelEditor:LetGo()
 end
 
 function WheelEditor:Update(elapsed)
-    local lit = Editor:GetSelected()
+    local _, lit = self:GetShown()
     local x, y
     if self.pressed then
         x, y = self:GetMouse()
@@ -138,11 +138,26 @@ function WheelEditor:SetPreview(isPreview)
     self.frame:EnableMouse(not isPreview)
 end
 
---- Draws the wheel as it is now.
+--- Shows another wheel in the place of the one of now, or that one again without it. Only while it is a preview.
+--- @param slots table|nil
+function WheelEditor:SetSample(slots)
+    self.sample = slots
+end
+
+--- Returns the sectors that are drawn, and the position of the lit one.
+function WheelEditor:GetShown()
+    if self.sample then
+        return self.sample, 1
+    end
+    return Database:GetSlots(), Editor:GetSelected()
+end
+
+--- Draws the wheel as it is now, or the sample.
 function WheelEditor:Refresh()
-    local slots, opening = Database:GetSlots(), ns.settings.opening
+    local slots, lit = self:GetShown()
+    local opening = ns.settings.opening
     self.art:Layout(slots)
-    self.motion:Point(Editor:GetSelected())
+    self.motion:Point(lit)
     if self.isPreview and self.opening ~= opening then
         self.motion:Open(opening) -- another one was chosen, so it is played
     else
@@ -150,7 +165,7 @@ function WheelEditor:Refresh()
     end
     self.opening = opening
     if self.isPreview then
-        self.art:TellAction(Editor:GetSlot(), ns.settings.showDetails)
+        self.art:TellAction(slots[lit], ns.settings.showDetails)
         return
     end
     local title = Editor:CanAdd() and L["EDIT_ADD"] or L["EDIT_FULL"]

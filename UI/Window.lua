@@ -2,9 +2,9 @@
     Theatrics - Window
     Where the player makes the wheel: in a window of its own, and in a page of
     the options of the game. Both hold the same contents. The heading says whose
-    wheel is being changed. A tab of the window changes the form of the sector for
-    the options, beside the same wheel. The frame and the tabs are the ones that the
-    game draws.
+    wheel is being changed. The tabs of the window change the form of the sector for
+    the options, or for the text of the wheel, beside the same wheel. The frame and
+    the tabs are the ones that the game draws.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -37,6 +37,18 @@ local PAGE_MARGIN, PAGE_TITLE_TOP, PAGE_DIVIDER_TOP = 7, 22, 50
 local PAGE_CONTENTS_TOP = 54
 local CLOSE_BUTTON_SIZE, CLOSE_BUTTON_RISE = 28, 3 -- as in the windows of the game
 
+-- What each tab puts beside the wheel, from the top. The first one is the wheel that is made.
+local WHEEL, OPTIONS, SHARE = "wheel", "options", "share"
+local TABS = {
+    { name = WHEEL, icon = Theme.WHEEL_ICON, text = "TAB_WHEEL" },
+    { name = OPTIONS, icon = Theme.OPTIONS_ICON, text = "TAB_OPTIONS", help = "WINDOW_OPTIONS_HELP" },
+    { name = SHARE, icon = Theme.SHARE_ICON, text = "TAB_SHARE", help = "WINDOW_SHARE_HELP" },
+}
+local tabsByName = {}
+for _, tab in ipairs(TABS) do
+    tabsByName[tab.name] = tab
+end
+
 local FRAME_NAME = "RolePingWindow" -- the game asks for a global name to close it with Escape
 local RESTORE = "ROLEPING_RESTORE"
 
@@ -67,13 +79,14 @@ local function CreateHeading(parent)
     return heading
 end
 
-local function RefreshHeading(heading, hasOptions)
-    heading.account:SetShown(not hasOptions)
-    heading.own:SetShown(not hasOptions)
-    heading.title:SetShown(hasOptions)
-    if hasOptions then
-        heading.title:SetText(L["TAB_OPTIONS"])
-        heading.help:SetText(L["WINDOW_OPTIONS_HELP"])
+local function RefreshHeading(heading, tab)
+    local isWheel = tab == WHEEL
+    heading.account:SetShown(isWheel)
+    heading.own:SetShown(isWheel)
+    heading.title:SetShown(not isWheel)
+    if not isWheel then
+        heading.title:SetText(L[tabsByName[tab].text])
+        heading.help:SetText(L[tabsByName[tab].help])
         return
     end
     local isOwn = Database:HasOwnSlots()
@@ -139,7 +152,7 @@ Contents.__index = Contents
 
 --- Creates what the wheel is made with. Whoever creates it puts it in its place.
 function Contents.Create(parent)
-    local self = setmetatable({ hasOptions = false }, Contents)
+    local self = setmetatable({ tab = WHEEL, forms = {} }, Contents)
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetSize(CONTENTS_WIDTH, CONTENTS_HEIGHT)
     self.frame = frame
@@ -151,8 +164,7 @@ function Contents.Create(parent)
     self.wheelHelp:SetWidth(ns.WheelEditor.SIZE)
     self.wheelHelp:SetWordWrap(true)
     self.wheelHelp:SetPoint("TOP", self.wheel.frame, "BOTTOM", 0, -WHEEL_HELP_TOP)
-    self.form = ns.SectorForm.Create(frame)
-    self.form.frame:SetPoint("TOPLEFT", self.wheel.frame, "TOPRIGHT", FORM_LEFT, 0)
+    self.form = self:AddForm(WHEEL, ns.SectorForm.Create(frame))
     self.footer = CreateFooter(frame)
 
     frame:SetScript("OnShow", function()
@@ -165,30 +177,46 @@ function Contents.Create(parent)
     return self
 end
 
---- Puts the options beside the wheel, or what the selected sector does.
-function Contents:ShowOptions(hasOptions)
-    if hasOptions and not self.options then
-        self.options = ns.Options.CreateForm(self.frame)
-        self.options.frame:SetPoint("TOPLEFT", self.form.frame)
+--- Puts a form beside the wheel, as what a tab shows.
+function Contents:AddForm(tab, form)
+    form.frame:SetPoint("TOPLEFT", self.wheel.frame, "TOPRIGHT", FORM_LEFT, 0)
+    self.forms[tab] = form
+    return form
+end
+
+--- Puts what a tab has beside the wheel: what the selected sector does, the options, or the text of the wheel.
+function Contents:ShowTab(tab)
+    if tab == OPTIONS and not self.options then
+        self.options = self:AddForm(OPTIONS, ns.Options.CreateForm(self.frame))
+    elseif tab == SHARE and not self.share then
+        self.share = self:AddForm(SHARE, ns.ShareForm.Create(self.frame))
     end
-    self.hasOptions = hasOptions
-    self.wheel:SetPreview(hasOptions)
-    self.form.frame:SetShown(not hasOptions)
-    self.footer:SetShown(not hasOptions)
-    if self.options then
-        self.options.frame:SetShown(hasOptions)
+    self.tab = tab
+    self.wheel:SetPreview(tab ~= WHEEL)
+    self.footer:SetShown(tab == WHEEL)
+    for name, form in pairs(self.forms) do
+        form.frame:SetShown(name == tab)
     end
 end
 
+--- Returns what is told under the wheel.
+function Contents:GetWheelHelp(isSample)
+    if self.tab == WHEEL then
+        return L["EDIT_HELP"]
+    end
+    return isSample and L["SAMPLE_HELP"] or L["PREVIEW_HELP"]
+end
+
 function Contents:Refresh()
-    RefreshHeading(self.heading, self.hasOptions)
+    RefreshHeading(self.heading, self.tab)
+    local sample = self.tab == SHARE and self.share:GetSlots() or nil
+    self.wheel:SetSample(sample)
     self.wheel:Refresh()
-    self.wheelHelp:SetText(self.hasOptions and L["PREVIEW_HELP"] or L["EDIT_HELP"])
-    if self.hasOptions then
-        self.options:Refresh()
+    self.wheelHelp:SetText(self:GetWheelHelp(sample ~= nil))
+    self.forms[self.tab]:Refresh()
+    if self.tab ~= WHEEL then
         return
     end
-    self.form:Refresh()
     Controls.SetButtonText(self.footer.undo, L["UNDO"])
     self.footer.undo:SetEnabled(Editor:CanUndo())
     Controls.SetButtonText(self.footer.restore, L["RESTORE"])
@@ -234,21 +262,27 @@ local function MakeMovable(frame)
 end
 
 function Window:CreateTabs()
-    self.wheelTab = CreateTab(self.frame, Theme.WHEEL_ICON, "TAB_WHEEL", function()
-        self:SelectTab(false)
-    end)
-    self.wheelTab:SetPoint("TOPLEFT", self.frame, "TOPRIGHT", 0, -TABS_TOP)
-    self.optionsTab = CreateTab(self.frame, Theme.OPTIONS_ICON, "TAB_OPTIONS", function()
-        self:SelectTab(true)
-    end)
-    self.optionsTab:SetPoint("TOPLEFT", self.wheelTab, "BOTTOMLEFT", 0, -TAB_GAP)
+    self.tabs = {}
+    local above
+    for _, tab in ipairs(TABS) do
+        local button = CreateTab(self.frame, tab.icon, tab.text, function()
+            self:SelectTab(tab.name)
+        end)
+        if above then
+            button:SetPoint("TOPLEFT", above, "BOTTOMLEFT", 0, -TAB_GAP)
+        else
+            button:SetPoint("TOPLEFT", self.frame, "TOPRIGHT", 0, -TABS_TOP)
+        end
+        self.tabs[tab.name], above = button, button
+    end
 end
 
---- Shows the options, or where the wheel is made.
-function Window:SelectTab(isOptions)
-    self.wheelTab:SetChecked(not isOptions)
-    self.optionsTab:SetChecked(isOptions)
-    self.contents:ShowOptions(isOptions)
+--- @param tab string the name of one of the TABS
+function Window:SelectTab(tab)
+    for name, button in pairs(self.tabs) do
+        button:SetChecked(name == tab)
+    end
+    self.contents:ShowTab(tab)
     self:RefreshOpen()
 end
 
@@ -281,22 +315,22 @@ function Window:IsOpen()
     return self.frame ~= nil and self.frame:IsShown()
 end
 
-function Window:OpenTab(isOptions)
+function Window:OpenTab(tab)
     if not self.frame then
         self:Build()
     end
-    self:SelectTab(isOptions)
+    self:SelectTab(tab)
     self.frame:Show()
     self.frame:Raise()
 end
 
 --- Opens it where the wheel is made.
 function Window:Open()
-    self:OpenTab(false)
+    self:OpenTab(WHEEL)
 end
 
 function Window:OpenOptions()
-    self:OpenTab(true)
+    self:OpenTab(OPTIONS)
 end
 
 --------------------------------------------------------------------------------

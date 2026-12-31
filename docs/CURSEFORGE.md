@@ -45,6 +45,7 @@ From **4 to 12 sectors**, and the center tells you what is going to happen befor
 *   Give each one **its icon and its name**.
 *   **One wheel for all your characters, or one for each.** Your paladin does not greet like your rogue.
 *   Did you regret it? **Undo**, as many times as you need.
+*   **Take it with you**: copy your wheel as a text and paste it in the other game, or give it to a friend.
 
 ![The options, beside the wheel](IMAGE-3)
 
@@ -131,6 +132,7 @@ De **4 a 12 sectores**, y el centro te dice lo que va a pasar antes de que pase.
 *   Ponle a cada uno **su icono y su nombre**.
 *   **Una rueda para todos tus personajes, o una para cada uno.** Tu paladín no saluda como tu pícaro.
 *   ¿No te convence? **Deshaz** todas las veces que quieras.
+*   **Llévatela**: copia tu rueda como un texto y pégala en el otro juego, o dásela a alguien.
 *   Tres **aspectos** para la rueda, tres formas de **abrirse** y tres formas para los **iconos**.
 *   Iconos del juego, o un juego de **máscaras de teatro**.
 *   Ves cada cambio en la rueda al momento.

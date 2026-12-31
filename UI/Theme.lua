@@ -26,6 +26,7 @@ ns.Theme = {
     CHOSEN_MARK = "common-dropdown-icon-checkmark-yellow",
     WHEEL_ICON = [[Interface\AddOns\RolePing\Media\Icons\ADDON]], -- the one of the addon
     OPTIONS_ICON = [[Interface\Icons\INV_Misc_Gear_01]],
+    SHARE_ICON = [[Interface\Icons\INV_Letter_15]],
 
     -- What the frame of a window leaves for the rest, in from each side.
     WINDOW_LEFT = 6,
