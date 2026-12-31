@@ -262,16 +262,19 @@ local function EmoteTarget()
     return "none"
 end
 
+--- Returns the text of a custom emote with the name of the target in it.
+local function FillTarget(text)
+    local target = ns.SafeString((UnitName("target"))) or L["CUSTOM_NO_TARGET"]
+    return (text:gsub("%%t", function()
+        return target
+    end))
+end
+
 local function SendCustom(text)
     if not text or text == "" then
         return
     end
-    if text:find("%%t") then
-        local target = ns.SafeString((UnitName("target"))) or L["CUSTOM_NO_TARGET"]
-        text = text:gsub("%%t", function()
-            return target
-        end)
-    end
+    text = FillTarget(text)
     if not Compat.SendChatMessage(text, "EMOTE") then
         ns:Print(L["CUSTOM_FAILED"])
     end
@@ -328,4 +331,42 @@ function Actions:Run(slot)
     elseif slot.type == "language" then
         ns.Languages:Set(tonumber(slot.value))
     end
+end
+
+--------------------------------------------------------------------------------
+-- What a sector would do
+--------------------------------------------------------------------------------
+
+--- Returns who an emote would go to, as a text, and true if it is somebody.
+local function DescribeTarget()
+    local name = UnitName("target")
+    if ns.settings.useTarget and type(name) ~= "nil" then
+        name = ns.SafeString(name)
+        return name and L["CENTER_TO"]:format(name) or L["CENTER_TO_TARGET"], true
+    end
+    return L["CENTER_NO_TARGET"], false
+end
+
+--- Tells what choosing a sector would do now, for the center of the wheel. `kind` is its type. `said` is the exact
+--- text that would go to the chat, or else `name` is the action and `detail` what goes with it. `hasTarget` is true
+--- when that is a target, and nil when the action has none.
+--- @return table { kind, name, detail, hasTarget, said }
+function Actions:Describe(slot)
+    local description = { kind = L["TYPE_" .. slot.type] }
+    if (slot.type == "custom" or slot.type == "command") and (slot.value or "") ~= "" then
+        description.said = slot.type == "custom" and FillTarget(slot.value) or slot.value
+        return description
+    end
+    description.name = self:GetLabel(slot)
+    if slot.type == "emote" or slot.type == "voice" then
+        description.detail, description.hasTarget = DescribeTarget()
+    elseif self:IsLanguageChooser(slot) then
+        local _, current = ns.Languages:GetCurrent()
+        local hasLabel = slot.label and slot.label ~= ""
+        description.name = hasLabel and slot.label or self:GetValueLabel(slot.type, slot.value)
+        description.detail = L["LANGUAGE_CURRENT"]:format(current or L["LANGUAGE_UNKNOWN"])
+    elseif slot.current then
+        description.detail = L["CENTER_IN_USE"]
+    end
+    return description
 end

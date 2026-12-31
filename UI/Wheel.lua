@@ -116,16 +116,34 @@ function Wheel:UpdateHover()
     if sector == self.hovered then
         return
     end
-    local art = self.art
     self.hovered = sector
     self.motion:Point(sector)
-    if sector then
-        art.center:SetText(Actions:GetLabel(self.slots[sector]))
-        art.center:SetTextColor(unpack(art.look.litColor))
-    else
-        art.center:SetText(self.idleText)
-        art.center:SetTextColor(unpack(Theme.MUTED_COLOR))
+    self:UpdateCenter()
+end
+
+--- Says in the center what releasing the key would do.
+function Wheel:UpdateCenter()
+    local art, slot = self.art, self.slots[self.hovered]
+    local hasDetails = ns.settings.showDetails
+    if not slot then
+        local language = hasDetails and self.language or nil
+        art:SetCenter(self.idleText, Theme.MUTED_COLOR, nil, language, Theme.LANGUAGE_COLOR)
+        return
     end
+    if not hasDetails then
+        art:SetCenter(Actions:GetLabel(slot), art.look.litColor)
+        return
+    end
+    local told = Actions:Describe(slot)
+    if told.said then
+        art:SetCenter(told.said, Theme.SAID_COLOR, told.kind)
+        return
+    end
+    local detailColor = Theme.LANGUAGE_COLOR
+    if told.hasTarget ~= nil then
+        detailColor = told.hasTarget and Theme.TARGET_COLOR or Theme.MUTED_COLOR
+    end
+    art:SetCenter(told.name, art.look.labelColor, told.kind, told.detail, detailColor)
 end
 
 --------------------------------------------------------------------------------
@@ -135,7 +153,7 @@ end
 --- Shows a set of slots on the wheel.
 --- @param slots table list of slots, clockwise from the top
 --- @param sticky boolean stay open after the key is released
---- @param idleText string text of the hub while no sector is hovered
+--- @param idleText string what the center says while no sector is pointed at
 --- @param keepPosition boolean|nil keep the current position instead of the cursor
 function Wheel:ShowSlots(slots, sticky, idleText, keepPosition)
     if not self.frame then
@@ -157,7 +175,9 @@ function Wheel:ShowSlots(slots, sticky, idleText, keepPosition)
         frame:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x / scale, y / scale)
     end
 
+    local _, language = ns.Languages:GetCurrent()
     self.idleText = idleText
+    self.language = language and L["LANGUAGE_CURRENT"]:format(language) or nil
     self.openedAt = GetTime()
     self.sticky = sticky or false
     self.held = false
@@ -183,7 +203,7 @@ function Wheel:OpenLanguages()
         ns:Print(L["LANGUAGE_ONLY_ONE"], current)
         return
     end
-    self:ShowSlots(slots, true, L["LANGUAGE_CURRENT"]:format(current), self:IsOpen())
+    self:ShowSlots(slots, true, L["TYPE_language"], self:IsOpen())
 end
 
 --- Closes the wheel. It is closed at once, and what is left on the screen lets the mouse through while it goes.

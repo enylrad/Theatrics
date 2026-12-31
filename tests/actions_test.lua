@@ -116,3 +116,40 @@ test("the picker has the languages of the character, with the current one marked
         { type = "language", value = 6, label = "Dwarvish", current = false },
     })
 end)
+
+test("a sector tells who its emote would go to", function()
+    local actions, ns = LoadActions()
+    local function Tell()
+        local told = actions:Describe({ type = "emote", value = "BOW" })
+        return { told.detail, told.hasTarget }
+    end
+    equal(Tell(), { "no target", false })
+    game.target = "Thalia"
+    equal(Tell(), { "to Thalia", true })
+    game.target = game.SECRET
+    equal(Tell(), { "to your target", true }, "with a name that the game hides")
+    ns.settings.useTarget = false
+    equal(Tell(), { "no target", false }, "when the player does not aim")
+end)
+
+test("a custom emote and a command tell the text that they send", function()
+    local actions = LoadActions()
+    game.target = "Thalia"
+    local custom = { type = "custom", value = "bows to %t.", label = "Bow" }
+    equal(actions:Describe(custom), { kind = "Custom emote", said = "bows to Thalia." })
+    actions:Run(custom)
+    equal(game.said[1].text, "bows to Thalia.")
+    equal(actions:Describe({ type = "command", value = "/dance" }), { kind = "Command", said = "/dance" })
+    equal(actions:Describe({ type = "custom", value = "" }), { kind = "Custom emote", name = "(empty)" })
+end)
+
+test("a language tells if it is the one in use", function()
+    local actions = LoadActions()
+    equal(
+        actions:Describe({ type = "language", value = "choose" }),
+        { kind = "Language", name = "Choose language", detail = "Speaking: Common" }
+    )
+    local slots = actions:GetLanguageSlots()
+    equal(actions:Describe(slots[1]).detail, "you speak it now")
+    equal(actions:Describe(slots[2]).detail, nil)
+end)

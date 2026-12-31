@@ -19,6 +19,10 @@ ns.Locales.itIT = {
 
     -- Wheel
     WHEEL_CANCEL = "Annulla",
+    CENTER_TO = "a %s",
+    CENTER_NO_TARGET = "nessun bersaglio",
+    CENTER_TO_TARGET = "al tuo bersaglio",
+    CENTER_IN_USE = "la parli ora",
 
     -- Actions
     LANGUAGE_CHOOSE = "Scegli la lingua",
@@ -49,6 +53,7 @@ ns.Locales.itIT = {
     OPT_USE_TARGET = "Rivolgi le emote al mio bersaglio",
     OPT_SHOW_ICONS = "Mostra le icone",
     OPT_SHOW_LABELS = "Mostra i nomi",
+    OPT_SHOW_DETAILS = "Dire al centro cosa succederà",
     OPT_REMEMBER_LANGUAGE = "Ricorda la lingua della chat",
     OPT_LANGUAGE = "Lingua dell'addon",
     LOCALE_auto = "Lingua del gioco",

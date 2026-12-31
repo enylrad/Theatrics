@@ -19,6 +19,10 @@ ns.Locales.frFR = {
 
     -- Wheel
     WHEEL_CANCEL = "Annuler",
+    CENTER_TO = "à %s",
+    CENTER_NO_TARGET = "sans cible",
+    CENTER_TO_TARGET = "à votre cible",
+    CENTER_IN_USE = "vous la parlez",
 
     -- Actions
     LANGUAGE_CHOOSE = "Choisir la langue",
@@ -49,6 +53,7 @@ ns.Locales.frFR = {
     OPT_USE_TARGET = "Adresser les emotes à ma cible",
     OPT_SHOW_ICONS = "Afficher les icônes",
     OPT_SHOW_LABELS = "Afficher les noms",
+    OPT_SHOW_DETAILS = "Dire au centre ce qui va se passer",
     OPT_REMEMBER_LANGUAGE = "Retenir la langue de discussion",
     OPT_LANGUAGE = "Langue de l'addon",
     LOCALE_auto = "Langue du jeu",

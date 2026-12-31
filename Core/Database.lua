@@ -48,6 +48,7 @@ local DEFAULT_SETTINGS = {
     useTarget = true, -- emotes are aimed at the current target when there is one
     showIcons = true,
     showLabels = true,
+    showDetails = true, -- the center tells who an emote goes to, or the text to be sent
     rememberLanguage = true, -- restore the chat language the client resets on login
 }
 

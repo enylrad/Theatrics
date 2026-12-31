@@ -19,6 +19,10 @@ ns.Locales.esES = {
 
     -- Wheel
     WHEEL_CANCEL = "Cancelar",
+    CENTER_TO = "a %s",
+    CENTER_NO_TARGET = "sin objetivo",
+    CENTER_TO_TARGET = "a tu objetivo",
+    CENTER_IN_USE = "lo hablas ahora",
 
     -- Actions
     LANGUAGE_CHOOSE = "Elegir idioma",
@@ -49,6 +53,7 @@ ns.Locales.esES = {
     OPT_USE_TARGET = "Dirigir los emotes a mi objetivo",
     OPT_SHOW_ICONS = "Mostrar iconos",
     OPT_SHOW_LABELS = "Mostrar etiquetas",
+    OPT_SHOW_DETAILS = "Decir en el centro qué va a pasar",
     OPT_REMEMBER_LANGUAGE = "Recordar el idioma del chat",
     OPT_LANGUAGE = "Idioma del addon",
     LOCALE_auto = "Idioma del juego",
