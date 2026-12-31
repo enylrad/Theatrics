@@ -57,7 +57,13 @@ ns.Locales.enUS = {
     FORM_NO_SLASH = "Without a slash it is sent to the chat as a message.",
     FORM_NOT_FOUND = "Nothing is called that. Try another word, or write a custom emote.",
     FORM_ICON = "Icon",
+    FORM_ICON_CHANGE = "Change",
+    FORM_ICON_DONE = "Done",
     ICON_OWN = "Auto",
+    FORM_NAME = "Name in the wheel",
+    FORM_TURN_BACK = "Move it back",
+    FORM_TURN_ON = "Move it on",
+    FORM_REMOVE = "Remove the sector",
 
     -- Options
     OPTIONS_SUBTITLE = "Hold the key, point the mouse towards a sector and release it. Release over the center to cancel. A quick tap keeps the wheel open so you can click instead.",

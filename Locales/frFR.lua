@@ -57,7 +57,13 @@ ns.Locales.frFR = {
     FORM_NO_SLASH = "Sans barre oblique, elle est envoyée comme un message.",
     FORM_NOT_FOUND = "Rien ne s'appelle ainsi. Essayez un autre mot, ou écrivez une emote.",
     FORM_ICON = "Icône",
+    FORM_ICON_CHANGE = "Changer",
+    FORM_ICON_DONE = "Terminé",
     ICON_OWN = "Auto",
+    FORM_NAME = "Nom sur la roue",
+    FORM_TURN_BACK = "Reculer",
+    FORM_TURN_ON = "Avancer",
+    FORM_REMOVE = "Retirer le secteur",
 
     -- Options
     OPTIONS_SUBTITLE = "Maintenez la touche, pointez la souris vers un secteur et relâchez. Relâchez au centre pour annuler. Un appui bref laisse la roue ouverte pour choisir d'un clic.",

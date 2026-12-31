@@ -57,7 +57,13 @@ ns.Locales.esES = {
     FORM_NO_SLASH = "Sin barra se envía al chat como un mensaje.",
     FORM_NOT_FOUND = "Nada se llama así. Prueba con otra palabra, o escribe un emote propio.",
     FORM_ICON = "Icono",
+    FORM_ICON_CHANGE = "Cambiar",
+    FORM_ICON_DONE = "Listo",
     ICON_OWN = "Auto",
+    FORM_NAME = "Nombre en la rueda",
+    FORM_TURN_BACK = "Girar hacia atrás",
+    FORM_TURN_ON = "Girar hacia delante",
+    FORM_REMOVE = "Quitar el sector",
 
     -- Options
     OPTIONS_SUBTITLE = "Mantén la tecla, apunta con el ratón hacia un sector y suéltala. Suelta sobre el centro para cancelar. Una pulsación rápida deja la rueda abierta para elegir con un clic.",

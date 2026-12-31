@@ -1,8 +1,8 @@
 --[[----------------------------------------------------------------------------
     RolePing - Sector form
-    What the selected sector does, beside the wheel in the window: its type, and
-    the action or the text. Each type is chosen from a list where the player can
-    search, or written.
+    What the selected sector does, beside the wheel in the window: its type, the
+    action or the text, its icon and its name. Each type is chosen from a list
+    where the player can search, or written.
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -22,6 +22,8 @@ local WIDTH, HEIGHT = 362, 352
 -- From the top of the form to each of its parts.
 local TYPES_TOP = 26
 local ACTION_TOP, ACTION_HEIGHT = 86, 180
+local LOOKS_TOP = 278
+local MOVES_TOP = 328
 local CAPTION_HEIGHT = 18 -- of the name of a part, with what goes under it
 
 local TYPE_COLUMNS, TYPE_HEIGHT, TYPE_GAP = 3, 22, 5
@@ -34,7 +36,12 @@ local INPUT_EDGE = 6 -- what a text box of the game draws at its left
 
 local TEXT_HEIGHT, TEXT_MARGIN = 70, 7
 local SAMPLE_TOP = 6
-local MOST_LETTERS = 255 -- what fits in a message
+local MOST_LETTERS, MOST_NAME_LETTERS = 255, 40 -- the first one is what fits in a message
+
+local ICON_SIZE = 28
+local NAME_LEFT = 150
+local TURN_SIZE = 32
+local TURN_ART = [[Interface\Buttons\UI-Rotation%s-Button-%s]]
 
 -- What is asked for, and the example, of the types that are written.
 local WRITTEN = {
@@ -159,6 +166,73 @@ function SectorForm:CreateWriting()
     self.writing = writing
 end
 
+--- Creates the icon and the name.
+function SectorForm:CreateLooks()
+    local frame = self.frame
+    self.iconCaption = Controls.CreateText(frame, "GameFontNormal", Theme.GOLD)
+    self.iconCaption:SetPoint("TOPLEFT", 0, -LOOKS_TOP)
+    self.icon = frame:CreateTexture(nil, "ARTWORK")
+    self.icon:SetSize(ICON_SIZE, ICON_SIZE)
+    self.icon:SetPoint("TOPLEFT", 0, -LOOKS_TOP - CAPTION_HEIGHT)
+    self.changeIcon = Controls.CreateButton(frame, function()
+        if self.icons:IsOpen() then
+            self.icons:Close()
+        else
+            self.icons:Open()
+        end
+        self:Refresh()
+    end)
+    self.changeIcon:SetPoint("LEFT", self.icon, "RIGHT", ROW_MARGIN, 0)
+
+    self.nameCaption = Controls.CreateText(frame, "GameFontNormal", Theme.GOLD)
+    self.nameCaption:SetPoint("TOPLEFT", NAME_LEFT, -LOOKS_TOP)
+    local name = CreateFrame("EditBox", nil, frame, "InputBoxInstructionsTemplate")
+    name:SetHeight(SEARCH_HEIGHT)
+    name:SetPoint("LEFT", self.icon, "LEFT", NAME_LEFT + INPUT_EDGE, 0)
+    name:SetPoint("RIGHT", frame)
+    name:SetAutoFocus(false)
+    name:SetMaxLetters(MOST_NAME_LETTERS)
+    name.Instructions:SetPoint("TOPLEFT") -- the game leaves room there for the icon of a search
+    name:SetScript("OnEnterPressed", name.ClearFocus)
+    name:HookScript("OnEditFocusLost", function()
+        Editor:StopTyping()
+    end)
+    name:HookScript("OnTextChanged", function(_, isTyped)
+        if isTyped then
+            Editor:Type("label", name:GetText())
+        end
+    end)
+    self.name = name
+end
+
+local function CreateTurn(frame, side, textKey, offset)
+    local turn = CreateFrame("Button", nil, frame)
+    turn:SetSize(TURN_SIZE, TURN_SIZE)
+    turn:SetNormalTexture(TURN_ART:format(side, "Up"))
+    turn:SetPushedTexture(TURN_ART:format(side, "Down"))
+    turn:SetScript("OnClick", function()
+        Editor:Turn(offset)
+    end)
+    turn:SetScript("OnEnter", function()
+        GameTooltip:SetOwner(turn, "ANCHOR_RIGHT")
+        GameTooltip:SetText(L[textKey], unpack(Theme.WHITE))
+        GameTooltip:Show()
+    end)
+    turn:SetScript("OnLeave", GameTooltip_Hide)
+    return turn
+end
+
+function SectorForm:CreateMoves()
+    self.turnBack = CreateTurn(self.frame, "Left", "FORM_TURN_BACK", -1)
+    self.turnBack:SetPoint("TOPLEFT", 0, -MOVES_TOP)
+    self.turnOn = CreateTurn(self.frame, "Right", "FORM_TURN_ON", 1)
+    self.turnOn:SetPoint("LEFT", self.turnBack, "RIGHT")
+    self.remove = Controls.CreateButton(self.frame, function()
+        Editor:Remove()
+    end)
+    self.remove:SetPoint("RIGHT", self.frame, "TOPRIGHT", 0, -MOVES_TOP - TURN_SIZE / 2)
+end
+
 --- Creates the form. Whoever creates it puts it in its place.
 function SectorForm.Create(parent)
     local self = setmetatable({}, SectorForm)
@@ -178,6 +252,13 @@ function SectorForm.Create(parent)
     self.caption:SetPoint("TOPLEFT")
     self:CreateChoices()
     self:CreateWriting()
+    self:CreateLooks()
+    self:CreateMoves()
+
+    -- The icons take the place of the type and of the action while one is chosen.
+    self.icons = ns.IconPicker.Create(self.frame)
+    self.icons.frame:SetPoint("TOPLEFT", 0, -TYPES_TOP)
+    self.icons.frame:SetPoint("BOTTOMRIGHT", self.action)
     return self
 end
 
@@ -207,10 +288,10 @@ function SectorForm:RefreshChoices(goesToChosen)
     end
 end
 
---- Puts a text in a box, unless it is what the player is typing there.
+--- Puts a text in a box, unless it is what the player is typing there. A name is kept without the spaces around it.
 local function SetBoxText(box, text)
     local typed = box:GetText()
-    if typed ~= text then
+    if typed ~= text and strtrim(typed) ~= text then
         box:SetText(text)
         box:SetCursorPosition(0)
     end
@@ -241,19 +322,35 @@ function SectorForm:Refresh()
         self.shownSector, self.shownType = selected, slot.type
         self.choices.search:SetText("")
         self.writing.text:ClearFocus()
+        self.name:ClearFocus()
+        self.icons:Close()
     end
 
     self.heading:SetText(L["FORM_HEADING"]:format(selected, Actions:GetLabel(slot)))
+    local isChoosingIcon = self.icons:IsOpen()
     for slotType, option in pairs(self.types) do
         option.label:SetText(L["TYPE_" .. slotType])
         Controls.SetChosen(option, slotType == slot.type)
+        option:SetShown(not isChoosingIcon)
     end
+    self.action:SetShown(not isChoosingIcon)
     self.caption:SetText(written and L[written.caption] or L["FORM_ACTION"])
     self.choices:SetShown(not written)
     self.writing:SetShown(written ~= nil)
-    if written then
+    if isChoosingIcon then
+        self.icons:Refresh(ScrollBoxConstants.RetainScrollPosition)
+    elseif written then
         self:RefreshWriting(written)
     else
         self:RefreshChoices(isAnother)
     end
+
+    self.iconCaption:SetText(L["FORM_ICON"])
+    self.icon:SetTexture(Actions:GetIcon(slot))
+    Controls.SetButtonText(self.changeIcon, isChoosingIcon and L["FORM_ICON_DONE"] or L["FORM_ICON_CHANGE"])
+    self.nameCaption:SetText(L["FORM_NAME"])
+    SetBoxText(self.name, slot.label or "")
+    self.name.Instructions:SetText(Actions:GetValueLabel(slot.type, slot.value))
+    Controls.SetButtonText(self.remove, L["FORM_REMOVE"])
+    self.remove:SetEnabled(Editor:CanRemove())
 end
