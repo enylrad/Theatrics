@@ -51,6 +51,7 @@ to try something**, and in the `docs/KNOWLEDGE.md` of the other addons of the ow
 | Fact | Proof | How it was tried | Not covered |
 | --- | --- | --- | --- |
 | A mask can be turned with `SetRotation`, so two halves of a disc cut any sector out of an image | `Read` | Source: a mask has the functions of a texture in both branches, and another addon does it on the beta of Classic | How its edge looks, and both of our games |
+| The client reads an image of an addon in its own format (BLP2 with DXT1), with reduced versions, eight times smaller than a plain TGA | `Once` | The owner saw the icons of `Media/Icons`, written so, in Retail 12.1.7.71586 on 2026-12-31 | Forever |
 | Near the edge of the screen the wheel moves to fit and the cursor is no longer at its center, so a quick tap can choose a sector | `Guess` | Read in `UI/Wheel.lua`: the frame is clamped to the screen. Nothing is chosen now until the mouse moves | Everything: it has to be seen in the game |
 
 ## The window

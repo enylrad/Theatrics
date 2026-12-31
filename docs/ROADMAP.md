@@ -18,11 +18,6 @@ Each step is a pull request, or a few.
   Then the rulesets are applied, the CI is required, and Dependabot is turned on, as in XPLedger.
 - **The page of CurseForge**, with its description in `docs/CURSEFORGE.md`. The owner sees it before it is saved.
 
-## At the end
-
-- **Own icons for the most common emotes.** The owner makes them with Gemini, from the descriptions that are written for
-  it: one style, one size, and good on the three looks.
-
 ## Languages
 
 - **Somebody who speaks them has to review French, German, Portuguese and Italian.** They were written with the words of

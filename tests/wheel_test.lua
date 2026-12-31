@@ -133,6 +133,14 @@ test("without icons the names are always there", function()
     equal(#game.takeTexts(), 13)
 end)
 
+test("the wheel opens with every shape of icon, also with one that this version does not have", function()
+    local saved = { defaultKeyTried = true, settings = {} }
+    for _, shape in ipairs({ "soft", "round", "square", "of another version" }) do
+        saved.settings.iconShape = shape
+        equal(Hold(saved):IsOpen(), true, shape)
+    end
+end)
+
 test("the wheel opens in every look, also in one that this version does not have", function()
     for _, look in ipairs({ "forever", "game", "light", "of another version" }) do
         local saved = SavedWheel(8)

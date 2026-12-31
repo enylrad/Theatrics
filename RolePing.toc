@@ -17,7 +17,7 @@
 ## Category-deDE: Rollenspiel
 ## Category-ptBR: Interpretação
 ## Category-itIT: Gioco di ruolo
-## IconTexture: Interface\Icons\Spell_Misc_EmotionHappy
+## IconTexture: Interface\AddOns\RolePing\Media\Icons\ADDON
 ## SavedVariables: RolePingDB
 ## SavedVariablesPerCharacter: RolePingCharDB
 ## AddonCompartmentFunc: RolePing_OnAddonCompartmentClick

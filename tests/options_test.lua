@@ -24,6 +24,8 @@ test("each option of the page reads and changes the one of the addon", function(
     local expected = {
         ["Wheel size"] = { "scale", 130, 1.3 },
         ["Look of the wheel"] = { "look", "light", "light" },
+        ["Icons"] = { "iconSet", "masks", "masks" },
+        ["Shape of the icons"] = { "iconShape", "square", "square" },
         ["Opening"] = { "opening", "fade", "fade" },
         ["Show icons"] = { "showIcons", false, false },
         ["Show labels"] = { "showLabels", false, false },

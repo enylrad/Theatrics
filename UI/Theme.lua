@@ -23,7 +23,7 @@ ns.Theme = {
     DIVIDER_COLOR = { 0.45, 0.36, 0.2 }, -- of a plain line, where there is no divider
     STRIPE = "UI-Character-Info-Line-Bounce", -- behind the line that the mouse is on
     CHOSEN_MARK = "common-dropdown-icon-checkmark-yellow",
-    WHEEL_ICON = [[Interface\Icons\Spell_Misc_EmotionHappy]], -- the one of the addon
+    WHEEL_ICON = [[Interface\AddOns\RolePing\Media\Icons\ADDON]], -- the one of the addon
     OPTIONS_ICON = [[Interface\Icons\INV_Misc_Gear_01]],
 
     -- What the frame of a window leaves for the rest, in from each side.
@@ -51,7 +51,13 @@ ns.Theme = {
     JEWEL_REACH = 10, -- half the side of the image of a jewel
 
     HALF_MASK = MEDIA .. "Half", -- its right half lets through. Two of them, turned, cut a sector out of a disc
-    ROUND_MASK = [[Interface\CHARACTERFRAME\TempPortraitAlphaMask]],
+    -- What cuts an icon in each shape. A square one is not cut.
+    ICON_MASKS = {
+        soft = MEDIA .. "Fade", -- a disc with soft edges, which needs no border
+        round = [[Interface\CHARACTERFRAME\TempPortraitAlphaMask]],
+    },
+    ICON_SIZES = { soft = 50, round = 44, square = 40 }, -- what is seen of each one is about as big
+    ICON_SHAPES = { "soft", "round", "square" },
     CHECK = [[Interface\Buttons\UI-CheckBox-Check]], -- on the language in use
 
     CURRENT_COLOR = { 0.25, 1, 0.25 }, -- the name of the language in use
@@ -71,10 +77,8 @@ ns.Theme = {
             line = MEDIA .. "ForeverLine",
             jewel = MEDIA .. "ForeverJewel", -- one at the end of each line
             jewelRadius = 163.5,
-            border = MEDIA .. "ForeverBorder",
+            borders = { square = MEDIA .. "ForeverSquare", round = MEDIA .. "ForeverRound" },
             borderWidth = 2.6,
-            iconSize = 40,
-            isRound = false,
             labelColor = { 1, 0.82, 0 },
             litColor = { 1, 1, 1 },
         },
@@ -86,10 +90,8 @@ ns.Theme = {
             jewel = MEDIA .. "GameJewel",
             jewelRadius = 166,
             jewelCount = 4, -- at the top, the right, the bottom and the left, whatever the sectors are
-            border = MEDIA .. "GameBorder",
+            borders = { square = MEDIA .. "GameSquare", round = MEDIA .. "GameRound" },
             borderWidth = 2.6,
-            iconSize = 40,
-            isRound = false,
             labelColor = { 1, 0.82, 0 },
             litColor = { 1, 1, 1 },
         },
@@ -97,10 +99,8 @@ ns.Theme = {
             plate = MEDIA .. "LightPlate",
             lit = MEDIA .. "LightLit",
             hub = MEDIA .. "LightHub",
-            border = MEDIA .. "LightBorder",
+            borders = { square = MEDIA .. "LightSquare", round = MEDIA .. "LightRound" },
             borderWidth = 1.6,
-            iconSize = 46,
-            isRound = true,
             labelColor = { 1, 1, 1 },
             litColor = { 1, 0.91, 0.66 },
         },

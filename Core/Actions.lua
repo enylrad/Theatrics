@@ -20,6 +20,13 @@ local L = ns.L
 local ICON_PATH = "Interface\\Icons\\"
 local FALLBACK_ICON = ICON_PATH .. "INV_Misc_QuestionMark"
 
+-- The icons of the addon, where a mask acts each emote. Each one has the name of its emote, its voice or its type.
+local MASK_PATH = "Interface\\AddOns\\RolePing\\Media\\Icons\\"
+local MASK_PREFIX = "mask:" -- how a sector keeps one that the player chose
+
+local MASKS = "masks" -- the set of icons that has them, made with an image generator
+Actions.ICON_SETS = { "game", MASKS }
+
 Actions.TYPES = { "emote", "voice", "custom", "command", "macro", "language" }
 
 -- Language slot value that opens the picker instead of a fixed language.
@@ -115,6 +122,36 @@ for _, entry in ipairs(Actions.VOICES) do
     catalogIcons.voice[entry[1]] = ICON_PATH .. entry[2]
 end
 
+local VOICE_MASKS = { HELLO = "GREET" } -- a voice that has the mask of an emote with another name
+
+local maskNames, isMask = {}, {}
+
+local function AddMask(name)
+    if not isMask[name] then
+        isMask[name] = true
+        maskNames[#maskNames + 1] = name
+    end
+end
+
+for _, entry in ipairs(Actions.EMOTES) do
+    AddMask(entry[1])
+end
+for _, entry in ipairs(Actions.VOICES) do
+    AddMask(VOICE_MASKS[entry[1]] or entry[1])
+end
+for slotType in pairs(TYPE_ICONS) do
+    AddMask(slotType:upper())
+end
+
+--- Returns the image of a mask, or nil if there is none for what the sector does.
+local function GetMask(slot)
+    local name = slot.type:upper()
+    if catalogIcons[slot.type] then
+        name = slot.type == "voice" and VOICE_MASKS[slot.value] or slot.value
+    end
+    return isMask[name] and MASK_PATH .. name or nil
+end
+
 --------------------------------------------------------------------------------
 -- Descriptions
 --------------------------------------------------------------------------------
@@ -136,6 +173,10 @@ local function ResolveIcon(path)
     end
     if not path or path == "" then
         return FALLBACK_ICON
+    end
+    if path:sub(1, #MASK_PREFIX) == MASK_PREFIX then
+        local name = path:sub(#MASK_PREFIX + 1)
+        return isMask[name] and MASK_PATH .. name or FALLBACK_ICON
     end
     if not path:find("[\\/]") then
         path = ICON_PATH .. path
@@ -215,6 +256,10 @@ function Actions:GetIcon(slot)
             return ResolveIcon(macroIcon)
         end
     end
+    local mask = ns.settings.iconSet == MASKS and GetMask(slot)
+    if mask then
+        return mask
+    end
     local byType = catalogIcons[slot.type]
     local path = byType and byType[slot.value] or TYPE_ICONS[slot.type]
     return ResolveIcon(path)
@@ -266,23 +311,34 @@ local function ListCatalog(catalog, slotType)
     return choices
 end
 
-local usedIcons -- the ones of the emotes, without repeating any
+local usedIcons -- the ones of the game that the emotes and the voices have, without repeating any
 
---- Returns the names of the icons that the emotes and the voices have.
-function Actions:GetCatalogIcons()
-    if not usedIcons then
-        usedIcons = {}
-        local isListed = {}
-        for _, catalog in ipairs({ self.EMOTES, self.VOICES }) do
-            for _, entry in ipairs(catalog) do
-                local icon = entry[2]
-                if not isListed[icon] and TextureExists(ICON_PATH .. icon) then
-                    isListed[icon] = true
-                    usedIcons[#usedIcons + 1] = icon
-                end
+local function ListUsedIcons()
+    local icons, isListed = {}, {}
+    for _, catalog in ipairs({ Actions.EMOTES, Actions.VOICES }) do
+        for _, entry in ipairs(catalog) do
+            local icon = entry[2]
+            if not isListed[icon] and TextureExists(ICON_PATH .. icon) then
+                isListed[icon] = true
+                icons[#icons + 1] = icon
             end
         end
     end
+    return icons
+end
+
+local maskIcons = {} -- the masks, as a sector keeps them
+for _, name in ipairs(maskNames) do
+    maskIcons[#maskIcons + 1] = MASK_PREFIX .. name
+end
+
+--- Returns the icons to offer first, as a sector keeps them: the ones of the set that the player chose. Who does not
+--- want the masks is not shown them.
+function Actions:GetCatalogIcons()
+    if ns.settings.iconSet == MASKS then
+        return maskIcons
+    end
+    usedIcons = usedIcons or ListUsedIcons()
     return usedIcons
 end
 

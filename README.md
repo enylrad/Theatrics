@@ -53,6 +53,8 @@ Commands and macros run what any addon may run. Protected commands (`/cast`, `/u
   then nothing is changed and a chat message asks you to pick one.
 - **Wheel size**, **show icons**, **show labels** and **aim emotes at my target**.
 - **Remember the chat language**: the game resets it to your default language on login, /reload and some loading screens; RolePing restores the last one per character. With totalRP3 loaded both addons share the same language.
+- **Icons**: the ones of the game, or a set of theatre masks made with AI. Round with soft edges, round with a border,
+  or square.
 - **Look of the wheel**: Forever, with worn metal and leather, like the game, or light, without a disc behind the icons.
 - **Tell in the center what will happen**: who an emote goes to, or the exact text that will be sent.
 - **Opening**: the wheel grows, unfolds or only appears.
@@ -90,5 +92,8 @@ npm run format
 How a version is published is in [docs/RELEASING.md](docs/RELEASING.md).
 
 ## License
+
+The icons in `Media/Icons`, the masks and the one of the addon, are images made with AI (Gemini) for it. The masks are
+only seen by who chooses them in the options. The wheel is drawn by the formulas of `tools/art`.
 
 GNU Lesser General Public License v3.0 (LGPL-3.0). See [LICENSE](LICENSE) for the LGPL terms and [COPYING](COPYING) for the GNU GPL v3 they build on.
