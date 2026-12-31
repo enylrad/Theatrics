@@ -55,7 +55,8 @@ Commands and macros run what any addon may run. Protected commands (`/cast`, `/u
 
 ## Development
 
-The checks need [Node.js](https://nodejs.org) 24.
+How to take part is in [CONTRIBUTING.md](CONTRIBUTING.md). The checks need [Node.js](https://nodejs.org), the version in
+`.nvmrc`.
 
 ```powershell
 # Once after cloning: turn on the git hooks and install the formatter and the linter
