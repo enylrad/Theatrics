@@ -36,7 +36,6 @@ local INPUT_EDGE = 6 -- what a text box of the game draws at its left
 
 local TEXT_HEIGHT, TEXT_MARGIN = 70, 7
 local SAMPLE_TOP = 6
-local MOST_LETTERS, MOST_NAME_LETTERS = 255, 40 -- the first one is what fits in a message
 
 local ICON_SIZE = 28
 local NAME_LEFT = 150
@@ -140,7 +139,7 @@ function SectorForm:CreateWriting()
     text:SetFontObject("GameFontHighlight")
     text:SetMultiLine(true)
     text:SetAutoFocus(false)
-    text:SetMaxLetters(MOST_LETTERS)
+    text:SetMaxLetters(Editor.MOST_LETTERS.value)
     text:SetScript("OnEnterPressed", text.ClearFocus) -- it is one message, however many lines it takes here
     text:SetScript("OnEscapePressed", text.ClearFocus)
     text:SetScript("OnEditFocusLost", function()
@@ -191,7 +190,7 @@ function SectorForm:CreateLooks()
     name:SetPoint("LEFT", self.icon, "LEFT", NAME_LEFT + INPUT_EDGE, 0)
     name:SetPoint("RIGHT", frame)
     name:SetAutoFocus(false)
-    name:SetMaxLetters(MOST_NAME_LETTERS)
+    name:SetMaxLetters(Editor.MOST_LETTERS.label)
     name.Instructions:SetPoint("TOPLEFT") -- the game leaves room there for the icon of a search
     name:SetScript("OnEnterPressed", name.ClearFocus)
     name:HookScript("OnEditFocusLost", function()

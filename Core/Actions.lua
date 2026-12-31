@@ -265,6 +265,17 @@ function Actions:GetIcon(slot)
     return ResolveIcon(path)
 end
 
+--- Returns true if a sector of a type can have a value. What is written can be any text, and a macro or a language may
+--- be of another character.
+function Actions:CanDo(slotType, value)
+    if catalogIcons[slotType] then
+        return catalogIcons[slotType][value] ~= nil
+    elseif slotType == "language" then
+        return value == self.LANGUAGE_CHOOSER or type(value) == "number"
+    end
+    return TYPE_ICONS[slotType] ~= nil and type(value) == "string"
+end
+
 --- Default value for a newly chosen slot type.
 function Actions:GetDefaultValue(slotType)
     if slotType == "emote" then

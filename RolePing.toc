@@ -37,6 +37,7 @@ Core\Languages.lua
 Core\Binding.lua
 Core\Actions.lua
 Core\Editor.lua
+Core\Sharing.lua
 
 UI\Theme.lua
 UI\WheelArt.lua
