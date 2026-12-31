@@ -28,6 +28,9 @@ of the owner is in [git.md](../.claude/rules/general/git.md); this is what is pa
 `npm run check` runs, in order: the linter (luacheck), the formatter (StyLua), the texts, the TOC, the version, the
 tests of the tools and the tests of `Core/`. Each one says the file and what is wrong. `npm run format` formats the code.
 
+The art of the wheel, in `Media/`, is drawn by `tools/art/wheel.mjs` with the measures of `UI/Theme.lua`. After changing
+either, run `npm run art`. A check says if an image is old.
+
 `./tools/setup.ps1` prepares a clone once: the hooks, the tools of npm and the linter.
 
 ## Trying it in the game

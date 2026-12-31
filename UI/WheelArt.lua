@@ -1,0 +1,255 @@
+--[[----------------------------------------------------------------------------
+    RolePing - Wheel art
+    Draws a wheel: what is behind, the lit sector, the center, and the icon and
+    the name of each action. It knows nothing of keys or of the mouse. Whoever
+    uses it says what is lit, and how much.
+
+    Angles go clockwise from the top, like the sectors.
+------------------------------------------------------------------------------]]
+
+local _, ns = ...
+
+local Theme = ns.Theme
+local Actions = ns.Actions
+
+local WheelArt = {}
+WheelArt.__index = WheelArt
+ns.WheelArt = WheelArt
+
+local TWO_PI = math.pi * 2
+local QUARTER, HALF = math.pi / 2, math.pi
+local sin, cos = math.sin, math.cos
+
+local CLEAR = "CLAMPTOBLACKADDITIVE" -- a mask lets nothing through outside its image
+local HALF_MASK_SIZE = Theme.OUTER * 3 -- it covers the sectors however it is turned
+
+-- The icons of the game bring an edge of their own.
+local ICON_CROP_START, ICON_CROP_END = 0.07, 0.93
+local GROWTH = 0.16 -- how much the icon grows when its sector is lit
+local CROWDED, CROWDED_SIZE = 9, 0.9 -- from so many sectors on, the icons are smaller and do not touch
+local MOST_NAMED = 9 -- with more, the names run into the icons beside them, and only the center says them
+
+local LABEL_FONT, LABEL_WIDTH = "GameFontNormalSmallOutline", 88
+local ALONE_FONT, ALONE_WIDTH = "GameFontNormalOutline", 110 -- a name without an icon
+local LABEL_LINES = 2
+local LABEL_GAP = 3
+local CHECK_SIZE = 24
+local CHECK_OFFSET = 0.4 -- from the center of the icon to the check, by the size of the icon
+local CENTER_MARGIN = 6
+
+--- Returns the item of a list at a position, creating it when it is not there.
+local function Acquire(list, index, create)
+    local item = list[index]
+    if not item then
+        item = create()
+        list[index] = item
+    end
+    return item
+end
+
+--- Hides what a wheel with more sectors left.
+local function HideFrom(list, index)
+    for i = index, #list do
+        list[i]:Hide()
+    end
+end
+
+local function CreateImage(frame, layer, sublevel, size)
+    local texture = frame:CreateTexture(nil, layer, nil, sublevel)
+    texture:SetSize(size, size)
+    texture:SetPoint("CENTER")
+    return texture
+end
+
+--- Returns a frame of the size of the wheel, over the one it is in by so many levels.
+local function CreateLayer(parent, level)
+    local frame = CreateFrame("Frame", nil, parent)
+    frame:SetSize((Theme.OUTER + Theme.RIM) * 2, (Theme.OUTER + Theme.RIM) * 2)
+    frame:SetPoint("CENTER")
+    frame:SetFrameLevel(parent:GetFrameLevel() + level)
+    return frame
+end
+
+--- Creates a wheel in the center of a frame.
+function WheelArt.New(parent)
+    local self = setmetatable({ lines = {}, jewels = {}, actions = {} }, WheelArt)
+    self.canvas = CreateLayer(parent, 0)
+    local base = CreateLayer(self.canvas, 1)
+    self.base = base
+    self.top = CreateLayer(self.canvas, 2)
+
+    self.plate = CreateImage(base, "BACKGROUND", 0, Theme.PLATE_REACH * 2)
+    self.hub = CreateImage(base, "ARTWORK", 2, Theme.HUB_REACH * 2)
+
+    -- The lit sector is the whole disc lit, seen through two halves that are turned to its two sides.
+    self.beam = CreateImage(base, "BORDER", 0, Theme.OUTER * 2)
+    self.beamMasks = {}
+    for i = 1, 2 do
+        local mask = base:CreateMaskTexture()
+        mask:SetTexture(Theme.HALF_MASK, CLEAR, CLEAR)
+        mask:SetSize(HALF_MASK_SIZE, HALF_MASK_SIZE)
+        mask:SetPoint("CENTER")
+        self.beam:AddMaskTexture(mask)
+        self.beamMasks[i] = mask
+    end
+
+    local center = base:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    center:SetPoint("CENTER")
+    center:SetWidth((Theme.HUB - CENTER_MARGIN) * 2)
+    center:SetWordWrap(true)
+    self.center = center
+    return self
+end
+
+--------------------------------------------------------------------------------
+-- Laying it out
+--------------------------------------------------------------------------------
+
+--- Puts the lines between the sectors, and the jewels of the rim.
+function WheelArt:LayoutRim()
+    local base, look, count, step = self.base, self.look, self.count, self.step
+    local lineCount = look.line and count or 0
+    for i = 1, lineCount do
+        local line = Acquire(self.lines, i, function()
+            return base:CreateTexture(nil, "BACKGROUND", nil, 1)
+        end)
+        local angle, middle = (i - 0.5) * step, (Theme.HUB + Theme.OUTER) / 2
+        line:SetTexture(look.line)
+        line:SetSize(Theme.OUTER - Theme.HUB, Theme.LINE_WIDTH)
+        line:SetPoint("CENTER", sin(angle) * middle, cos(angle) * middle)
+        line:SetRotation(QUARTER - angle) -- the image lies flat, and the game turns to the left
+        line:Show()
+    end
+    HideFrom(self.lines, lineCount + 1)
+
+    local jewelCount = look.jewel and (look.jewelCount or count) or 0
+    for i = 1, jewelCount do
+        local jewel = Acquire(self.jewels, i, function()
+            return CreateImage(base, "ARTWORK", 1, Theme.JEWEL_REACH * 2)
+        end)
+        local angle = look.jewelCount and (i - 1) * TWO_PI / look.jewelCount or (i - 0.5) * step
+        jewel:SetTexture(look.jewel)
+        jewel:SetPoint("CENTER", sin(angle) * look.jewelRadius, cos(angle) * look.jewelRadius)
+        jewel:Show()
+    end
+    HideFrom(self.jewels, jewelCount + 1)
+end
+
+--- Creates the pieces of an action: its border, its icon, its name and the check of the language in use.
+function WheelArt:CreateAction()
+    local frame = CreateLayer(self.top, 0)
+    local border = frame:CreateTexture(nil, "ARTWORK")
+    border:SetPoint("CENTER")
+    local icon = frame:CreateTexture(nil, "ARTWORK", nil, 1)
+    icon:SetPoint("CENTER")
+    icon:SetTexCoord(ICON_CROP_START, ICON_CROP_END, ICON_CROP_START, ICON_CROP_END)
+    local mask = frame:CreateMaskTexture()
+    mask:SetTexture(Theme.ROUND_MASK, CLEAR, CLEAR)
+    mask:SetAllPoints(icon)
+    local check = CreateImage(frame, "OVERLAY", 1, CHECK_SIZE)
+    check:SetTexture(Theme.CHECK)
+    local label = frame:CreateFontString(nil, "OVERLAY", LABEL_FONT)
+    label:SetWordWrap(true)
+    label:SetMaxLines(LABEL_LINES)
+    frame.border, frame.icon, frame.mask, frame.check, frame.label = border, icon, mask, check, label
+    return frame
+end
+
+--- Puts what an action shows in its place, around the center of its frame.
+function WheelArt:LayoutAction(action, slot, hasIcon, hasLabel)
+    local look, label, check = self.look, action.label, action.check
+    if action.isRound ~= look.isRound then
+        action.isRound = look.isRound
+        if look.isRound then
+            action.icon:AddMaskTexture(action.mask)
+        else
+            action.icon:RemoveMaskTexture(action.mask)
+        end
+    end
+    action.border:SetTexture(look.border)
+    action.border:SetShown(hasIcon)
+    action.icon:SetTexture(Actions:GetIcon(slot))
+    action.icon:SetShown(hasIcon)
+
+    label:SetFontObject(hasIcon and LABEL_FONT or ALONE_FONT)
+    label:SetWidth(hasIcon and LABEL_WIDTH or ALONE_WIDTH)
+    label:SetText(Actions:GetLabel(slot))
+    label:SetShown(hasLabel)
+    label:ClearAllPoints()
+    check:ClearAllPoints()
+    action.rise = 0
+    if hasIcon then
+        label:SetPoint("TOP", action, "CENTER", 0, -self.iconSize / 2 - look.borderWidth - LABEL_GAP)
+        check:SetPoint("CENTER", self.iconSize * CHECK_OFFSET, self.iconSize * CHECK_OFFSET)
+        if hasLabel then
+            -- The icon and the name are centered together.
+            action.rise = (label:GetStringHeight() + LABEL_GAP) / 2
+        end
+    else
+        label:SetPoint("CENTER")
+        -- The box of the name is wider than its text, and the check goes beside the text.
+        check:SetPoint("RIGHT", label, "CENTER", -math.min(label:GetStringWidth(), ALONE_WIDTH) / 2, 0)
+    end
+    action.isCurrent = slot.current == true
+    check:SetShown(action.isCurrent)
+end
+
+--- Draws a wheel with these sectors, as the options say, and with none of them lit.
+--- @param slots table list of slots, clockwise from the top
+function WheelArt:Layout(slots)
+    local look, count = Theme:GetLook(), #slots
+    self.look, self.count, self.step = look, count, TWO_PI / count
+    self.iconSize = look.iconSize * (count >= CROWDED and CROWDED_SIZE or 1)
+    self.plate:SetTexture(look.plate)
+    self.hub:SetTexture(look.hub)
+    self.beam:SetTexture(look.lit)
+    self:LayoutRim()
+
+    -- A wheel without icons always has its names, so it is never empty.
+    local hasIcons = ns.settings.showIcons
+    local hasLabels = not hasIcons or (ns.settings.showLabels and count <= MOST_NAMED)
+    for i, slot in ipairs(slots) do
+        local action = Acquire(self.actions, i, function()
+            return self:CreateAction()
+        end)
+        self:LayoutAction(action, slot, hasIcons, hasLabels)
+        self:SetActionPlace(i, 1)
+        self:SetActionLight(i, 0)
+        action:Show()
+    end
+    HideFrom(self.actions, count + 1)
+    self:SetBeam(0, 0)
+end
+
+--------------------------------------------------------------------------------
+-- What changes while it is open
+--------------------------------------------------------------------------------
+
+--- Lights the sector that is centered at an angle, from not at all (0) to fully (1).
+function WheelArt:SetBeam(angle, light)
+    self.beam:SetAlpha(light)
+    -- Each half lets through what is to its right, so the second one is turned around.
+    self.beamMasks[1]:SetRotation(self.step / 2 - angle)
+    self.beamMasks[2]:SetRotation(HALF - self.step / 2 - angle)
+end
+
+--- Puts an action on its way from the center of the wheel (0) to its place (1).
+function WheelArt:SetActionPlace(index, part)
+    local action, angle = self.actions[index], (index - 1) * self.step
+    local radius = Theme.ICON_RADIUS * part
+    action:SetPoint("CENTER", self.top, "CENTER", sin(angle) * radius, cos(angle) * radius + action.rise)
+end
+
+--- Lights an action, from not at all (0) to fully (1): its icon grows and its name changes color.
+function WheelArt:SetActionLight(index, light)
+    local action, look = self.actions[index], self.look
+    local size = self.iconSize * (1 + GROWTH * light)
+    action.icon:SetSize(size, size)
+    action.border:SetSize(size + look.borderWidth * 2, size + look.borderWidth * 2)
+    local from, to = action.isCurrent and Theme.CURRENT_COLOR or look.labelColor, look.litColor
+    action.label:SetTextColor(
+        from[1] + (to[1] - from[1]) * light,
+        from[2] + (to[2] - from[2]) * light,
+        from[3] + (to[3] - from[3]) * light
+    )
+end

@@ -112,3 +112,31 @@ test("a character with its own wheel opens that one", function()
     wheel:OnKey("up")
     equal(game.emotes, { { token = "ROAR" } })
 end)
+
+test("the names are only on wheels where they fit", function()
+    Hold(SavedWheel(9))
+    equal(#game.takeTexts(), 10, "nine names and the center")
+    game.moveMouse(CENTER.x, CENTER.y)
+end)
+
+test("with more sectors, only the center has a name", function()
+    Hold(SavedWheel(10))
+    equal(game.takeTexts(), { "Cancel" })
+    PointAt(36, NEAR)
+    equal(game.takeTexts(), { "Action 2" })
+end)
+
+test("without icons the names are always there", function()
+    local saved = SavedWheel(12)
+    saved.settings.showIcons, saved.settings.showLabels = false, false
+    Hold(saved)
+    equal(#game.takeTexts(), 13)
+end)
+
+test("the wheel opens in every look, also in one that this version does not have", function()
+    for _, look in ipairs({ "forever", "game", "light", "of another version" }) do
+        local saved = SavedWheel(8)
+        saved.settings.look = look
+        equal(Hold(saved):IsOpen(), true, look)
+    end
+end)

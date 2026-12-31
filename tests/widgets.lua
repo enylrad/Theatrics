@@ -38,13 +38,18 @@ end
 -- What only changes how something looks.
 for _, name in ipairs({
     "AddMaskTexture",
+    "RemoveMaskTexture",
     "EnableMouse",
     "SetAllPoints",
+    "SetAlpha",
     "SetColorTexture",
     "SetFontObject",
+    "SetFrameLevel",
     "SetFrameStrata",
+    "SetMaxLines",
     "SetRotation",
     "SetTextColor",
+    "SetTexCoord",
     "SetTexture",
     "SetWordWrap",
 }) do
@@ -65,6 +70,10 @@ methods.CreateMaskTexture = methods.CreateTexture
 
 function methods.CreateFontString(self)
     return NewWidget("FontString", self)
+end
+
+function methods.GetFrameLevel()
+    return 1
 end
 
 function methods.GetName(self)
@@ -122,7 +131,7 @@ end
 -- Texts
 --------------------------------------------------------------------------------
 
-local LETTER_WIDTH = 6
+local LETTER_WIDTH, LINE_HEIGHT = 6, 12
 
 function methods.SetText(self, text)
     self.text = text
@@ -130,6 +139,10 @@ end
 
 function methods.GetStringWidth(self)
     return #(self.text or "") * LETTER_WIDTH
+end
+
+function methods.GetStringHeight()
+    return LINE_HEIGHT
 end
 
 --- Returns the texts that are on the screen, in the order they were created.
