@@ -140,3 +140,67 @@ test("the wheel opens in every look, also in one that this version does not have
         equal(Hold(saved):IsOpen(), true, look)
     end
 end)
+
+test("near the edge of the screen nothing is chosen until the mouse moves", function()
+    game.moveMouse(2, 450)
+    local wheel = Hold(SavedWheel(8))
+    wheel:OnKey("up")
+    equal(game.emotes, {})
+    wheel:OnKey("down")
+    game.moveMouse(20, 450)
+    wheel:OnKey("up")
+    equal(game.emotes, { { token = "E7" } }, "the wheel is at the right of the mouse")
+    game.moveMouse(CENTER.x, CENTER.y)
+end)
+
+test("a click near the edge chooses what is under it", function()
+    game.moveMouse(2, 450)
+    local wheel = suite.login(SavedWheel(8)).Wheel
+    wheel:Open(true)
+    game.click(wheel.frame)
+    equal(game.emotes, { { token = "E7" } })
+    game.moveMouse(CENTER.x, CENTER.y)
+end)
+
+test("on the border between two sectors, the one that was lit stays", function()
+    local saved = SavedWheel(8)
+    saved.settings.showLabels = false
+    Hold(saved)
+    PointAt(45, NEAR)
+    PointAt(23.5, NEAR) -- a degree before the border with the first one
+    equal(game.takeTexts(), { "Action 2" })
+    PointAt(21.5, NEAR) -- a degree past it
+    equal(game.takeTexts(), { "Action 2" })
+    PointAt(18, NEAR)
+    equal(game.takeTexts(), { "Action 1" })
+end)
+
+test("a wheel that is going away takes no more clicks, and another one can open", function()
+    local wheel = suite.login(SavedWheel(8)).Wheel
+    wheel:Open(true)
+    PointAt(90, NEAR)
+    game.click(wheel.frame)
+    equal(wheel:IsOpen(), false)
+    equal(wheel.frame:IsShown(), true, "it is still going away")
+    equal(wheel.frame.takesMouse, false)
+    wheel:OnKey("down")
+    equal(wheel:IsOpen(), true)
+    wheel:Close()
+    game.wait(LONGER_THAN_A_TAP)
+    equal(wheel.frame:IsShown(), false)
+end)
+
+test("the action goes out at once, however the wheel opens and closes", function()
+    for _, opening in ipairs({ "grow", "unfold", "fade", "of another version" }) do
+        local saved = SavedWheel(8)
+        saved.settings.opening = opening
+        local wheel = suite.login(saved).Wheel
+        wheel:OnKey("down")
+        PointAt(90, NEAR) -- one frame later
+        wheel:OnKey("up")
+        equal(game.emotes[#game.emotes], { token = "E3" }, opening)
+        game.moveMouse(CENTER.x, CENTER.y)
+        game.wait(LONGER_THAN_A_TAP)
+    end
+    equal(#game.emotes, 4)
+end)

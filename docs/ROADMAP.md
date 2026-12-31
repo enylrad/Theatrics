@@ -10,15 +10,12 @@ the wheel and the one of its editor were approved on 2026-12-31, and what follow
 
 Each step is a pull request, or a few.
 
-1. **How the wheel moves.** It grows, unfolds or only appears, as the player chooses. The speed is always the same, and
-   it is not an option.
-2. **What the center tells**: the action, who it goes to, the text that will be sent and the language in use.
-3. **The edge of the screen.** Nothing is chosen until the mouse moves. It is a fault that is fixed, not an option.
-4. **The general options**, with the controls of the game itself.
-5. **The editor of the sectors, on the wheel itself**: click a sector to change it beside the wheel, and drag it to move
+1. **What the center tells**: the action, who it goes to, the text that will be sent and the language in use.
+2. **The general options**, with the controls of the game itself.
+3. **The editor of the sectors, on the wheel itself**: click a sector to change it beside the wheel, and drag it to move
    it. It replaces the list of rows.
-6. **Looking for an emote** by its name, and choosing an icon from a grid. Restoring the wheel asks first.
-7. **12.1.7 in the TOC** (`120107`), after trying the addon on it.
+4. **Looking for an emote** by its name, and choosing an icon from a grid. Restoring the wheel asks first.
+5. **12.1.7 in the TOC** (`120107`), after trying the addon on it.
 
 ## Before publishing
 

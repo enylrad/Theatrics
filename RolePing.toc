@@ -39,6 +39,7 @@ Core\Actions.lua
 
 UI\Theme.lua
 UI\WheelArt.lua
+UI\WheelMotion.lua
 UI\Wheel.lua
 UI\Options.lua
 
