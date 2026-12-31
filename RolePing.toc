@@ -1,4 +1,4 @@
-## Interface: 120100, 120105, 120007, 16001
+## Interface: 120107, 120105, 120100, 120007, 16001
 ## Title: |cffe6b422Theatrics|r
 ## Notes: Radial wheel for emotes, voice emotes and chat languages, opened with a key under the mouse cursor.
 ## Notes-esES: Rueda radial de emotes, emotes de voz e idiomas de chat que se abre con una tecla bajo el cursor.
@@ -8,7 +8,8 @@
 ## Notes-ptBR: Roda de expressões, expressões vocais e idiomas do bate-papo, aberta com uma tecla sob o cursor.
 ## Notes-itIT: Ruota di emote, emote vocali e lingue della chat, che si apre con un tasto sotto il cursore.
 ## Author: enylrad
-## Version: 0.2.1
+## Version: 1.0.0
+## X-Curse-Project-ID: 1723912
 ## Category: Roleplay
 ## Category-enUS: Roleplay
 ## Category-esES: Rol

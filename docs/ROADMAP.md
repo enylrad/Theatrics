@@ -6,12 +6,6 @@ wants for later is added. What is done is told in the [changelog](../CHANGELOG.m
 Whatever changes how something looks or moves needs a prototype that the owner approves before it is coded. The one of
 the wheel and the one of its editor were approved on 2026-12-31, and what follows is what the owner chose.
 
-## 1.0.0
-
-Each step is a pull request, or a few.
-
-1. **12.1.7 in the TOC** (`120107`), after trying the addon on it.
-
 ## Before publishing
 
 - **The repository goes public**: the history is looked through for data of people, and the owner confirms right before.
