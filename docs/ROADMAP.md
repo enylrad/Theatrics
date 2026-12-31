@@ -6,11 +6,9 @@ wants for later is added. What is done is told in the [changelog](../CHANGELOG.m
 Whatever changes how something looks or moves needs a prototype that the owner approves before it is coded. The one of
 the wheel and the one of its editor were approved on 2026-12-31, and what follows is what the owner chose.
 
-## Before publishing
+## Tools
 
-- **The repository goes public**: the history is looked through for data of people, and the owner confirms right before.
-  Then the rulesets are applied, the CI is required, and Dependabot is turned on, as in XPLedger.
-- **The page of CurseForge**, with its description in `docs/CURSEFORGE.md`. The owner sees it before it is saved.
+- **Dependabot**, as in XPLedger: the actions and the npm tools, one pull request a month at most for each.
 
 ## Languages
 

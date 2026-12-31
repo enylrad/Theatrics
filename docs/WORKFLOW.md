@@ -23,7 +23,7 @@ of the owner is in [git.md](../.claude/rules/general/git.md); this is what is pa
 | Claude runs a command | It does not skip the hooks, rewrite pushed history, push to the main branches, approve or merge |
 | `git commit` | The branch, the message, and that the staged Lua is formatted and passes the linter |
 | `git push` | The branch, that nothing is left uncommitted, and `npm run check` |
-| Pull request (`.github/workflows/ci.yml`) | All of it again on a clean machine, with its title, and that the addon packages as a release would. While the repository is private, only for a `release/` branch |
+| Pull request (`.github/workflows/ci.yml`) | All of it again on a clean machine, with its title, and that the addon packages as a release would |
 
 `npm run check` runs, in order: the linter (luacheck), the formatter (StyLua), the texts, the TOC, the version, the
 tests of the tools and the tests of `Core/`. Each one says the file and what is wrong. `npm run format` formats the code.
@@ -78,7 +78,7 @@ chore(release): 1.0.0
 | --- | --- |
 | `CLAUDE.md` and `.claude/rules` | A rule was missing, or is not needed any more |
 | `README.md` | What the addon does, or how to work on it, changes |
-| `docs/CURSEFORGE.md`, once it exists | What the addon does changes. It is the description of the addon on CurseForge |
+| `docs/CURSEFORGE.md` | What the addon does changes. It is the description of the addon on CurseForge |
 | `CHANGELOG.md` | In the pull request of each release: see [RELEASING.md](RELEASING.md) |
 | `CONTRIBUTING.md` | How to take part changes |
 | `docs/KNOWLEDGE.md` | The game answered something |
