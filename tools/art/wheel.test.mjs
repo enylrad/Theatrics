@@ -12,7 +12,8 @@ test('every image of Media/ is as the script draws it', () => {
 
 test('the theme names the images there are, and no other', () => {
     const named = [...readText('UI/Theme.lua').matchAll(/MEDIA \.\. "(\w+)"/g)].map((match) => match[1]);
-    const drawn = readdirSync('Media').map((file) => file.replace(/\.tga$/, ''));
+    const files = readdirSync('Media').filter((file) => file.endsWith('.tga')); // the icons are in a folder of their own
+    const drawn = files.map((file) => file.replace(/\.tga$/, ''));
     assert.deepEqual(named.sort(), drawn.sort());
 });
 

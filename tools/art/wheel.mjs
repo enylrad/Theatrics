@@ -135,6 +135,7 @@ const jewel = (layers) => ({ width: 64, height: 64, reach: JEWEL_REACH, layers }
 // The border of an icon is drawn as big as its image and shown a bit bigger than the icon, which covers the rest.
 const border = (layers) => ({ width: 128, height: 128, reach: 1, layers });
 const BORDER_EDGE = 0.98;
+const WORN = [[0, '#b08d62'], [0.5, '#785b35'], [1, '#432807']];
 
 /** Every image, by the name of its file. */
 export const IMAGES = {
@@ -164,10 +165,15 @@ export const IMAGES = {
         diamond(6.6, 6.6, downwards([[0, '#c9a574'], [0.5, '#7a5b34'], [1, '#33210c']], 6.6)),
         diamond(3.2, 3.2, plain('#4a3216')),
     ]),
-    ForeverBorder: border([
+    ForeverSquare: border([
         roundedSquare(BORDER_EDGE, 0.16, plain(BLACK)),
-        roundedSquare(0.95, 0.14, downwards([[0, '#b08d62'], [0.5, '#785b35'], [1, '#432807']], 1)),
+        roundedSquare(0.95, 0.14, downwards(WORN, 1)),
         roundedSquare(0.885, 0.1, plain(BLACK)),
+    ]),
+    ForeverRound: border([
+        disc(BORDER_EDGE, plain(BLACK)),
+        disc(0.95, downwards(WORN, 1)),
+        disc(0.885, plain(BLACK)),
     ]),
 
     GamePlate: plate([
@@ -187,19 +193,31 @@ export const IMAGES = {
     ]),
     GameLine: line([band(1.4, plain('#c0922f88'))]),
     GameJewel: jewel([diamond(8.4, 9.4, downwards(GOLD, 9.4)), diamond(5.6, 6.6, plain('#4f93e6'))]),
-    GameBorder: border([roundedSquare(BORDER_EDGE, 0.18, downwards(GOLD, 1))]),
+    GameSquare: border([roundedSquare(BORDER_EDGE, 0.18, downwards(GOLD, 1))]),
+    GameRound: border([disc(BORDER_EDGE, downwards(GOLD, 1))]),
 
-    LightPlate: plate([
-        disc(PLATE_REACH, outwards([[0.3, '#06070cc7'], [0.75, '#06070c80'], [1, '#06070c00']], PLATE_REACH)),
-    ]),
+    LightPlate: {
+        width: 128, // it is only a soft shadow, that says the same with fewer pixels
+        height: 128,
+        reach: PLATE_REACH,
+        layers: [disc(PLATE_REACH, outwards([[0.3, '#06070cc7'], [0.75, '#06070c80'], [1, '#06070c00']], PLATE_REACH))],
+    },
     LightLit: lit([
         ring(HUB + 4, OUTER, outwards([[0.38, '#ffe9a899'], [1, '#ffe9a800']], OUTER)),
         ring(HUB + 3, HUB + 9, plain('#ffe9a8')),
     ]),
     LightHub: hub([disc(HUB, plain('#0b0d14d9')), ring(HUB - 1, HUB, plain('#ffffff55'))]),
-    LightBorder: border([disc(BORDER_EDGE, plain('#ffffffe0'))]),
+    LightSquare: border([roundedSquare(BORDER_EDGE, 0.12, plain('#ffffffe0'))]),
+    LightRound: border([disc(BORDER_EDGE, plain('#ffffffe0'))]),
 
     Half: { width: 512, height: 8, reach: 1, layers: [{ color: plain('#ffffff'), inside: (x) => x }] },
+    // The shape of a soft icon: a disc that goes away softly towards its edge.
+    Fade: {
+        width: 128,
+        height: 128,
+        reach: 1,
+        layers: [disc(1, outwards([[0.72, '#ffffff'], [0.86, '#ffffffa8'], [1, '#ffffff00']], 1))],
+    },
 };
 
 /** Returns the points of an image as rows of blue, green, red and opacity, from the bottom up, as a TGA keeps them. */

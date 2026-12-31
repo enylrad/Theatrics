@@ -92,7 +92,36 @@ test("an icon that the client does not have is a question mark", function()
         actions:GetIcon({ type = "emote", value = "BOW", icon = "Nothing" }),
         "Interface\\Icons\\INV_Misc_QuestionMark"
     )
+end)
+
+local MASKS = "Interface\\AddOns\\RolePing\\Media\\Icons\\"
+
+test("each action has the icon of the game, or its mask if the player wants those", function()
+    local actions, ns = LoadActions()
     equal(actions:GetIcon({ type = "emote", value = "PONDER" }), "Interface\\Icons\\INV_Misc_Book_09")
+    ns.settings.iconSet = "masks"
+    equal(actions:GetIcon({ type = "emote", value = "PONDER" }), MASKS .. "PONDER")
+    equal(actions:GetIcon({ type = "voice", value = "HELLO" }), MASKS .. "GREET")
+    equal(actions:GetIcon({ type = "custom", value = "smiles." }), MASKS .. "CUSTOM")
+end)
+
+test("only who wants the masks is offered them", function()
+    local actions, ns = LoadActions()
+    local function OffersMasks()
+        return table.concat(actions:GetCatalogIcons(), " "):find("mask:", 1, true) ~= nil
+    end
+    equal(OffersMasks(), false)
+    ns.settings.iconSet = "masks"
+    equal(OffersMasks(), true)
+end)
+
+test("a mask that was chosen stays with the icons of the game, and one that is gone is a question mark", function()
+    local actions = LoadActions()
+    equal(actions:GetIcon({ type = "emote", value = "BOW", icon = "mask:KNEEL" }), MASKS .. "KNEEL")
+    equal(
+        actions:GetIcon({ type = "emote", value = "BOW", icon = "mask:GONE" }),
+        "Interface\\Icons\\INV_Misc_QuestionMark"
+    )
 end)
 
 test("a macro shows its own icon", function()

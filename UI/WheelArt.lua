@@ -164,7 +164,6 @@ function WheelArt:CreateAction()
     icon:SetPoint("CENTER")
     icon:SetTexCoord(ICON_CROP_START, ICON_CROP_END, ICON_CROP_START, ICON_CROP_END)
     local mask = frame:CreateMaskTexture()
-    mask:SetTexture(Theme.ROUND_MASK, CLEAR, CLEAR)
     mask:SetAllPoints(icon)
     local check = CreateImage(frame, "OVERLAY", 1, CHECK_SIZE)
     check:SetTexture(Theme.CHECK)
@@ -182,19 +181,28 @@ function WheelArt:FindSector(x, y)
     return floor((angle + self.step / 2) / self.step) % self.count + 1
 end
 
---- Puts what an action shows in its place, around the center of its frame.
-function WheelArt:LayoutAction(action, slot, hasIcon, hasLabel)
-    local look, label, check = self.look, action.label, action.check
-    if action.isRound ~= look.isRound then
-        action.isRound = look.isRound
-        if look.isRound then
-            action.icon:AddMaskTexture(action.mask)
-        else
+--- Gives the icon of an action the shape that the player chose, with the border of the look if it has one.
+function WheelArt:ShapeAction(action, hasIcon)
+    local shape, border = self.shape, self.look.borders[self.shape]
+    if action.shape ~= shape then
+        local maskImage = Theme.ICON_MASKS[shape]
+        if action.isMasked then
             action.icon:RemoveMaskTexture(action.mask)
         end
+        if maskImage then
+            action.mask:SetTexture(maskImage, CLEAR, CLEAR)
+            action.icon:AddMaskTexture(action.mask)
+        end
+        action.shape, action.isMasked = shape, maskImage ~= nil
     end
-    action.border:SetTexture(look.border)
-    action.border:SetShown(hasIcon)
+    action.border:SetTexture(border)
+    action.border:SetShown(hasIcon and border ~= nil)
+end
+
+--- Puts what an action shows in its place, around the center of its frame.
+function WheelArt:LayoutAction(action, slot, hasIcon, hasLabel)
+    local label, check = action.label, action.check
+    self:ShapeAction(action, hasIcon)
     action.icon:SetTexture(Actions:GetIcon(slot))
     action.icon:SetShown(hasIcon)
 
@@ -206,7 +214,7 @@ function WheelArt:LayoutAction(action, slot, hasIcon, hasLabel)
     check:ClearAllPoints()
     action.rise = 0
     if hasIcon then
-        label:SetPoint("TOP", action, "CENTER", 0, -self.iconSize / 2 - look.borderWidth - LABEL_GAP)
+        label:SetPoint("TOP", action, "CENTER", 0, -self.iconSize / 2 - self.borderWidth - LABEL_GAP)
         check:SetPoint("CENTER", self.iconSize * CHECK_OFFSET, self.iconSize * CHECK_OFFSET)
         if hasLabel then
             -- The icon and the name are centered together.
@@ -226,7 +234,9 @@ end
 function WheelArt:Layout(slots)
     local look, count = Theme:GetLook(), #slots
     self.look, self.count, self.step = look, count, TWO_PI / count
-    self.iconSize = look.iconSize * (count >= CROWDED and CROWDED_SIZE or 1)
+    self.shape = Theme.ICON_SIZES[ns.settings.iconShape] and ns.settings.iconShape or Theme.ICON_SHAPES[1]
+    self.borderWidth = look.borders[self.shape] and look.borderWidth or 0
+    self.iconSize = Theme.ICON_SIZES[self.shape] * (count >= CROWDED and CROWDED_SIZE or 1)
     self.plate:SetTexture(look.plate)
     self.hub:SetTexture(look.hub)
     self.beam:SetTexture(look.lit)
@@ -334,7 +344,7 @@ function WheelArt:SetActionLight(index, light)
     local action, look = self.actions[index], self.look
     local size = self.iconSize * (1 + GROWTH * light)
     action.icon:SetSize(size, size)
-    action.border:SetSize(size + look.borderWidth * 2, size + look.borderWidth * 2)
+    action.border:SetSize(size + self.borderWidth * 2, size + self.borderWidth * 2)
     local from, to = action.isCurrent and Theme.CURRENT_COLOR or look.labelColor, look.litColor
     action.label:SetTextColor(
         from[1] + (to[1] - from[1]) * light,
