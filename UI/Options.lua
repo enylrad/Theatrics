@@ -329,7 +329,7 @@ local function EditIcon(slot)
 end
 
 local function MoveSlot(index, offset)
-    local slots = ns.settings.slots
+    local slots = Database:GetSlots()
     local target = index + offset
     if target < 1 or target > #slots then
         return
@@ -339,7 +339,7 @@ local function MoveSlot(index, offset)
 end
 
 local function RemoveSlot(index)
-    local slots = ns.settings.slots
+    local slots = Database:GetSlots()
     if #slots <= Database.MIN_SLOTS then
         ns:Print(L["SLOTS_MIN"], Database.MIN_SLOTS)
         return
@@ -349,7 +349,7 @@ local function RemoveSlot(index)
 end
 
 local function AddSlot()
-    local slots = ns.settings.slots
+    local slots = Database:GetSlots()
     if #slots >= Database.MAX_SLOTS then
         ns:Print(L["SLOTS_MAX"], Database.MAX_SLOTS)
         return
@@ -378,7 +378,7 @@ local function CreateRow(parent, index)
     -- Rows past the current sector count exist but have no slot; the menu
     -- system still evaluates their dropdowns, so every accessor tolerates nil.
     local function Slot()
-        return ns.settings.slots[index]
+        return Database:GetSlots()[index]
     end
 
     local function SlotField(field)
@@ -471,7 +471,7 @@ local function CreateRow(parent, index)
 
     row.Refresh = function(self)
         local slot = Slot()
-        local count = #ns.settings.slots
+        local count = #Database:GetSlots()
         self.icon:SetTexture(Actions:GetIcon(slot))
         self.typeDropdown:GenerateMenu()
         -- Free text types are edited in a box, the rest pick from a list.
@@ -612,6 +612,12 @@ function Options:BuildPanel(panel)
     ------------------------------------------------------------------ Sectors
     local slotsCaption = CreateText(content, "GameFontNormal", "OPT_SLOTS")
     slotsCaption:SetPoint("TOPLEFT", x, -240)
+    widgets.ownSlots = CreateCheckbox(content, "OPT_OWN_SLOTS", function()
+        return Database:HasOwnSlots()
+    end, function(value)
+        Database:SetOwnSlots(value)
+    end)
+    widgets.ownSlots:SetPoint("TOPLEFT", x + 150, -228)
     local slotsHelp = CreateText(content, "GameFontDisableSmall", "OPT_SLOTS_HELP")
     slotsHelp:SetPoint("TOPLEFT", x, -256)
     slotsHelp:SetWidth(CONTENT_WIDTH)
@@ -655,9 +661,10 @@ function Options:Refresh()
     widgets.showIcons:Refresh()
     widgets.showLabels:Refresh()
     widgets.rememberLanguage:Refresh()
+    widgets.ownSlots:Refresh()
     widgets.language:GenerateMenu()
 
-    local count = #ns.settings.slots
+    local count = #Database:GetSlots()
     for i, row in ipairs(widgets.rows) do
         if i <= count then
             row:Show()

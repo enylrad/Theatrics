@@ -59,6 +59,7 @@ ns.Locales.frFR = {
     LOCALE_ptBR = "Português",
     LOCALE_itIT = "Italiano",
     OPT_SLOTS = "Secteurs",
+    OPT_OWN_SLOTS = "Ce personnage a sa propre roue",
     OPT_SLOTS_HELP = "Depuis le haut, dans le sens horaire. Cliquez sur une icône pour la changer. Les emotes personnalisées sont envoyées avec /e (%t est le nom de votre cible). Les commandes s'exécutent comme dans la discussion et les macros, ligne par ligne.",
     COLUMN_TYPE = "Type",
     COLUMN_ACTION = "Action",

@@ -59,6 +59,7 @@ ns.Locales.ptBR = {
     LOCALE_ptBR = "Português",
     LOCALE_itIT = "Italiano",
     OPT_SLOTS = "Setores",
+    OPT_OWN_SLOTS = "Este personagem usa a própria roda",
     OPT_SLOTS_HELP = "A partir do topo, em sentido horário. Clique em um ícone para trocá-lo. As expressões próprias são enviadas com /e (%t é o nome do seu alvo). Os comandos funcionam como se digitados no bate-papo, e as macros são executadas linha por linha.",
     COLUMN_TYPE = "Tipo",
     COLUMN_ACTION = "Ação",

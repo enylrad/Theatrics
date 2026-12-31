@@ -360,7 +360,7 @@ end
 
 --- Opens the main wheel centered on the mouse cursor.
 function Wheel:Open(sticky)
-    self:ShowSlots(ns.settings.slots, sticky, L["WHEEL_CANCEL"])
+    self:ShowSlots(ns.Database:GetSlots(), sticky, L["WHEEL_CANCEL"])
 end
 
 --- Swaps the wheel for one sector per language the character speaks.

@@ -59,6 +59,7 @@ ns.Locales.deDE = {
     LOCALE_ptBR = "Português",
     LOCALE_itIT = "Italiano",
     OPT_SLOTS = "Sektoren",
+    OPT_OWN_SLOTS = "Dieser Charakter hat ein eigenes Rad",
     OPT_SLOTS_HELP = "Von oben im Uhrzeigersinn. Klickt auf ein Symbol, um es zu ändern. Eigene Emotes werden mit /e gesendet (%t ist der Name Eures Ziels). Befehle laufen wie im Chat eingegeben, Makros Zeile für Zeile.",
     COLUMN_TYPE = "Art",
     COLUMN_ACTION = "Aktion",

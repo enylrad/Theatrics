@@ -99,8 +99,8 @@ end
 
 --- Stores the language of this character for the next session.
 function Languages:Remember(id)
-    if self.charDB and id then
-        self.charDB.languageID = id
+    if id then
+        ns.charDB.languageID = id
     end
 end
 
@@ -109,7 +109,7 @@ function Languages:Restore()
     if not ns.settings.rememberLanguage or TotalRP3RemembersLanguage() then
         return
     end
-    local saved = self.charDB and self.charDB.languageID
+    local saved = ns.charDB.languageID
     if not saved or saved == Compat.GetChatLanguageID() then
         return
     end
@@ -124,11 +124,6 @@ end
 --------------------------------------------------------------------------------
 
 function Languages:OnInitialize()
-    if type(_G.RolePingCharDB) ~= "table" then
-        _G.RolePingCharDB = {}
-    end
-    self.charDB = _G.RolePingCharDB
-
     local function Restore()
         self:Restore()
     end
