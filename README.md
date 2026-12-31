@@ -60,7 +60,7 @@ Game Menu → Options → AddOns → Theatrics:
 - **Icons**: the ones of the game, or a set of theatre masks made with AI. Round with soft edges, round with a border,
   or square.
 - **Look of the wheel**: Forever, with worn metal and leather, like the game, or light, without a disc behind the icons.
-- **Tell in the center what will happen**: who an emote goes to, or the exact text that will be sent.
+- **Details in the center**: who an emote goes to, or the exact text that will be sent.
 - **Opening**: the wheel grows, unfolds or only appears.
 - **Addon language**: game language, English, Spanish, French, German, Portuguese or Italian.
 
