@@ -9,6 +9,7 @@ local _, ns = ...
 local Theme = ns.Theme
 local Editor = ns.Editor
 local Database = ns.Database
+local Controls = ns.Controls
 local L = ns.L
 
 local Window = ns:NewModule("Window")
@@ -25,56 +26,10 @@ local WHEEL_TOP = 12 -- under the plaque
 local WHEEL_HELP_TOP = 4 -- under the wheel
 local TABS_TOP, TAB_GAP = 40, 2
 local FOOTER_HEIGHT = 36
-local BUTTON_HEIGHT, BUTTON_PADDING = 22, 30
-local DIVIDER_HEIGHT = 1
 local CLOSE_BUTTON_SIZE, CLOSE_BUTTON_RISE = 28, 3 -- as in the windows of the game
 
 local FRAME_NAME = "RolePingWindow" -- the game asks for a global name to close it with Escape
 local RESTORE = "ROLEPING_RESTORE"
-
-local function CreateText(parent, font, color)
-    local text = parent:CreateFontString(nil, "ARTWORK", font)
-    text:SetTextColor(unpack(color))
-    return text
-end
-
---- Returns true if this game has a piece of art. One that it does not have is drawn as nothing, without an error.
-local function HasAtlas(name)
-    return C_Texture.GetAtlasInfo(name) ~= nil
-end
-
---- Fills a window, inside the frame that the game draws, with what the windows of this game have behind.
-local function AddBackground(frame)
-    local background = frame:CreateTexture(nil, "BACKGROUND")
-    if HasAtlas(Theme.LEATHER) then
-        background:SetAtlas(Theme.LEATHER)
-    else
-        background:SetTexture(Theme.ROCK, "REPEAT", "REPEAT")
-        background:SetHorizTile(true)
-        background:SetVertTile(true)
-    end
-    background:SetPoint("TOPLEFT", Theme.WINDOW_LEFT, -Theme.WINDOW_TOP)
-    background:SetPoint("BOTTOMRIGHT", -Theme.WINDOW_RIGHT, Theme.WINDOW_BOTTOM)
-end
-
---- Draws a line along the top of a frame.
-local function AddDivider(frame)
-    local divider = frame:CreateTexture(nil, "ARTWORK")
-    if HasAtlas(Theme.DIVIDER) then
-        divider:SetAtlas(Theme.DIVIDER)
-    else
-        divider:SetColorTexture(unpack(Theme.DIVIDER_COLOR))
-    end
-    divider:SetPoint("TOPLEFT")
-    divider:SetPoint("TOPRIGHT")
-    divider:SetHeight(DIVIDER_HEIGHT)
-end
-
---- Writes on a red button, and makes it as wide as its text needs.
-local function SetButtonText(button, text)
-    button:SetText(text)
-    button:SetSize(button:GetTextWidth() + BUTTON_PADDING, BUTTON_HEIGHT)
-end
 
 --------------------------------------------------------------------------------
 -- Whose wheel it is
@@ -98,7 +53,7 @@ local function CreatePlaque(frame)
     art:SetAtlas(Theme.PLAQUE)
     art:SetAllPoints()
     plaque.account, plaque.own = CreateChoice(plaque, false), CreateChoice(plaque, true)
-    plaque.help = CreateText(plaque, "GameFontNormalSmall", Theme.MUTED_COLOR)
+    plaque.help = Controls.CreateText(plaque, "GameFontNormalSmall", Theme.MUTED_COLOR)
     plaque.help:SetPoint("CENTER", 0, PLAQUE_HELP_HEIGHT)
     return plaque
 end
@@ -176,16 +131,14 @@ local function CreateFooter(frame)
     footer:SetHeight(FOOTER_HEIGHT)
     footer:SetPoint("BOTTOMLEFT", SIDE_MARGIN, Theme.WINDOW_BOTTOM)
     footer:SetPoint("BOTTOMRIGHT", -SIDE_MARGIN, Theme.WINDOW_BOTTOM)
-    AddDivider(footer)
+    Controls.AddDivider(footer)
 
-    footer.undo = CreateFrame("Button", nil, footer, Theme.BUTTON)
-    footer.undo:SetPoint("LEFT")
-    footer.undo:SetScript("OnClick", function()
+    footer.undo = Controls.CreateButton(footer, function()
         Editor:Undo()
     end)
-    footer.restore = CreateFrame("Button", nil, footer, Theme.BUTTON)
+    footer.undo:SetPoint("LEFT")
+    footer.restore = Controls.CreateButton(footer, AskToRestore)
     footer.restore:SetPoint("RIGHT")
-    footer.restore:SetScript("OnClick", AskToRestore)
     return footer
 end
 
@@ -221,7 +174,7 @@ function Window:Build()
     MakeMovable(frame)
     tinsert(UISpecialFrames, FRAME_NAME)
 
-    AddBackground(frame)
+    Controls.AddBackground(frame)
 
     local close = CreateFrame("Button", nil, frame, Theme.CLOSE_BUTTON)
     close:SetSize(CLOSE_BUTTON_SIZE, CLOSE_BUTTON_SIZE)
@@ -233,7 +186,7 @@ function Window:Build()
     self.plaque = CreatePlaque(frame)
     self.wheel = ns.WheelEditor.Create(frame)
     self.wheel.frame:SetPoint("TOPLEFT", SIDE_MARGIN, -(Theme.WINDOW_TOP + PLAQUE_TOP + PLAQUE_HEIGHT + WHEEL_TOP))
-    self.wheelHelp = CreateText(frame, "GameFontNormalSmall", Theme.MUTED_COLOR)
+    self.wheelHelp = Controls.CreateText(frame, "GameFontNormalSmall", Theme.MUTED_COLOR)
     self.wheelHelp:SetWidth(self.wheel.frame:GetWidth())
     self.wheelHelp:SetWordWrap(true)
     self.wheelHelp:SetPoint("TOP", self.wheel.frame, "BOTTOM", 0, -WHEEL_HELP_TOP)
@@ -253,9 +206,9 @@ function Window:Refresh()
     RefreshPlaque(self.plaque)
     self.wheel:Refresh()
     self.wheelHelp:SetText(L["EDIT_HELP"])
-    SetButtonText(self.footer.undo, L["UNDO"])
+    Controls.SetButtonText(self.footer.undo, L["UNDO"])
     self.footer.undo:SetEnabled(Editor:CanUndo())
-    SetButtonText(self.footer.restore, L["RESTORE"])
+    Controls.SetButtonText(self.footer.restore, L["RESTORE"])
 end
 
 function Window:IsOpen()
