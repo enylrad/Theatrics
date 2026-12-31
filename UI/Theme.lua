@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Theme
+    Theatrics - Theme
     The measures, the colors and the art of the wheel. The art of Media/ is
     drawn by tools/art/wheel.mjs, which reads the measures here: after changing
     one, run `npm run art`.

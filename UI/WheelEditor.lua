@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Wheel editor
+    Theatrics - Wheel editor
     The wheel where it is made. A click selects a sector, dragging it onto another
     one swaps them, and the center adds one more. What each change does is in
     Core/Editor.lua.

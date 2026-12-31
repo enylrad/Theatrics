@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Controls
+    Theatrics - Controls
     The pieces that the window is made of, over the ones of the game: texts, red
     buttons, buttons that stay chosen, and lists that scroll.
 ------------------------------------------------------------------------------]]

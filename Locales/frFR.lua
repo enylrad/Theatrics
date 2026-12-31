@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - French strings
+    Theatrics - French strings
 ------------------------------------------------------------------------------]]
 
 local _, ns = ...
@@ -79,7 +79,7 @@ ns.Locales.frFR = {
     OPT_PERCENT = "%d %%",
     KEY_PROMPT = "Appuyez sur la touche qui ouvrira la roue, ou sur un bouton supplémentaire de la souris. Échap ne change rien.",
     KEY_REMOVE = "Retirer la touche",
-    RELOAD_TEXT = "RolePing parle déjà la nouvelle langue. Cette page aussi, après avoir rechargé l'interface.",
+    RELOAD_TEXT = "Theatrics parle déjà la nouvelle langue. Cette page aussi, après avoir rechargé l'interface.",
     RELOAD_NOW = "Recharger",
     RELOAD_LATER = "Plus tard",
     OPT_KEY = "Touche de la roue",
@@ -87,8 +87,8 @@ ns.Locales.frFR = {
     KEY_NOT_BOUND = "Pas d'association",
     KEY_COMBAT = "impossible de modifier les raccourcis en combat.",
     KEY_BOUND = "la roue s'ouvre maintenant avec |cffffd200%s|r.",
-    KEY_CONFIRM = "Ouvrir la roue de RolePing avec |cffffd200%s|r ?",
-    KEY_CONFIRM_REPLACE = "Ouvrir la roue de RolePing avec |cffffd200%s|r ?\n\nCette touche sert à |cffff8040%s|r, qui la perdra.",
+    KEY_CONFIRM = "Ouvrir la roue de Theatrics avec |cffffd200%s|r ?",
+    KEY_CONFIRM_REPLACE = "Ouvrir la roue de Theatrics avec |cffffd200%s|r ?\n\nCette touche sert à |cffff8040%s|r, qui la perdra.",
     KEY_DEFAULT_BOUND = "la roue s'ouvre avec |cffffd200%s|r. Vous pouvez changer de touche dans |cffffd200/rp options|r.",
     KEY_DEFAULT_CONFLICT = '|cffffd200%s|r n\'a pas été associée à la roue, car elle sert à "%s". Choisissez une touche dans |cffffd200/rp options|r.',
     OPT_SCALE = "Taille de la roue",

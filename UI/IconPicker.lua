@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Icon picker
+    Theatrics - Icon picker
     A grid with the icons of the game, for the selected sector. First the one of
     its action, then the ones that the emotes use, and then all the others.
 ------------------------------------------------------------------------------]]

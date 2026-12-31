@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Chat languages
+    Theatrics - Chat languages
     Sets the language the character speaks and remembers it between sessions.
 
     The client does not save the chat language: it falls back to the default

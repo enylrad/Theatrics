@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Wheel art
+    Theatrics - Wheel art
     Draws a wheel: what is behind, the lit sector, the center, and the icon and
     the name of each action. It knows nothing of keys or of the mouse. Whoever
     uses it says what is lit, and how much.

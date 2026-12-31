@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Database
+    Theatrics - Database
     Owns what is saved: defaults, migrations and which wheel a character uses.
 
     Layout:

@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Actions
+    Theatrics - Actions
     Catalog of what a wheel slot can do and how it is performed.
 
     A slot is a plain table: { type, value, label?, icon? }

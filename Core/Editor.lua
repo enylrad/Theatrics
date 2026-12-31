@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Editor
+    Theatrics - Editor
     What the player does to the wheel in the window: one sector is selected, and
     every change is made on it. Each change can be undone.
 ------------------------------------------------------------------------------]]

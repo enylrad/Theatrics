@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Wheel key binding
+    Theatrics - Wheel key binding
     The key is a regular game binding (Bindings.xml), stored by the client in
     the active binding set (account wide, or per character when the player
     uses character specific bindings).

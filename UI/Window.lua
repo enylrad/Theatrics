@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Window
+    Theatrics - Window
     Where the player makes the wheel: in a window of its own, and in a page of
     the options of the game. Both hold the same contents. The heading says whose
     wheel is being changed. A tab of the window changes the form of the sector for

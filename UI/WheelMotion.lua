@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Wheel motion
+    Theatrics - Wheel motion
     Moves the drawing of a wheel: how it opens, how the light goes from sector
     to sector, and how it closes. It changes only what is seen. What the player
     chooses never waits for it.

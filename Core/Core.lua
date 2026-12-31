@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Core
+    Theatrics - Core
     Addon namespace, event dispatching, internal message bus and shared helpers.
 
     Every other file receives the same private namespace table (`ns`) through
@@ -9,7 +9,7 @@
 local ADDON_NAME, ns = ...
 
 ns.name = ADDON_NAME
-ns.title = "RolePing"
+ns.title = "Theatrics"
 
 -- Expose the namespace globally for debugging (/dump RolePing) and for the
 -- key binding and addon compartment callbacks, which must be reachable by name.
@@ -161,7 +161,7 @@ end
 -- Output
 --------------------------------------------------------------------------------
 
-local CHAT_PREFIX = "|cffe6b422RolePing|r: "
+local CHAT_PREFIX = "|cffe6b422Theatrics|r: "
 
 --- Prints a message to the default chat frame with the addon prefix.
 function ns:Print(message, ...)

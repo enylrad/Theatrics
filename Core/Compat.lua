@@ -1,5 +1,5 @@
 --[[----------------------------------------------------------------------------
-    RolePing - Compatibility layer
+    Theatrics - Compatibility layer
     Hides the API differences between game flavors behind a small interface.
 
     Supported flavors:
